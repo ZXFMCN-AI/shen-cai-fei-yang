@@ -259,6 +259,37 @@
   .wx-copy{color:var(--red);font-weight:800;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
   .wx-toast{position:fixed;left:50%;bottom:calc(30px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:1200;background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:999px;padding:10px 20px;font-size:14px;font-weight:600;white-space:nowrap}
   .foot .warn{border:1px solid var(--gold);background:var(--gold-soft);border-radius:10px;padding:12px 14px;color:var(--ink);font-size:13px}
+  /* ---------- 账号区 ---------- */
+  .acct{max-width:520px;margin:12px auto 2px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:14px 16px}
+  .acct-row{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
+  .acct-who{font-size:15px}
+  .acct-who b{color:var(--red-dark);font-size:16px}
+  .acct-form{margin-top:12px;border-top:1px dashed var(--line);padding-top:12px}
+  .acct-form .seg{margin-bottom:12px}
+  .acct-form input{width:100%;margin-bottom:9px}
+  input[type="email"],input[type="password"]{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:9px;padding:7px 10px;font-size:14.5px;font-family:inherit}
+  input[type="email"]:focus,input[type="password"]:focus{outline:2px solid var(--red);outline-offset:1px}
+  .acct-form .btn{width:100%}
+  .acct-msg{font-size:13.5px;margin:10px 0 0;min-height:1.2em;text-align:center}
+  .acct-msg.err{color:var(--red)}
+  .acct-msg.ok{color:var(--green)}
+  /* ---------- 交流区 ---------- */
+  .feed-tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+  .post-box{border:1px solid var(--line);border-radius:12px;background:var(--card2);padding:12px 14px;margin-bottom:14px}
+  .post-box textarea{width:100%;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:9px;padding:9px 11px;font-size:14.5px;font-family:inherit;line-height:1.55;resize:vertical;min-height:76px}
+  .post-box textarea:focus{outline:2px solid var(--red);outline-offset:1px}
+  .post-box-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:9px}
+  .char-count{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .post-item{border-top:1px solid var(--line);padding:13px 2px}
+  .post-item:first-child{border-top:0}
+  .post-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .post-author{font-weight:800;font-size:15px}
+  .post-fcount{font-size:12px;color:var(--muted)}
+  .post-time{font-size:12px;color:var(--muted);margin-left:auto;font-variant-numeric:tabular-nums}
+  .follow-btn{border:1px solid var(--red);background:var(--red);color:#fff;border-radius:999px;padding:2px 12px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit;min-height:1.8rem}
+  .follow-btn.on{background:var(--card);color:var(--muted);border-color:var(--line)}
+  .post-content{margin:6px 0 0;font-size:14.5px;white-space:pre-wrap;word-break:break-word}
+  .feed-note{color:var(--muted);font-size:14px;text-align:center;padding:16px 0}
   /* ---------- password gate ---------- */
   body.locked{overflow:hidden}
   #gate{position:fixed;inset:0;z-index:999;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px}
@@ -322,6 +353,28 @@
 
   <h1 class="brand-title">神彩飞扬</h1>
   <p class="byline">By 战西风ZXFMCN</p>
+
+  <!-- 账号区 -->
+  <div class="acct" id="acctBox">
+    <div class="acct-row" id="acctAnon">
+      <button class="btn primary" type="button" id="acctOpenBtn">登录 / 注册</button>
+    </div>
+    <div class="acct-row" id="acctUser" hidden>
+      <span class="acct-who">你好，<b id="acctName">彩友</b></span>
+      <button class="btn ghost" type="button" id="acctLogoutBtn">退出</button>
+    </div>
+    <form class="acct-form" id="acctForm" hidden>
+      <div class="seg" role="group" aria-label="登录或注册">
+        <button type="button" id="tabLogin" class="on">登录</button>
+        <button type="button" id="tabSignup">注册</button>
+      </div>
+      <input type="text" id="acctNick" placeholder="昵称（交流区显示的名字）" autocomplete="nickname" maxlength="20" hidden>
+      <input type="email" id="acctEmail" placeholder="邮箱" autocomplete="email" required>
+      <input type="password" id="acctPwd" placeholder="密码（至少 6 位）" autocomplete="current-password" required>
+      <button class="btn primary" type="submit" id="acctSubmit">登录</button>
+      <p class="acct-msg" id="acctMsg" aria-live="polite"></p>
+    </form>
+  </div>
 
   <div class="marquee" aria-label="免责声明">
     <span class="marquee-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2.5 10.2h2.8v4.6H2.5z"/><path d="M5.3 10.2 17 4.8v14.4L5.3 14.8z"/><rect x="17" y="4.3" width="1.9" height="15.4" rx="0.9"/><path d="M6.6 14.8h2.9l-.9 5.4a1.4 1.4 0 0 1-1.4 1.2h-.4a1.4 1.4 0 0 1-1.4-1.6z"/></svg></span>
@@ -860,6 +913,28 @@
       </div>
     </section>
   </div><!-- /panel-kl8 -->
+
+  <!-- 交流区 -->
+  <section class="card" id="community">
+    <h2><span class="no">✦</span>交流区</h2>
+    <p class="desc">彩友们聊走势、晒心得的地方。理性交流，量力而行。</p>
+    <div class="feed-tools">
+      <div class="seg" role="group" aria-label="帖子筛选">
+        <button type="button" id="feedAll" class="on">全部</button>
+        <button type="button" id="feedFollowing">只看关注的人</button>
+      </div>
+    </div>
+    <div class="post-box" id="postBox" hidden>
+      <textarea id="postInput" maxlength="500" placeholder="说点什么……（最多 500 字）" aria-label="发帖内容"></textarea>
+      <div class="post-box-foot">
+        <span class="char-count"><span id="postCount">0</span> / 500</span>
+        <button class="btn primary" type="button" id="postBtn">发帖</button>
+      </div>
+      <p class="acct-msg err" id="postMsg" aria-live="polite"></p>
+    </div>
+    <p class="feed-note" id="postNeedLogin">登录后发帖</p>
+    <div id="postList"><p class="feed-note">帖子加载中……</p></div>
+  </section>
 
   <div class="foot">
     <div class="warn"><b>理性购彩提醒：</b>四个彩种每期开奖都相互独立、完全随机：福彩3D 与排列三直选均为 1/1000、双色球一等奖 1/1772 万、快乐8 选十中十约 1/891 万，历史冷热和遗漏不会改变下一期的概率。本页所有“推算”只是把历史统计换一种方式呈现，供看走势、找手感参考，<b>不构成中奖承诺</b>。请量力而行，未成年人不得购彩。</div>
@@ -2589,6 +2664,258 @@ for(var tei=0; tei<trendEntries.length; tei++){
     toastT = setTimeout(function(){ toast.hidden = true; }, 2600);
     setTimeout(function(){ window.location.assign("weixin://"); }, 60);
   });
+})();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+/* ===== 账号 / 交流区 / 关注（Supabase） ===== */
+(function(){
+  var SUPABASE_URL = "https://wnyknngkfotpnppmbzwt.supabase.co";
+  var SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndueWtubmdrZm90cG5wcG1iend0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0ODUwMzYsImV4cCI6MjExMjA2MTAzNn0.AonFqSzX8NhmtobVDIYH6A8y_Qy71U47QRHdlFZj1Hk";
+  function $(id){ return document.getElementById(id); }
+  var sb = null;
+  try {
+    if (window.supabase && window.supabase.createClient) sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  } catch(e){ sb = null; }
+
+  var me = null;            // 当前登录用户 {id, username}
+  var myFollowing = {};     // 我关注的人：user_id -> true
+  var followerCount = {};   // 每个作者的关注数：user_id -> n
+  var feedMode = "all";     // all | following
+  var authMode = "login";   // login | signup
+
+  function esc(s){
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
+  }
+  function fmtTime(iso){
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return "";
+    function p(n){ return (n < 10 ? "0" : "") + n; }
+    return d.getFullYear() + "-" + p(d.getMonth()+1) + "-" + p(d.getDate()) + " " + p(d.getHours()) + ":" + p(d.getMinutes());
+  }
+  function acctMsg(text, ok){
+    var m = $("acctMsg");
+    m.textContent = text || "";
+    m.className = "acct-msg" + (text ? (ok ? " ok" : " err") : "");
+  }
+
+  /* ---------- 账号区 ---------- */
+  function renderAccount(){
+    var anon = $("acctAnon"), user = $("acctUser"), form = $("acctForm");
+    if (me){
+      anon.hidden = true; user.hidden = false; form.hidden = true;
+      $("acctName").textContent = me.username || "彩友";
+    } else {
+      anon.hidden = false; user.hidden = true;
+    }
+    $("postBox").hidden = !me;
+    $("postNeedLogin").hidden = !!me;
+    if (!me && feedMode === "following"){
+      feedMode = "all";
+      $("feedAll").classList.add("on"); $("feedFollowing").classList.remove("on");
+    }
+  }
+  function setAuthMode(mode){
+    authMode = mode;
+    $("tabLogin").classList.toggle("on", mode === "login");
+    $("tabSignup").classList.toggle("on", mode === "signup");
+    $("acctNick").hidden = mode === "login";
+    $("acctSubmit").textContent = mode === "login" ? "登录" : "注册";
+    $("acctPwd").setAttribute("autocomplete", mode === "login" ? "current-password" : "new-password");
+    acctMsg("");
+  }
+  $("acctOpenBtn").addEventListener("click", function(){
+    var form = $("acctForm");
+    form.hidden = !form.hidden;
+    if (!form.hidden) $("acctEmail").focus();
+  });
+  $("tabLogin").addEventListener("click", function(){ setAuthMode("login"); });
+  $("tabSignup").addEventListener("click", function(){ setAuthMode("signup"); });
+  $("acctForm").addEventListener("submit", function(ev){
+    ev.preventDefault();
+    if (!sb){ acctMsg("网络连接失败，请刷新页面再试"); return; }
+    var email = $("acctEmail").value.trim();
+    var pwd = $("acctPwd").value;
+    if (!email || !pwd){ acctMsg("邮箱和密码都要填"); return; }
+    var btn = $("acctSubmit");
+    btn.disabled = true;
+    if (authMode === "signup"){
+      var nick = $("acctNick").value.trim();
+      if (!nick){ acctMsg("注册要填一个昵称"); btn.disabled = false; return; }
+      acctMsg("正在注册……", true);
+      sb.auth.signUp({ email: email, password: pwd }).then(function(res){
+        btn.disabled = false;
+        if (res.error){ acctMsg("注册失败：" + res.error.message); return; }
+        var uid = res.data && res.data.user && res.data.user.id;
+        function done(){
+          setAuthMode("login");
+          acctMsg("注册成功！去邮箱点确认链接，再回页面登录。", true);
+        }
+        if (uid){
+          sb.from("profiles").insert({ id: uid, username: nick }).then(function(){ done(); }, function(){ done(); });
+        } else done();
+      }, function(){ btn.disabled = false; acctMsg("注册失败，请检查网络再试"); });
+    } else {
+      acctMsg("正在登录……", true);
+      sb.auth.signInWithPassword({ email: email, password: pwd }).then(function(res){
+        btn.disabled = false;
+        if (res.error){ acctMsg("登录失败：邮箱或密码不对，或邮箱还没确认"); return; }
+        acctMsg("");
+        $("acctForm").hidden = true;
+      }, function(){ btn.disabled = false; acctMsg("登录失败，请检查网络再试"); });
+    }
+  });
+  $("acctLogoutBtn").addEventListener("click", function(){
+    if (!sb) return;
+    sb.auth.signOut().then(function(){}, function(){});
+  });
+
+  function loadMe(){
+    if (!sb) return Promise.resolve();
+    return sb.auth.getUser().then(function(res){
+      var user = res.data && res.data.user;
+      if (!user){ me = null; myFollowing = {}; renderAccount(); return; }
+      return sb.from("profiles").select("username").eq("id", user.id).maybeSingle().then(function(pr){
+        me = { id: user.id, username: (pr.data && pr.data.username) || "彩友" };
+        renderAccount();
+        return loadMyFollowing();
+      });
+    }).then(function(){ loadPosts(); }, function(){ loadPosts(); });
+  }
+  function loadMyFollowing(){
+    if (!me) { myFollowing = {}; return Promise.resolve(); }
+    return sb.from("follows").select("following_id").eq("follower_id", me.id).then(function(res){
+      myFollowing = {};
+      (res.data || []).forEach(function(r){ myFollowing[r.following_id] = true; });
+    }, function(){});
+  }
+
+  /* ---------- 交流区 ---------- */
+  $("feedAll").addEventListener("click", function(){
+    feedMode = "all";
+    $("feedAll").classList.add("on"); $("feedFollowing").classList.remove("on");
+    loadPosts();
+  });
+  $("feedFollowing").addEventListener("click", function(){
+    if (!me){
+      $("postList").innerHTML = '<p class="feed-note">登录后才能看关注的人</p>';
+      return;
+    }
+    feedMode = "following";
+    $("feedFollowing").classList.add("on"); $("feedAll").classList.remove("on");
+    loadPosts();
+  });
+  $("postInput").addEventListener("input", function(){
+    $("postCount").textContent = $("postInput").value.length;
+  });
+  $("postBtn").addEventListener("click", function(){
+    if (!sb || !me) return;
+    var content = $("postInput").value.trim();
+    var msg = $("postMsg");
+    if (!content){ msg.textContent = "先写点内容再发"; return; }
+    if (content.length > 500){ msg.textContent = "内容最多 500 字"; return; }
+    msg.textContent = "";
+    var btn = $("postBtn");
+    btn.disabled = true; btn.textContent = "发送中……";
+    sb.from("posts").insert({ user_id: me.id, content: content }).then(function(res){
+      btn.disabled = false; btn.textContent = "发帖";
+      if (res.error){ msg.textContent = "发帖失败：" + res.error.message; return; }
+      $("postInput").value = ""; $("postCount").textContent = "0";
+      loadPosts();
+    }, function(){
+      btn.disabled = false; btn.textContent = "发帖";
+      msg.textContent = "发帖失败，请检查网络再试";
+    });
+  });
+
+  function loadPosts(){
+    var list = $("postList");
+    if (!sb){
+      list.innerHTML = '<p class="feed-note">交流区暂时连不上，请刷新页面再试</p>';
+      return;
+    }
+    var q = sb.from("posts").select("id,user_id,content,created_at").order("created_at", { ascending: false }).limit(100);
+    if (feedMode === "following" && me){
+      var ids = Object.keys(myFollowing);
+      if (!ids.length){
+        list.innerHTML = '<p class="feed-note">你还没有关注任何人，去全部里看看，点作者旁边的“关注”就行</p>';
+        return;
+      }
+      q = q.in("user_id", ids);
+    }
+    q.then(function(res){
+      if (res.error){
+        list.innerHTML = '<p class="feed-note">帖子加载失败，请稍后再试</p>';
+        return;
+      }
+      var posts = res.data || [];
+      if (!posts.length){
+        list.innerHTML = '<p class="feed-note">还没有帖子，来发第一条吧</p>';
+        return;
+      }
+      var authorIds = [];
+      var seen = {};
+      posts.forEach(function(p){ if (!seen[p.user_id]){ seen[p.user_id] = true; authorIds.push(p.user_id); } });
+      var names = {};
+      var profP = sb.from("profiles").select("id,username").in("id", authorIds).then(function(pr){
+        (pr.data || []).forEach(function(u){ names[u.id] = u.username; });
+      }, function(){});
+      var folP = sb.from("follows").select("following_id").in("following_id", authorIds).then(function(fr){
+        followerCount = {};
+        (fr.data || []).forEach(function(r){ followerCount[r.following_id] = (followerCount[r.following_id] || 0) + 1; });
+      }, function(){});
+      Promise.all([profP, folP]).then(function(){ renderPosts(posts, names); });
+    }, function(){
+      list.innerHTML = '<p class="feed-note">帖子加载失败，请检查网络再试</p>';
+    });
+  }
+  function renderPosts(posts, names){
+    var html = "";
+    posts.forEach(function(p){
+      var name = names[p.user_id] || "彩友";
+      var cnt = followerCount[p.user_id] || 0;
+      var isMine = me && me.id === p.user_id;
+      var btn = "";
+      if (me && !isMine){
+        var on = !!myFollowing[p.user_id];
+        btn = '<button type="button" class="follow-btn' + (on ? " on" : "") + '" data-follow="' + esc(p.user_id) + '">' + (on ? "已关注" : "关注") + "</button>";
+      }
+      html += '<article class="post-item">'
+        + '<div class="post-head"><span class="post-author">' + esc(name) + "</span>"
+        + '<span class="post-fcount">' + cnt + " 人关注</span>" + btn
+        + '<span class="post-time">' + esc(fmtTime(p.created_at)) + "</span></div>"
+        + '<p class="post-content">' + esc(p.content) + "</p></article>";
+    });
+    var list = $("postList");
+    list.innerHTML = html;
+    var btns = list.querySelectorAll("[data-follow]");
+    for (var i = 0; i < btns.length; i++){
+      btns[i].addEventListener("click", function(){ toggleFollow(this.getAttribute("data-follow")); });
+    }
+  }
+  function toggleFollow(targetId){
+    if (!sb || !me || me.id === targetId) return;
+    var was = !!myFollowing[targetId];
+    var op = was
+      ? sb.from("follows").delete().eq("follower_id", me.id).eq("following_id", targetId)
+      : sb.from("follows").insert({ follower_id: me.id, following_id: targetId });
+    op.then(function(res){
+      if (res.error) return;
+      if (was) delete myFollowing[targetId]; else myFollowing[targetId] = true;
+      loadPosts();
+    }, function(){});
+  }
+
+  /* ---------- 启动 ---------- */
+  renderAccount();
+  if (sb){
+    sb.auth.onAuthStateChange(function(){ loadMe(); });
+    loadMe();
+  } else {
+    $("postList").innerHTML = '<p class="feed-note">交流区暂时连不上，请刷新页面再试</p>';
+  }
 })();
 </script>
 </body>
