@@ -375,6 +375,7 @@
         <button type="button" id="tabSignup">注册</button>
       </div>
       <input type="text" id="acctNick" placeholder="昵称（交流区显示的名字）" autocomplete="nickname" maxlength="20" hidden>
+      <input type="text" id="acctInvite" placeholder="注册密钥（必填）" autocomplete="off" hidden>
       <input type="email" id="acctEmail" placeholder="邮箱" autocomplete="email" required>
       <input type="password" id="acctPwd" placeholder="密码（至少 6 位）" autocomplete="current-password" required>
       <button class="btn primary" type="submit" id="acctSubmit">登录</button>
@@ -2731,6 +2732,7 @@ for(var tei=0; tei<trendEntries.length; tei++){
     $("tabLogin").classList.toggle("on", mode === "login");
     $("tabSignup").classList.toggle("on", mode === "signup");
     $("acctNick").hidden = mode === "login";
+    $("acctInvite").hidden = mode === "login";
     $("acctSubmit").textContent = mode === "login" ? "登录" : "注册";
     $("acctPwd").setAttribute("autocomplete", mode === "login" ? "current-password" : "new-password");
     acctMsg("");
@@ -2753,19 +2755,28 @@ for(var tei=0; tei<trendEntries.length; tei++){
     if (authMode === "signup"){
       var nick = $("acctNick").value.trim();
       if (!nick){ acctMsg("注册要填一个昵称"); btn.disabled = false; return; }
-      acctMsg("正在注册……", true);
-      sb.auth.signUp({ email: email, password: pwd, options: { data: { username: nick } } }).then(function(res){
-        btn.disabled = false;
-        if (res.error){ acctMsg("注册失败：" + res.error.message); return; }
-        var uid = res.data && res.data.user && res.data.user.id;
-        function done(){
-          setAuthMode("login");
-          acctMsg("注册成功！去邮箱点确认链接，再回页面登录。", true);
-        }
-        if (uid){
-          sb.from("profiles").insert({ id: uid, username: nick }).then(function(){ done(); }, function(){ done(); });
-        } else done();
-      }, function(){ btn.disabled = false; acctMsg("注册失败，请检查网络再试"); });
+      var invite = $("acctInvite").value.trim();
+      if (!invite){ acctMsg("注册要填注册密钥"); btn.disabled = false; return; }
+      acctMsg("正在验证密钥……", true);
+      sb.rpc("check_invite_key", { p_code: invite }).then(function(chk){
+        if (chk.error || !chk.data){ acctMsg("密钥不对或已被使用"); btn.disabled = false; return; }
+        acctMsg("正在注册……", true);
+        sb.auth.signUp({ email: email, password: pwd, options: { data: { username: nick } } }).then(function(res){
+          btn.disabled = false;
+          if (res.error){ acctMsg("注册失败：" + res.error.message); return; }
+          var uid = res.data && res.data.user && res.data.user.id;
+          if (uid){
+            sb.rpc("consume_invite_key", { p_code: invite, p_user: uid }).then(function(){}, function(){});
+          }
+          function done(){
+            setAuthMode("login");
+            acctMsg("注册成功！去邮箱点确认链接，再回页面登录。", true);
+          }
+          if (uid){
+            sb.from("profiles").insert({ id: uid, username: nick }).then(function(){ done(); }, function(){ done(); });
+          } else done();
+        }, function(){ btn.disabled = false; acctMsg("注册失败，请检查网络再试"); });
+      }, function(){ btn.disabled = false; acctMsg("密钥验证失败，请检查网络再试"); });
     } else {
       acctMsg("正在登录……", true);
       sb.auth.signInWithPassword({ email: email, password: pwd }).then(function(res){
