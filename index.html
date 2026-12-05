@@ -40,7 +40,7 @@
   .marquee-icon{flex:0 0 auto;display:flex;align-items:center;padding:0 7px 0 9px;background:transparent;color:var(--red)}
   .marquee-viewport{flex:1 1 auto;min-width:0;overflow:hidden;display:flex;align-items:center}
   .marquee-track{display:inline-flex;white-space:nowrap;will-change:transform;animation:marquee-scroll 42s linear infinite}
-  .marquee-track span{font-size:12.5px;line-height:1.5;color:#FF0000;font-weight:600;padding-right:56px}
+  .marquee-track>span{font-size:12.5px;line-height:1.5;color:#FF0000;font-weight:600;padding-right:56px}
   @keyframes marquee-scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
   @media (prefers-reduced-motion: reduce){.marquee-track{animation:none}}
   a{color:var(--blue)}
