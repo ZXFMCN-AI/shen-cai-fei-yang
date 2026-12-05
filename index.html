@@ -363,6 +363,12 @@
       <span class="acct-who">你好，<b id="acctName">彩友</b></span>
       <button class="btn ghost" type="button" id="acctLogoutBtn">退出</button>
     </div>
+    <div class="acct-form" id="acctSetNick" hidden>
+      <p style="margin:0 0 10px;font-size:14px;text-align:center">还没设置昵称，填一个吧，交流区会显示这个名字</p>
+      <input type="text" id="acctSetNickInput" placeholder="设置昵称" autocomplete="nickname" maxlength="20">
+      <button class="btn primary" type="button" id="acctSetNickBtn">保存昵称</button>
+      <p class="acct-msg" id="acctSetNickMsg" aria-live="polite"></p>
+    </div>
     <form class="acct-form" id="acctForm" hidden>
       <div class="seg" role="group" aria-label="登录或注册">
         <button type="button" id="tabLogin" class="on">登录</button>
@@ -2704,11 +2710,14 @@ for(var tei=0; tei<trendEntries.length; tei++){
   /* ---------- 账号区 ---------- */
   function renderAccount(){
     var anon = $("acctAnon"), user = $("acctUser"), form = $("acctForm");
+    var setNick = $("acctSetNick");
     if (me){
       anon.hidden = true; user.hidden = false; form.hidden = true;
       $("acctName").textContent = me.username || "彩友";
+      if (setNick) setNick.hidden = !me.needsNick;
     } else {
       anon.hidden = false; user.hidden = true;
+      if (setNick) setNick.hidden = true;
     }
     $("postBox").hidden = !me;
     $("postNeedLogin").hidden = !!me;
@@ -2745,7 +2754,7 @@ for(var tei=0; tei<trendEntries.length; tei++){
       var nick = $("acctNick").value.trim();
       if (!nick){ acctMsg("注册要填一个昵称"); btn.disabled = false; return; }
       acctMsg("正在注册……", true);
-      sb.auth.signUp({ email: email, password: pwd }).then(function(res){
+      sb.auth.signUp({ email: email, password: pwd, options: { data: { username: nick } } }).then(function(res){
         btn.disabled = false;
         if (res.error){ acctMsg("注册失败：" + res.error.message); return; }
         var uid = res.data && res.data.user && res.data.user.id;
@@ -2778,11 +2787,52 @@ for(var tei=0; tei<trendEntries.length; tei++){
       var user = res.data && res.data.user;
       if (!user){ me = null; myFollowing = {}; renderAccount(); return; }
       return sb.from("profiles").select("username").eq("id", user.id).maybeSingle().then(function(pr){
-        me = { id: user.id, username: (pr.data && pr.data.username) || "彩友" };
+        var profName = pr.data && pr.data.username ? String(pr.data.username).trim() : "";
+        if (profName){
+          me = { id: user.id, username: profName, needsNick: false };
+          renderAccount();
+          return loadMyFollowing();
+        }
+        var metaName = user.user_metadata && user.user_metadata.username ? String(user.user_metadata.username).trim() : "";
+        if (metaName){
+          // profiles 里没有这一行：用注册时存进 user_metadata 的昵称自动补写
+          return sb.from("profiles").insert({ id: user.id, username: metaName }).then(function(){
+            me = { id: user.id, username: metaName, needsNick: false };
+            renderAccount();
+            return loadMyFollowing();
+          }, function(){
+            me = { id: user.id, username: metaName, needsNick: false };
+            renderAccount();
+            return loadMyFollowing();
+          });
+        }
+        // profiles 和 user_metadata 都没有昵称：显示“设置昵称”让用户填一次
+        me = { id: user.id, username: "彩友", needsNick: true };
         renderAccount();
         return loadMyFollowing();
       });
     }).then(function(){ loadPosts(); }, function(){ loadPosts(); });
+  }
+  var setNickBtn = $("acctSetNickBtn");
+  if (setNickBtn){
+    setNickBtn.addEventListener("click", function(){
+      if (!sb || !me) return;
+      var msg = $("acctSetNickMsg");
+      var nick = $("acctSetNickInput").value.trim();
+      if (!nick){ msg.textContent = "先填一个昵称"; msg.className = "acct-msg err"; return; }
+      setNickBtn.disabled = true; setNickBtn.textContent = "保存中……";
+      msg.textContent = ""; msg.className = "acct-msg";
+      sb.from("profiles").upsert({ id: me.id, username: nick }).then(function(res){
+        setNickBtn.disabled = false; setNickBtn.textContent = "保存昵称";
+        if (res.error){ msg.textContent = "保存失败：" + res.error.message; msg.className = "acct-msg err"; return; }
+        me.username = nick; me.needsNick = false;
+        renderAccount();
+        loadPosts();
+      }, function(){
+        setNickBtn.disabled = false; setNickBtn.textContent = "保存昵称";
+        msg.textContent = "保存失败，请检查网络再试"; msg.className = "acct-msg err";
+      });
+    });
   }
   function loadMyFollowing(){
     if (!me) { myFollowing = {}; return Promise.resolve(); }
