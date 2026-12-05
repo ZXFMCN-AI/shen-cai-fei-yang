@@ -1132,8 +1132,8 @@ window.addEventListener("resize", function(){ clearTimeout(basicResizeT); basicR
 
 /* ===== 模拟选号状态（仅本页内存，刷新即清空）与全屏走势页内容管理 ===== */
 var pickState = {
-  "3d": {sel:[null,null,null]},
-  "pl3": {sel:[null,null,null]},
+  "3d": {sel:[[],[],[]]},
+  "pl3": {sel:[[],[],[]]},
   "ssq": {reds:[], blue:null},
   "kl8": {picked:[]}
 };
@@ -1150,7 +1150,7 @@ function mountTrend(){
   sc.scrollTop = st; sc.scrollLeft = sl;
   requestAnimationFrame(function(){ drawBasicLines("trendScroll"); });
 }
-/* 走势表内选号行（3 位数彩种）：三行，分别只在百 / 十 / 个位列下有格子，每行单选 */
+/* 走势表内选号行（3 位数彩种）：三行，分别只在百 / 十 / 个位列下有格子，每行可多选 */
 function posPickRows(game){
   var sel = pickState[game].sel, rows = "";
   for(var p=0;p<3;p++){
@@ -1158,7 +1158,7 @@ function posPickRows(game){
     for(var q=0;q<3;q++){
       for(var v=0;v<10;v++){
         var gc = v===0 ? " grp" : "";
-        if(q===p) cells += '<td class="pcell'+gc+(sel[p]===v?" on":"")+'" data-kind="pos" data-p="'+p+'" data-v="'+v+'"><span>'+v+'</span></td>';
+        if(q===p) cells += '<td class="pcell'+gc+(sel[p].indexOf(v)>=0?" on":"")+'" data-kind="pos" data-p="'+p+'" data-v="'+v+'"><span>'+v+'</span></td>';
         else cells += '<td class="pempty'+gc+'"></td>';
       }
     }
@@ -2308,15 +2308,23 @@ function updateTrendResult(){
   var np = trendNextPeriod(), html = "";
   if(trendGame==="3d" || trendGame==="pl3"){
     var sel = pickState[trendGame].sel, names = ["百位","十位","个位"];
-    if(sel[0]!==null && sel[1]!==null && sel[2]!==null){
-      var f = formOf(sel);
-      html = '<span class="pr-lab">模拟号码 · 下一期第 '+np+' 期</span><span class="pr-num">'+sel.join("")+'</span><span class="pr-meta">和值 '+sumOf(sel)+' · 跨度 '+spanOf(sel)+' · 形态 '+f+(f==="组六" && isShunzi(sel) ? "（顺子）" : "")+'</span>';
+    var sortedSel = sel.map(function(a){ return a.slice().sort(function(x,y){return x-y;}); });
+    var totalSel = sortedSel[0].length + sortedSel[1].length + sortedSel[2].length;
+    if(totalSel===0){
+      html = '<span class="pr-lab">模拟号码 · 下一期第 '+np+' 期</span><span class="pr-empty">在表格最下面的选号行里点格子选号，每行可多选，再点一次取消</span>';
     } else {
-      var picked = [];
-      for(var q=0;q<3;q++) if(sel[q]!==null) picked.push(names[q]+" "+sel[q]);
-      html = '<span class="pr-lab">模拟号码 · 下一期第 '+np+' 期</span>'+(picked.length
-        ? '<span class="pr-meta">已选 '+picked.join(" · ")+'，三个位置都选完后拼成号码</span>'
-        : '<span class="pr-empty">在表格最下面的选号行里点格子选号，再点一次取消</span>');
+      var parts = [];
+      for(var q=0;q<3;q++) parts.push(names[q]+"："+(sortedSel[q].length ? sortedSel[q].join("、") : "未选"));
+      var allPicked = sortedSel[0].length>0 && sortedSel[1].length>0 && sortedSel[2].length>0;
+      if(!allPicked){
+        html = '<span class="pr-lab">模拟号码 · 下一期第 '+np+' 期</span><span class="pr-meta">'+parts.join("；")+'；三个位置都选后计算注数</span>';
+      } else {
+        var total = sortedSel[0].length * sortedSel[1].length * sortedSel[2].length;
+        var combos = [];
+        for(var a=0;a<sortedSel[0].length;a++) for(var b=0;b<sortedSel[1].length;b++) for(var c=0;c<sortedSel[2].length;c++) combos.push(""+sortedSel[0][a]+sortedSel[1][b]+sortedSel[2][c]);
+        var showCombos = combos.slice(0,20);
+        html = '<span class="pr-lab">模拟号码 · 下一期第 '+np+' 期</span><span class="pr-meta">'+parts.join("；")+'；共 '+total+' 注</span><span class="pr-num" style="font-size:15px;letter-spacing:.04em">'+showCombos.join(" ")+'</span>'+(total>20 ? '<span class="pr-meta">…共 '+total+' 注</span>' : '');
+      }
     }
   } else if(trendGame==="ssq"){
     var s = pickState.ssq, sorted = s.reds.slice().sort(function(a,b){return a-b;});
@@ -2340,9 +2348,11 @@ $("trendScroll").addEventListener("click", function(e){
   var kind = td.getAttribute("data-kind"), v = parseInt(td.getAttribute("data-v"), 10), i, cells;
   if(kind==="pos"){
     var p = parseInt(td.getAttribute("data-p"), 10), st = pickState[trendGame];
-    st.sel[p] = (st.sel[p]===v ? null : v);
+    var ix = st.sel[p].indexOf(v);
+    if(ix>=0) st.sel[p].splice(ix, 1);
+    else { st.sel[p].push(v); st.sel[p].sort(function(a,b){return a-b;}); }
     cells = td.parentNode.querySelectorAll("td.pcell");
-    for(i=0;i<cells.length;i++) cells[i].classList.toggle("on", parseInt(cells[i].getAttribute("data-v"), 10)===st.sel[p]);
+    for(i=0;i<cells.length;i++) cells[i].classList.toggle("on", st.sel[p].indexOf(parseInt(cells[i].getAttribute("data-v"), 10))>=0);
   } else if(kind==="red"){
     var sr = pickState.ssq, ix = sr.reds.indexOf(v);
     if(ix>=0) sr.reds.splice(ix, 1);
@@ -2365,7 +2375,7 @@ $("trendScroll").addEventListener("click", function(e){
 });
 $("tpClear").addEventListener("click", function(){
   if(!trendGame) return;
-  if(trendGame==="3d" || trendGame==="pl3") pickState[trendGame].sel = [null, null, null];
+  if(trendGame==="3d" || trendGame==="pl3") pickState[trendGame].sel = [[], [], []];
   else if(trendGame==="ssq"){ pickState.ssq.reds = []; pickState.ssq.blue = null; }
   else if(trendGame==="kl8") pickState.kl8.picked = [];
   var sc = $("trendScroll"), st = sc.scrollTop, sl = sc.scrollLeft;
