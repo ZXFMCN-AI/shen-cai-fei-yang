@@ -1162,13 +1162,14 @@ window.addEventListener("resize", function(){ clearTimeout(basicResizeT); basicR
 function newPosGroup(){ return {sel:[[],[],[]]}; }
 function newSsqGroup(){ return {reds:[], blue:null}; }
 function newKl8Group(){ return {picked:[]}; }
-/* 每个彩种一份选号状态：cur 是表格里那一组选号行当前正在选的这一期，
-   saved 是已点「添加预选」存进选号单的期（最多三期） */
+/* 每个彩种一份选号状态：rows 是表格最底部三行选号行，第 1 / 2 / 3 行分别是
+   未来第 1 / 2 / 3 期，每行是一期的完整选号；saved 是已点「添加预选」存进选号单的期 */
+function newRowsFor(game){ return [newGroupFor(game), newGroupFor(game), newGroupFor(game)]; }
 var pickState = {
-  "3d": {cur:newPosGroup(), saved:[]},
-  "pl3": {cur:newPosGroup(), saved:[]},
-  "ssq": {cur:newSsqGroup(), saved:[]},
-  "kl8": {cur:newKl8Group(), saved:[]}
+  "3d": {rows:newRowsFor("3d"), saved:[]},
+  "pl3": {rows:newRowsFor("pl3"), saved:[]},
+  "ssq": {rows:newRowsFor("ssq"), saved:[]},
+  "kl8": {rows:newRowsFor("kl8"), saved:[]}
 };
 function newGroupFor(game){
   if(game==="ssq") return newSsqGroup();
@@ -1238,17 +1239,17 @@ function syncTrendHead(){
   var sc = $("trendScroll"), headBox = $("trendHead");
   if(sc && headBox) headBox.scrollLeft = sc.scrollLeft;
 }
-/* 走势表内选号行（3 位数彩种）：表格最底部一组三行，分别只在百 / 十 / 个位列下有格子，每行可多选；
-   选的是当前正在选的这一期，点「添加预选」存进选号单后选号行自动清空，接着选下一期 */
+/* 走势表内选号行（3 位数彩种）：表格最底部三行不是按位置分，而是未来三期——
+   第 1 / 2 / 3 行分别是下一期 / 下下期 / 第三期；每行在百、十、个位的所有数字列下
+   都可点，每行每个位置可多选，点中变红圈、再点取消 */
 function posPickRows(game){
-  var sel = pickState[game].cur.sel, rows = "";
-  for(var p=0;p<3;p++){
-    var cells = "";
+  var rows = "";
+  for(var r=0;r<3;r++){
+    var sel = pickState[game].rows[r].sel, cells = "";
     for(var q=0;q<3;q++){
       for(var v=0;v<10;v++){
         var gc = v===0 ? " grp" : "";
-        if(q===p) cells += '<td class="pcell'+gc+(sel[p].indexOf(v)>=0?" on":"")+'" data-kind="pos" data-p="'+p+'" data-v="'+v+'"><span>'+v+'</span></td>';
-        else cells += '<td class="pempty'+gc+'"></td>';
+        cells += '<td class="pcell'+gc+(sel[q].indexOf(v)>=0?" on":"")+'" data-kind="pos" data-row="'+r+'" data-p="'+q+'" data-v="'+v+'"><span>'+v+'</span></td>';
       }
     }
     rows += '<tr class="pickrow"><td class="s0 c-period picklab">○ 选号</td><td class="s1 c-num">-</td><td class="s2 c-sum">-</td>'+cells+'</tr>';
@@ -1644,17 +1645,16 @@ function ssqRenderStats(){
 }
 /* 双色球基本走势：期次 / 奖号 / 和值 + 红球 01–33 + 蓝球 01–16。
    遗漏从全部历史逐期推算；蓝球开出号连成折线，红球只连相邻两期重复的同号 */
-/* 走势表内选号行（双色球）：表格最底部一组两行——一行在红球 01–33 列下（最多选 6 个），
-   一行在蓝球 01–16 列下（选 1 个）；选的是当前正在选的这一期 */
+/* 走势表内选号行（双色球）：表格最底部三行是未来三期，每行红球 01–33 和蓝球 01–16
+   都可点（每行红球最多 6 个、蓝球 1 个） */
 function ssqPickRows(){
-  var st = pickState.ssq.cur, rows = "", v, cells = "";
-  for(v=1;v<=33;v++) cells += '<td class="pcell'+(v===1?" grp":"")+(st.reds.indexOf(v)>=0?" on":"")+'" data-kind="red" data-v="'+v+'"><span>'+pad2(v)+'</span></td>';
-  for(v=1;v<=16;v++) cells += '<td class="pempty'+(v===1?" grp":"")+'"></td>';
-  rows += '<tr class="pickrow"><td class="s0 c-period picklab">○ 选号</td><td class="s1 c-num">-</td><td class="s2 c-sum">-</td>'+cells+'</tr>';
-  cells = "";
-  for(v=1;v<=33;v++) cells += '<td class="pempty'+(v===1?" grp":"")+'"></td>';
-  for(v=1;v<=16;v++) cells += '<td class="pcell blue'+(v===1?" grp":"")+(st.blue===v?" on":"")+'" data-kind="blue" data-v="'+v+'"><span>'+pad2(v)+'</span></td>';
-  rows += '<tr class="pickrow"><td class="s0 c-period picklab">○ 选号</td><td class="s1 c-num">-</td><td class="s2 c-sum">-</td>'+cells+'</tr>';
+  var rows = "";
+  for(var r=0;r<3;r++){
+    var st = pickState.ssq.rows[r], cells = "", v;
+    for(v=1;v<=33;v++) cells += '<td class="pcell'+(v===1?" grp":"")+(st.reds.indexOf(v)>=0?" on":"")+'" data-kind="red" data-row="'+r+'" data-v="'+v+'"><span>'+pad2(v)+'</span></td>';
+    for(v=1;v<=16;v++) cells += '<td class="pcell blue'+(v===1?" grp":"")+(st.blue===v?" on":"")+'" data-kind="blue" data-row="'+r+'" data-v="'+v+'"><span>'+pad2(v)+'</span></td>';
+    rows += '<tr class="pickrow"><td class="s0 c-period picklab">○ 选号</td><td class="s1 c-num">-</td><td class="s2 c-sum">-</td>'+cells+'</tr>';
+  }
   return rows;
 }
 function basicSsqHTML(range){
@@ -1889,11 +1889,15 @@ function kl8RenderStats(){
   renderBasicKl8();
 }
 /* 快乐8基本走势：期次 / 奖号 / 和值 + 01–80 列，遗漏从全部历史逐期推算，开出号用红圈标出 */
-/* 走势表内选号行（快乐8）：表格最底部一行，在 01–80 列下，最多选 20 个；选的是当前正在选的这一期 */
+/* 走势表内选号行（快乐8）：表格最底部三行是未来三期，每行在 01–80 列下都可点，每行最多选 20 个 */
 function kl8PickRows(){
-  var st = pickState.kl8.cur, cells = "";
-  for(var v=1;v<=80;v++) cells += '<td class="pcell'+(st.picked.indexOf(v)>=0?" on":"")+'" data-kind="kl8" data-v="'+v+'"><span>'+pad2(v)+'</span></td>';
-  return '<tr class="pickrow"><td class="s0 c-period picklab">○ 选号</td><td class="s1 c-num">-</td><td class="s2 c-sum">-</td>'+cells+'</tr>';
+  var rows = "";
+  for(var r=0;r<3;r++){
+    var st = pickState.kl8.rows[r], cells = "";
+    for(var v=1;v<=80;v++) cells += '<td class="pcell'+(st.picked.indexOf(v)>=0?" on":"")+'" data-kind="kl8" data-row="'+r+'" data-v="'+v+'"><span>'+pad2(v)+'</span></td>';
+    rows += '<tr class="pickrow"><td class="s0 c-period picklab">○ 选号</td><td class="s1 c-num">-</td><td class="s2 c-sum">-</td>'+cells+'</tr>';
+  }
+  return rows;
 }
 function basicKl8HTML(range){
   var data = KL8.slice(-range), start = KL8.length - data.length;
@@ -2403,62 +2407,58 @@ function closeTrend(){
   document.body.classList.remove("locked");
   trendGame = null;
 }
-/* 当前正在选的是哪一期：未来三期里还没存进选号单的最早一期；三期都存满返回 null */
-function currentPickPeriod(){
-  var pers = futurePeriodsOf(trendGame);
-  var used = pickState[trendGame].saved.map(function(e){ return e.period; });
-  for(var i=0;i<pers.length;i++) if(used.indexOf(pers[i])<0) return pers[i];
-  return null;
-}
-/* 当前选号是否已选完整（选完整才能点「添加预选」存进选号单） */
-function pickComplete(){
-  var cur = pickState[trendGame].cur;
-  if(trendGame==="3d" || trendGame==="pl3") return cur.sel[0].length>0 && cur.sel[1].length>0 && cur.sel[2].length>0;
-  if(trendGame==="ssq") return cur.reds.length===6 && cur.blue!==null;
-  return cur.picked.length>0;
+/* 某一行选号是否已选完整（选完整的行才能点「添加预选」存进选号单） */
+function rowComplete(game, g){
+  if(game==="3d" || game==="pl3") return g.sel[0].length>0 && g.sel[1].length>0 && g.sel[2].length>0;
+  if(game==="ssq") return g.reds.length===6 && g.blue!==null;
+  return g.picked.length>0;
 }
 function posBetCount(sel){ return sel[0].length * sel[1].length * sel[2].length; }
-/* 表格下方第一块：当前正在选的这一期（各位置已选列表 + 注数） */
+/* 表格下方模拟号码区：按期号分三行显示——第 1 / 2 / 3 行分别是未来三期，
+   每行显示该期各位置已选号码和注数 */
 function updateTrendResult(){
   var box = $("tpResult"); if(!box || !trendGame) return;
-  var cur = pickState[trendGame].cur, per = currentPickPeriod(), line = "";
-  if(per===null){
-    line = '<div class="pr-line"><span class="pr-empty">未来三期都已存进选号单，在选号单里删除一期后可以继续选</span></div>';
-  } else if(trendGame==="3d" || trendGame==="pl3"){
-    var names = ["百位","十位","个位"];
-    var sortedSel = cur.sel.map(function(a){ return a.slice().sort(function(x,y){return x-y;}); });
-    var totalSel = sortedSel[0].length + sortedSel[1].length + sortedSel[2].length;
-    if(totalSel===0){
-      line = '<div class="pr-line"><span class="pr-lab">第 '+per+' 期 · 正在选</span><span class="pr-empty">在表格最下方选号行里点格子选号，每行可多选，再点一次取消</span></div>';
-    } else {
-      var parts = [];
-      for(var q=0;q<3;q++) parts.push(names[q]+"："+(sortedSel[q].length ? sortedSel[q].join("、") : "未选"));
-      if(pickComplete()){
-        var total = posBetCount(sortedSel), combos = [];
-        for(var a=0;a<sortedSel[0].length;a++) for(var b=0;b<sortedSel[1].length;b++) for(var c=0;c<sortedSel[2].length;c++) combos.push(""+sortedSel[0][a]+sortedSel[1][b]+sortedSel[2][c]);
-        line = '<div class="pr-line"><span class="pr-lab">第 '+per+' 期 · 正在选</span><span class="pr-meta">'+parts.join("；")+'；共 '+total+' 注</span><span class="pr-num" style="font-size:15px;letter-spacing:.04em">'+combos.slice(0,20).join(" ")+'</span>'+(total>20 ? '<span class="pr-meta">…</span>' : '')+'</div>';
+  var pers = futurePeriodsOf(trendGame), rows = pickState[trendGame].rows;
+  var lines = [], anyComplete = false, r, q;
+  for(r=0;r<3;r++){
+    var g = rows[r], per = pers[r];
+    if(rowComplete(trendGame, g)) anyComplete = true;
+    if(trendGame==="3d" || trendGame==="pl3"){
+      var names = ["百位","十位","个位"];
+      var s = g.sel.map(function(a){ return a.slice().sort(function(x,y){return x-y;}); });
+      var totalSel = s[0].length + s[1].length + s[2].length;
+      if(totalSel===0){
+        lines.push('<div class="pr-line"><span class="pr-lab">第 '+per+' 期</span><span class="pr-empty">未选号码</span></div>');
       } else {
-        line = '<div class="pr-line"><span class="pr-lab">第 '+per+' 期 · 正在选</span><span class="pr-meta">'+parts.join("；")+'；三个位置都选后点「添加预选」</span></div>';
+        var parts = [];
+        for(q=0;q<3;q++) parts.push(names[q]+"："+(s[q].length ? s[q].join("、") : "未选"));
+        if(rowComplete(trendGame, g)){
+          var total = posBetCount(s), combos = [];
+          for(var a=0;a<s[0].length;a++) for(var b=0;b<s[1].length;b++) for(var c=0;c<s[2].length;c++) combos.push(""+s[0][a]+s[1][b]+s[2][c]);
+          lines.push('<div class="pr-line"><span class="pr-lab">第 '+per+' 期</span><span class="pr-meta">'+parts.join("；")+'；共 '+total+' 注</span><span class="pr-num" style="font-size:15px;letter-spacing:.04em">'+combos.slice(0,20).join(" ")+'</span>'+(total>20 ? '<span class="pr-meta">…</span>' : '')+'</div>');
+        } else {
+          lines.push('<div class="pr-line"><span class="pr-lab">第 '+per+' 期</span><span class="pr-meta">'+parts.join("；")+'；三个位置都选后计算注数</span></div>');
+        }
       }
-    }
-  } else if(trendGame==="ssq"){
-    var sorted = cur.reds.slice().sort(function(a,b){return a-b;});
-    if(sorted.length===0 && cur.blue===null){
-      line = '<div class="pr-line"><span class="pr-lab">第 '+per+' 期 · 正在选</span><span class="pr-empty">在表格最下方选号行里点格子选 6 个红球和 1 个蓝球</span></div>';
-    } else if(pickComplete()){
-      line = '<div class="pr-line"><span class="pr-lab">第 '+per+' 期 · 正在选</span><span class="pr-num">'+sorted.map(pad2).join(" ")+'</span><span class="pr-num blue">+ '+pad2(cur.blue)+'</span><span class="pr-meta">红球和值 '+ssqSum(sorted)+' · 共 1 注</span></div>';
+    } else if(trendGame==="ssq"){
+      var sorted = g.reds.slice().sort(function(a,b){return a-b;});
+      if(sorted.length===0 && g.blue===null){
+        lines.push('<div class="pr-line"><span class="pr-lab">第 '+per+' 期</span><span class="pr-empty">未选号码</span></div>');
+      } else if(rowComplete(trendGame, g)){
+        lines.push('<div class="pr-line"><span class="pr-lab">第 '+per+' 期</span><span class="pr-num">'+sorted.map(pad2).join(" ")+'</span><span class="pr-num blue">+ '+pad2(g.blue)+'</span><span class="pr-meta">红球和值 '+ssqSum(sorted)+' · 共 1 注</span></div>');
+      } else {
+        lines.push('<div class="pr-line"><span class="pr-lab">第 '+per+' 期</span><span class="pr-meta">红球已选 '+sorted.length+' / 6'+(sorted.length ? '（'+sorted.map(pad2).join(" ")+'）' : '')+' · 蓝球 '+(g.blue===null ? "未选" : "已选 "+pad2(g.blue))+'；选满 6 红 1 蓝后计算注数</span></div>');
+      }
     } else {
-      line = '<div class="pr-line"><span class="pr-lab">第 '+per+' 期 · 正在选</span><span class="pr-meta">红球已选 '+sorted.length+' / 6'+(sorted.length ? '（'+sorted.map(pad2).join(" ")+'）' : '')+' · 蓝球 '+(cur.blue===null ? "未选" : "已选 "+pad2(cur.blue))+'；选满后点「添加预选」</span></div>';
+      var pk = g.picked.slice().sort(function(a,b){return a-b;});
+      lines.push('<div class="pr-line"><span class="pr-lab">第 '+per+' 期</span>'+(pk.length
+        ? '<span class="pr-meta">已选 '+pk.length+' / 20 个</span><span class="pr-num" style="font-size:15px;letter-spacing:.03em">'+pk.map(pad2).join(" ")+'</span>'
+        : '<span class="pr-empty">未选号码</span>')+'</div>');
     }
-  } else if(trendGame==="kl8"){
-    var pk = cur.picked.slice().sort(function(a,b){return a-b;});
-    line = '<div class="pr-line"><span class="pr-lab">第 '+per+' 期 · 正在选</span>'+(pk.length
-      ? '<span class="pr-meta">已选 '+pk.length+' / 20 个</span><span class="pr-num" style="font-size:15px;letter-spacing:.03em">'+pk.map(pad2).join(" ")+'</span>'
-      : '<span class="pr-empty">在表格最下方选号行里点格子选号，最多选 20 个</span>')+'</div>';
   }
-  box.innerHTML = line;
+  box.innerHTML = lines.join("");
   renderPickList();
-  $("tpAdd").disabled = (per===null || !pickComplete());
+  $("tpAdd").disabled = !anyComplete;
 }
 /* 选号单：已存的每一期（期号 + 号码 + 注数），每条后面有删除按钮 */
 function renderPickList(){
@@ -2491,27 +2491,27 @@ function renderPickList(){
 $("trendScroll").addEventListener("click", function(e){
   var td = e.target && e.target.closest ? e.target.closest("td[data-kind]") : null;
   if(!td || !trendGame) return;
-  var kind = td.getAttribute("data-kind"), v = parseInt(td.getAttribute("data-v"), 10), i, cells;
+  var kind = td.getAttribute("data-kind"), v = parseInt(td.getAttribute("data-v"), 10);
+  var r = parseInt(td.getAttribute("data-row"), 10), i, cells;
   if(kind==="pos"){
-    var p = parseInt(td.getAttribute("data-p"), 10), st = pickState[trendGame].cur;
+    var p = parseInt(td.getAttribute("data-p"), 10), st = pickState[trendGame].rows[r];
     var ix = st.sel[p].indexOf(v);
     if(ix>=0) st.sel[p].splice(ix, 1);
     else { st.sel[p].push(v); st.sel[p].sort(function(a,b){return a-b;}); }
-    cells = td.parentNode.querySelectorAll("td.pcell");
-    for(i=0;i<cells.length;i++) cells[i].classList.toggle("on", st.sel[p].indexOf(parseInt(cells[i].getAttribute("data-v"), 10))>=0);
+    td.classList.toggle("on", st.sel[p].indexOf(v)>=0);
   } else if(kind==="red"){
-    var sr = pickState.ssq.cur, ix = sr.reds.indexOf(v);
+    var sr = pickState.ssq.rows[r], ix = sr.reds.indexOf(v);
     if(ix>=0) sr.reds.splice(ix, 1);
     else if(sr.reds.length<6) sr.reds.push(v);
     else return;
     td.classList.toggle("on", sr.reds.indexOf(v)>=0);
   } else if(kind==="blue"){
-    var sb = pickState.ssq.cur;
+    var sb = pickState.ssq.rows[r];
     sb.blue = (sb.blue===v ? null : v);
-    cells = td.parentNode.querySelectorAll("td.pcell");
+    cells = td.parentNode.querySelectorAll("td.pcell.blue");
     for(i=0;i<cells.length;i++) cells[i].classList.toggle("on", parseInt(cells[i].getAttribute("data-v"), 10)===sb.blue);
   } else if(kind==="kl8"){
-    var sk = pickState.kl8.cur, ik = sk.picked.indexOf(v);
+    var sk = pickState.kl8.rows[r], ik = sk.picked.indexOf(v);
     if(ik>=0) sk.picked.splice(ik, 1);
     else if(sk.picked.length<20) sk.picked.push(v);
     else return;
@@ -2523,22 +2523,28 @@ $("trendScroll").addEventListener("scroll", function(){ syncTrendHead(); }, {pas
 /* 清空：选号行和选号单一次全清 */
 $("tpClear").addEventListener("click", function(){
   if(!trendGame) return;
-  pickState[trendGame].cur = newGroupFor(trendGame);
+  pickState[trendGame].rows = newRowsFor(trendGame);
   pickState[trendGame].saved = [];
   var sc = $("trendScroll"), st = sc.scrollTop, sl = sc.scrollLeft;
   renderTrendGame();
   sc.scrollTop = st; sc.scrollLeft = sl;
   updateTrendResult();
 });
-/* 添加预选：把当前选号存为一期（期号由 currentPickPeriod 定），存完清空选号行接着选下一期；
-   三期存满后按钮不可点，由 updateTrendResult 控制 disabled */
+/* 添加预选：把三行里选完整的行按各自期号存进选号单（没选完整的行不存），存完清空三行；
+   同一期已在选号单里时用新选号替换。按钮是否可点由 updateTrendResult 控制 */
 $("tpAdd").addEventListener("click", function(){
   if(!trendGame) return;
-  var st = pickState[trendGame], per = currentPickPeriod();
-  if(per===null || !pickComplete()) return;
-  st.saved.push({period: per, data: JSON.parse(JSON.stringify(st.cur))});
+  var st = pickState[trendGame], pers = futurePeriodsOf(trendGame), added = false;
+  for(var r=0;r<3;r++){
+    if(!rowComplete(trendGame, st.rows[r])) continue;
+    var per = pers[r];
+    st.saved = st.saved.filter(function(e){ return e.period!==per; });
+    st.saved.push({period: per, data: JSON.parse(JSON.stringify(st.rows[r]))});
+    added = true;
+  }
+  if(!added) return;
   st.saved.sort(function(a,b){ return parseInt(a.period,10)-parseInt(b.period,10); });
-  st.cur = newGroupFor(trendGame);
+  st.rows = newRowsFor(trendGame);
   var sc = $("trendScroll"), stp = sc.scrollTop, sl = sc.scrollLeft;
   renderTrendGame();
   sc.scrollTop = stp; sc.scrollLeft = sl;
