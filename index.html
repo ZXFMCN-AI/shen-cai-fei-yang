@@ -36,6 +36,11 @@
   .wrap{max-width:1060px;margin:0 auto;padding:0 16px 48px}
   .brand-title{text-align:center;font-size:34px;font-weight:900;letter-spacing:.12em;margin:20px 0 0;color:var(--ink)}
   .byline{text-align:center;color:var(--muted);font-size:13px;letter-spacing:.06em;margin:4px 0 2px}
+  .marquee{margin:10px 0 2px;overflow:hidden;background:var(--gold-soft);border:1px solid var(--gold);border-radius:9px;padding:6px 0}
+  .marquee-track{display:inline-flex;white-space:nowrap;will-change:transform;animation:marquee-scroll 42s linear infinite}
+  .marquee-track span{font-size:12.5px;line-height:1.5;color:var(--red);font-weight:600;padding-right:56px}
+  @keyframes marquee-scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+  @media (prefers-reduced-motion: reduce){.marquee-track{animation:none}}
   a{color:var(--blue)}
   /* ---------- hero / latest ---------- */
   .hero{margin:18px 0 14px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
@@ -222,6 +227,13 @@
 
   <h1 class="brand-title">神彩飞扬</h1>
   <p class="byline">By 战西风ZXFMCN</p>
+
+  <div class="marquee" aria-label="免责声明">
+    <div class="marquee-track">
+      <span>免责声明:全部内容均为作者个人兴趣与官方数据收集及各大网站数据整合，“仅供参考”不做任何承诺与保证，本人不承担任何法律责任，彩界无神，分析占七分，三分还得看运气，量力而行，切勿冲动！如需私人订制界面及任何功能添加，可联系VX：ZXFMCN，备注来意，否则不通过。</span>
+      <span aria-hidden="true">免责声明:全部内容均为作者个人兴趣与官方数据收集及各大网站数据整合，“仅供参考”不做任何承诺与保证，本人不承担任何法律责任，彩界无神，分析占七分，三分还得看运气，量力而行，切勿冲动！如需私人订制界面及任何功能添加，可联系VX：ZXFMCN，备注来意，否则不通过。</span>
+    </div>
+  </div>
 
   <!-- 彩种切换 -->
   <nav class="tabs" id="gameTabs" aria-label="彩种切换">
