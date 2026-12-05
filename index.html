@@ -1002,9 +1002,10 @@
         <button type="button" id="tabSignup">注册</button>
       </div>
       <input type="text" id="acctNick" placeholder="昵称（交流区显示的名字）" autocomplete="nickname" maxlength="20" hidden>
+      <input type="text" id="acctUsername" placeholder="用户名（字母、数字、下划线）" autocomplete="username">
+      <input type="password" id="acctPwd" placeholder="密码（至少 6 位）" autocomplete="current-password">
       <input type="text" id="acctInvite" placeholder="注册密钥（必填）" autocomplete="off" hidden>
-      <input type="email" id="acctEmail" placeholder="邮箱" autocomplete="email" required>
-      <input type="password" id="acctPwd" placeholder="密码（至少 6 位）" autocomplete="current-password" required>
+      <input type="email" id="acctEmail" placeholder="邮箱（非必填）" autocomplete="email" hidden>
       <button class="btn primary" type="submit" id="acctSubmit">登录</button>
       <p class="acct-msg" id="acctMsg" aria-live="polite"></p>
     </form>
@@ -2832,6 +2833,7 @@ for(var tei=0; tei<trendEntries.length; tei++){
     $("tabSignup").classList.toggle("on", mode === "signup");
     $("acctNick").hidden = mode === "login";
     $("acctInvite").hidden = mode === "login";
+    $("acctEmail").hidden = mode === "login";
     $("acctSubmit").textContent = mode === "login" ? "登录" : "注册";
     $("acctPwd").setAttribute("autocomplete", mode === "login" ? "current-password" : "new-password");
     acctMsg("");
@@ -2839,23 +2841,28 @@ for(var tei=0; tei<trendEntries.length; tei++){
   $("acctOpenBtn").addEventListener("click", function(){
     var form = $("acctForm");
     form.hidden = !form.hidden;
-    if (!form.hidden) $("acctEmail").focus();
+    if (!form.hidden) (authMode === "signup" ? $("acctNick") : $("acctUsername")).focus();
   });
   $("tabLogin").addEventListener("click", function(){ setAuthMode("login"); });
   $("tabSignup").addEventListener("click", function(){ setAuthMode("signup"); });
   $("acctForm").addEventListener("submit", function(ev){
     ev.preventDefault();
     if (!sb){ acctMsg("网络连接失败，请刷新页面再试"); return; }
-    var email = $("acctEmail").value.trim();
+    var uname = $("acctUsername").value.trim();
     var pwd = $("acctPwd").value;
-    if (!email || !pwd){ acctMsg("邮箱和密码都要填"); return; }
+    if (!uname){ acctMsg("用户名要填"); return; }
+    if (/[一-鿿]/.test(uname)){ acctMsg("用户名不能含汉字，只能用字母、数字和下划线"); return; }
+    if (!/^[A-Za-z0-9_]+$/.test(uname)){ acctMsg("用户名只能用字母、数字和下划线"); return; }
+    if (!pwd){ acctMsg("密码要填"); return; }
     var btn = $("acctSubmit");
     btn.disabled = true;
     if (authMode === "signup"){
       var nick = $("acctNick").value.trim();
       if (!nick){ acctMsg("注册要填一个昵称"); btn.disabled = false; return; }
+      if (pwd.length < 6){ acctMsg("密码至少 6 位"); btn.disabled = false; return; }
       var invite = $("acctInvite").value.trim();
       if (!invite){ acctMsg("注册要填注册密钥"); btn.disabled = false; return; }
+      var email = $("acctEmail").value.trim() || (uname + "@shencaifeiyang.local");
       acctMsg("正在验证密钥……", true);
       sb.rpc("check_invite_key", { p_code: invite }).then(function(chk){
         if (chk.error || !chk.data){ acctMsg("密钥不对或已被使用"); btn.disabled = false; return; }
@@ -2878,11 +2885,14 @@ for(var tei=0; tei<trendEntries.length; tei++){
       }, function(){ btn.disabled = false; acctMsg("密钥验证失败，请检查网络再试"); });
     } else {
       acctMsg("正在登录……", true);
-      sb.auth.signInWithPassword({ email: email, password: pwd }).then(function(res){
-        btn.disabled = false;
-        if (res.error){ acctMsg("登录失败：邮箱或密码不对，或邮箱还没确认"); return; }
-        acctMsg("");
-        $("acctForm").hidden = true;
+      sb.rpc("get_email_by_username", { p_username: uname }).then(function(lookup){
+        if (lookup.error || !lookup.data){ acctMsg("用户名不存在"); btn.disabled = false; return; }
+        sb.auth.signInWithPassword({ email: String(lookup.data), password: pwd }).then(function(res){
+          btn.disabled = false;
+          if (res.error){ acctMsg("登录失败：密码不对，或邮箱还没确认"); return; }
+          acctMsg("");
+          $("acctForm").hidden = true;
+        }, function(){ btn.disabled = false; acctMsg("登录失败，请检查网络再试"); });
       }, function(){ btn.disabled = false; acctMsg("登录失败，请检查网络再试"); });
     }
   });
