@@ -36,10 +36,11 @@
   .wrap{max-width:1060px;margin:0 auto;padding:0 16px 48px}
   .brand-title{text-align:center;font-size:34px;font-weight:900;letter-spacing:.12em;margin:20px 0 0;color:var(--ink)}
   .byline{text-align:center;color:var(--muted);font-size:13px;letter-spacing:.06em;margin:4px 0 2px}
-  .marquee{position:relative;margin:10px 0 2px;overflow:hidden;background:transparent;border-radius:9px;padding:6px 0}
-  .marquee-icon{position:absolute;left:0;top:0;bottom:0;z-index:1;display:flex;align-items:center;padding:0 7px 0 9px;background:transparent;color:var(--red)}
+  .marquee{display:flex;align-items:stretch;margin:10px 0 2px;overflow:hidden;background:transparent;border-radius:9px;padding:6px 0}
+  .marquee-icon{flex:0 0 auto;display:flex;align-items:center;padding:0 7px 0 9px;background:transparent;color:var(--red)}
+  .marquee-viewport{flex:1 1 auto;min-width:0;overflow:hidden;display:flex;align-items:center}
   .marquee-track{display:inline-flex;white-space:nowrap;will-change:transform;animation:marquee-scroll 42s linear infinite}
-  .marquee-track span{font-size:12.5px;line-height:1.5;color:var(--red);font-weight:600;padding-right:56px}
+  .marquee-track span{font-size:12.5px;line-height:1.5;color:#FF0000;font-weight:600;padding-right:56px}
   @keyframes marquee-scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
   @media (prefers-reduced-motion: reduce){.marquee-track{animation:none}}
   a{color:var(--blue)}
@@ -231,9 +232,11 @@
 
   <div class="marquee" aria-label="免责声明">
     <span class="marquee-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg></span>
+    <div class="marquee-viewport">
     <div class="marquee-track">
-      <span>免责声明:全部内容均为作者个人兴趣与官方数据收集及各大网站数据整合，“仅供参考”不做任何承诺与保证，本人不承担任何法律责任，彩界无神，分析占七分，三分还得看运气，量力而行，切勿冲动！如需私人订制界面及任何功能添加，可联系VX：<span style="color:#fff;font-weight:700">ZXFMCN</span>，备注来意，否则不通过。</span>
-      <span aria-hidden="true">免责声明:全部内容均为作者个人兴趣与官方数据收集及各大网站数据整合，“仅供参考”不做任何承诺与保证，本人不承担任何法律责任，彩界无神，分析占七分，三分还得看运气，量力而行，切勿冲动！如需私人订制界面及任何功能添加，可联系VX：<span style="color:#fff;font-weight:700">ZXFMCN</span>，备注来意，否则不通过。</span>
+      <span>免责声明:全部内容均为作者个人兴趣与官方数据收集及各大网站数据整合，“仅供参考”不做任何承诺与保证，本人不承担任何法律责任，彩界无神，分析占七分，三分还得看运气，量力而行，切勿冲动！如需私人订制界面及任何功能添加，可联系VX：<span style="color:#ffd700;font-weight:700">ZXFMCN</span>，备注来意，否则不通过。</span>
+      <span aria-hidden="true">免责声明:全部内容均为作者个人兴趣与官方数据收集及各大网站数据整合，“仅供参考”不做任何承诺与保证，本人不承担任何法律责任，彩界无神，分析占七分，三分还得看运气，量力而行，切勿冲动！如需私人订制界面及任何功能添加，可联系VX：<span style="color:#ffd700;font-weight:700">ZXFMCN</span>，备注来意，否则不通过。</span>
+    </div>
     </div>
   </div>
 
