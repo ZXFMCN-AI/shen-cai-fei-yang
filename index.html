@@ -33,7 +33,7 @@
   html{scroll-behavior:smooth}
   body{margin:0;background:var(--bg);color:var(--ink);font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;line-height:1.55;-webkit-font-smoothing:antialiased}
   button,[role="button"],select,input:not([type="checkbox"]){min-height:2.25rem}
-  .wrap{max-width:1060px;margin:0 auto;padding:0 16px 48px}
+  .wrap{max-width:1060px;margin:0 auto;padding:0 16px 110px}
   .brand-title{text-align:center;font-size:34px;font-weight:900;letter-spacing:.12em;margin:20px 0 0;color:var(--ink)}
   .byline{text-align:center;color:var(--muted);font-size:13px;letter-spacing:.06em;margin:4px 0 2px}
   .marquee{display:flex;align-items:stretch;margin:10px 0 2px;overflow:hidden;background:transparent;border-radius:9px;padding:6px 0}
@@ -301,6 +301,44 @@
   .gate-input:focus{outline:2px solid var(--red);outline-offset:1px}
   .gate-btn{width:100%;margin-top:14px}
   .gate-err{color:var(--red);font-size:13.5px;margin:12px 0 0;min-height:1.2em}
+  /* ---------- 底部导航 ---------- */
+  .bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:800;display:flex;background:var(--card);border-top:1px solid var(--line);box-shadow:0 -4px 18px rgba(0,0,0,.08);padding-bottom:env(safe-area-inset-bottom)}
+  .bottom-nav button{flex:1;border:0;background:transparent;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:8px 4px 7px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;min-height:3.4rem;-webkit-tap-highlight-color:transparent}
+  .bottom-nav button svg{width:23px;height:23px}
+  .bottom-nav button.on{color:var(--red)}
+  .bottom-nav button:active{background:var(--red-soft)}
+  #view-community,#view-mine{padding-top:18px}
+  /* ---------- 个人中心（我的） ---------- */
+  .mine{max-width:640px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:20px 18px 8px}
+  .mine-profile{display:flex;align-items:center;gap:14px;padding:2px 2px 16px}
+  .mine-avatar{width:62px;height:62px;border-radius:50%;background:var(--muted);color:#fff;font-size:26px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none;box-shadow:inset 0 -3px 7px rgba(0,0,0,.2)}
+  .mine-who{min-width:0}
+  .mine-name{font-size:21px;font-weight:800;line-height:1.3;word-break:break-word}
+  .mine-sub{font-size:12.5px;color:var(--muted);margin-top:2px}
+  .mine .acct-row{justify-content:flex-start;padding-bottom:14px}
+  .mine-stats{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:12px 0;margin-bottom:6px}
+  .mine-stat{border:0;background:transparent;color:var(--ink);cursor:pointer;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:1px;padding:4px 2px;min-height:3rem;-webkit-tap-highlight-color:transparent;border-radius:10px}
+  .mine-stat:active{background:var(--red-soft)}
+  .mine-stat-num{font-size:21px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.2}
+  .mine-stat-lab{font-size:12.5px;color:var(--muted)}
+  .mine-list{border:1px solid var(--line);border-radius:12px;background:var(--card2);padding:12px 14px;margin:10px 0 4px}
+  .mine-list-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+  .mine-list-head span{font-size:15px;font-weight:800}
+  .mine-list-close{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:3px 14px;font-size:12.5px;font-weight:600;cursor:pointer;font-family:inherit;min-height:1.9rem}
+  .mine-list-close:active{background:var(--red-soft);color:var(--red)}
+  .mine-user-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+  .mine-user-row:first-child{border-top:0}
+  .mine-user-av{width:36px;height:36px;border-radius:50%;color:#fff;font-size:15px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none}
+  .mine-user-name{font-weight:700;font-size:14.5px;flex:1;min-width:0;word-break:break-word}
+  .mine-pick-game{font-size:12.5px;color:var(--muted);font-weight:700;margin-top:8px}
+  .mine-entries{margin-top:6px}
+  .mine-entry{display:flex;align-items:center;gap:10px;width:100%;border:0;border-top:1px solid var(--line);background:transparent;color:var(--ink);padding:15px 4px;font-size:15.5px;font-weight:600;cursor:pointer;font-family:inherit;text-align:left;min-height:3.2rem;-webkit-tap-highlight-color:transparent}
+  .mine-entry:first-child{border-top:0}
+  .mine-entry:active{background:var(--red-soft)}
+  .mine-entry-lab{flex:none}
+  .mine-entry-sub{margin-left:auto;font-size:12.5px;color:var(--muted);font-weight:500;text-align:right}
+  .mine-entry-arrow{font-size:20px;color:var(--muted);line-height:1;flex:none}
+  .mine-entry.danger{color:var(--red)}
   @media (max-width:760px){
     .kpis{grid-template-columns:repeat(2,1fr)}
     .rec-grid,.grid2{grid-template-columns:1fr}
@@ -351,37 +389,10 @@
 </script>
 <div class="wrap">
 
+  <!-- ===== 视图：首页 ===== -->
+  <div id="view-home">
   <h1 class="brand-title">神彩飞扬</h1>
   <p class="byline">By 战西风ZXFMCN</p>
-
-  <!-- 账号区 -->
-  <div class="acct" id="acctBox">
-    <div class="acct-row" id="acctAnon">
-      <button class="btn primary" type="button" id="acctOpenBtn">登录 / 注册</button>
-    </div>
-    <div class="acct-row" id="acctUser" hidden>
-      <span class="acct-who">你好，<b id="acctName">彩友</b></span>
-      <button class="btn ghost" type="button" id="acctLogoutBtn">退出</button>
-    </div>
-    <div class="acct-form" id="acctSetNick" hidden>
-      <p style="margin:0 0 10px;font-size:14px;text-align:center">还没设置昵称，填一个吧，交流区会显示这个名字</p>
-      <input type="text" id="acctSetNickInput" placeholder="设置昵称" autocomplete="nickname" maxlength="20">
-      <button class="btn primary" type="button" id="acctSetNickBtn">保存昵称</button>
-      <p class="acct-msg" id="acctSetNickMsg" aria-live="polite"></p>
-    </div>
-    <form class="acct-form" id="acctForm" hidden>
-      <div class="seg" role="group" aria-label="登录或注册">
-        <button type="button" id="tabLogin" class="on">登录</button>
-        <button type="button" id="tabSignup">注册</button>
-      </div>
-      <input type="text" id="acctNick" placeholder="昵称（交流区显示的名字）" autocomplete="nickname" maxlength="20" hidden>
-      <input type="text" id="acctInvite" placeholder="注册密钥（必填）" autocomplete="off" hidden>
-      <input type="email" id="acctEmail" placeholder="邮箱" autocomplete="email" required>
-      <input type="password" id="acctPwd" placeholder="密码（至少 6 位）" autocomplete="current-password" required>
-      <button class="btn primary" type="submit" id="acctSubmit">登录</button>
-      <p class="acct-msg" id="acctMsg" aria-live="polite"></p>
-    </form>
-  </div>
 
   <div class="marquee" aria-label="免责声明">
     <span class="marquee-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2.5 10.2h2.8v4.6H2.5z"/><path d="M5.3 10.2 17 4.8v14.4L5.3 14.8z"/><rect x="17" y="4.3" width="1.9" height="15.4" rx="0.9"/><path d="M6.6 14.8h2.9l-.9 5.4a1.4 1.4 0 0 1-1.4 1.2h-.4a1.4 1.4 0 0 1-1.4-1.6z"/></svg></span>
@@ -921,6 +932,19 @@
     </section>
   </div><!-- /panel-kl8 -->
 
+  <div class="foot">
+    <div class="warn"><b>理性购彩提醒：</b>四个彩种每期开奖都相互独立、完全随机：福彩3D 与排列三直选均为 1/1000、双色球一等奖 1/1772 万、快乐8 选十中十约 1/891 万，历史冷热和遗漏不会改变下一期的概率。本页所有“推算”只是把历史统计换一种方式呈现，供看走势、找手感参考，<b>不构成中奖承诺</b>。请量力而行，未成年人不得购彩。</div>
+    <p style="margin-top:10px">福彩3D 玩法速记：直选 1040 元（号码与顺序全对）；组三 346 元（组选含一对）；组六 173 元（三数字不同、顺序不限）。数据核对：<a href="https://lotto.sina.cn/trend/qxc_qlc_proxy.d.html?lottoType=3d&actionType=chzs&0_ala_h5baidu&_headline=baidu_ala" target="_blank" rel="noopener">新浪彩票福彩3D走势图</a></p>
+    <p>排列三玩法速记：体彩 3 位数玩法（000–999），每天 21:15 开奖，期号与福彩3D同日对应；直选 1040 元（号码与顺序全对）；组三 346 元（组选含一对）；组六 173 元（三数字不同、顺序不限）。数据核对：<a href="https://kjh.81888.cn/sjh/tcp3/300.html" target="_blank" rel="noopener">开奖助手排列三开奖记录</a></p>
+    <p>双色球玩法速记：一等奖 6 红 + 1 蓝全中（浮动奖）；二等奖 6 红全中；三等奖 5 红 + 蓝 3000 元；四等奖 5 红或 4 红 + 蓝 200 元；五等奖 4 红或 3 红 + 蓝 10 元；六等奖中蓝球即 5 元。第2026134期奖池约 11.54 亿元。数据核对：<a href="https://caipiao.eastmoney.com/Result/History/ssq?page=1" target="_blank" rel="noopener">东方财富彩票双色球开奖历史</a></p>
+    <p>快乐8 玩法速记：任选 1–10 个号与开奖 20 号比对，选十中十 500 万元（浮动封顶）、选九中九 25 万元、选八中八 5 万元、选五中五 1000 元、选二中二 19 元、选一中一 4.5 元；选十、选九、选八另有“全不中”奖 2 元。奖金以中国福利彩票官方公告为准。数据核对：<a href="https://www.jpbara.com/kj/kl8/" target="_blank" rel="noopener">铭煌网快乐8开奖列表</a></p>
+    <p class="copyright">© 2026 神彩飞扬-战西风 版权所有</p>
+    <p class="contact-line">如需专业定制，联系VX：<a class="wx-copy" id="wxCopy" href="weixin://">ZXFMCN</a> 备注来意，否则不通过。</p>
+  </div>
+  </div><!-- /view-home -->
+
+  <!-- ===== 视图：社区 ===== -->
+  <div id="view-community" hidden>
   <!-- 交流区 -->
   <section class="card" id="community">
     <h2><span class="no">✦</span>交流区</h2>
@@ -942,17 +966,65 @@
     <p class="feed-note" id="postNeedLogin">登录后发帖</p>
     <div id="postList"><p class="feed-note">帖子加载中……</p></div>
   </section>
+  </div><!-- /view-community -->
 
-  <div class="foot">
-    <div class="warn"><b>理性购彩提醒：</b>四个彩种每期开奖都相互独立、完全随机：福彩3D 与排列三直选均为 1/1000、双色球一等奖 1/1772 万、快乐8 选十中十约 1/891 万，历史冷热和遗漏不会改变下一期的概率。本页所有“推算”只是把历史统计换一种方式呈现，供看走势、找手感参考，<b>不构成中奖承诺</b>。请量力而行，未成年人不得购彩。</div>
-    <p style="margin-top:10px">福彩3D 玩法速记：直选 1040 元（号码与顺序全对）；组三 346 元（组选含一对）；组六 173 元（三数字不同、顺序不限）。数据核对：<a href="https://lotto.sina.cn/trend/qxc_qlc_proxy.d.html?lottoType=3d&actionType=chzs&0_ala_h5baidu&_headline=baidu_ala" target="_blank" rel="noopener">新浪彩票福彩3D走势图</a></p>
-    <p>排列三玩法速记：体彩 3 位数玩法（000–999），每天 21:15 开奖，期号与福彩3D同日对应；直选 1040 元（号码与顺序全对）；组三 346 元（组选含一对）；组六 173 元（三数字不同、顺序不限）。数据核对：<a href="https://kjh.81888.cn/sjh/tcp3/300.html" target="_blank" rel="noopener">开奖助手排列三开奖记录</a></p>
-    <p>双色球玩法速记：一等奖 6 红 + 1 蓝全中（浮动奖）；二等奖 6 红全中；三等奖 5 红 + 蓝 3000 元；四等奖 5 红或 4 红 + 蓝 200 元；五等奖 4 红或 3 红 + 蓝 10 元；六等奖中蓝球即 5 元。第2026134期奖池约 11.54 亿元。数据核对：<a href="https://caipiao.eastmoney.com/Result/History/ssq?page=1" target="_blank" rel="noopener">东方财富彩票双色球开奖历史</a></p>
-    <p>快乐8 玩法速记：任选 1–10 个号与开奖 20 号比对，选十中十 500 万元（浮动封顶）、选九中九 25 万元、选八中八 5 万元、选五中五 1000 元、选二中二 19 元、选一中一 4.5 元；选十、选九、选八另有“全不中”奖 2 元。奖金以中国福利彩票官方公告为准。数据核对：<a href="https://www.jpbara.com/kj/kl8/" target="_blank" rel="noopener">铭煌网快乐8开奖列表</a></p>
-    <p class="copyright">© 2026 神彩飞扬-战西风 版权所有</p>
-    <p class="contact-line">如需专业定制，联系VX：<a class="wx-copy" id="wxCopy" href="weixin://">ZXFMCN</a> 备注来意，否则不通过。</p>
+  <!-- ===== 视图：我的（个人中心） ===== -->
+  <div id="view-mine" hidden>
+  <div class="mine" id="acctBox">
+    <div class="mine-profile">
+      <div class="mine-avatar" id="mineAvatar" aria-hidden="true">未</div>
+      <div class="mine-who">
+        <div class="mine-name" id="mineDisplayName">未登录</div>
+        <div class="mine-sub" id="mineSubText">登录后可以在社区发帖、关注彩友</div>
+      </div>
+    </div>
+    <div class="acct-row" id="acctAnon">
+      <button class="btn primary" type="button" id="acctOpenBtn">登录 / 注册</button>
+    </div>
+    <div class="acct-form" id="acctSetNick" hidden>
+      <p style="margin:0 0 10px;font-size:14px;text-align:center">还没设置昵称，填一个吧，交流区会显示这个名字</p>
+      <input type="text" id="acctSetNickInput" placeholder="设置昵称" autocomplete="nickname" maxlength="20">
+      <button class="btn primary" type="button" id="acctSetNickBtn">保存昵称</button>
+      <p class="acct-msg" id="acctSetNickMsg" aria-live="polite"></p>
+    </div>
+    <form class="acct-form" id="acctForm" hidden>
+      <div class="seg" role="group" aria-label="登录或注册">
+        <button type="button" id="tabLogin" class="on">登录</button>
+        <button type="button" id="tabSignup">注册</button>
+      </div>
+      <input type="text" id="acctNick" placeholder="昵称（交流区显示的名字）" autocomplete="nickname" maxlength="20" hidden>
+      <input type="text" id="acctInvite" placeholder="注册密钥（必填）" autocomplete="off" hidden>
+      <input type="email" id="acctEmail" placeholder="邮箱" autocomplete="email" required>
+      <input type="password" id="acctPwd" placeholder="密码（至少 6 位）" autocomplete="current-password" required>
+      <button class="btn primary" type="submit" id="acctSubmit">登录</button>
+      <p class="acct-msg" id="acctMsg" aria-live="polite"></p>
+    </form>
+    <div class="mine-stats" role="group" aria-label="我的数据">
+      <button type="button" class="mine-stat" id="statPosts"><span class="mine-stat-num" id="minePostCount">0</span><span class="mine-stat-lab">动态</span></button>
+      <button type="button" class="mine-stat" id="statFollowing"><span class="mine-stat-num" id="mineFollowingCount">0</span><span class="mine-stat-lab">关注</span></button>
+      <button type="button" class="mine-stat" id="statFollowers"><span class="mine-stat-num" id="mineFollowerCount">0</span><span class="mine-stat-lab">粉丝</span></button>
+    </div>
+    <div class="mine-list" id="mineList" hidden>
+      <div class="mine-list-head"><span id="mineListTitle">我的帖子</span><button type="button" class="mine-list-close" id="mineListClose">收起</button></div>
+      <div id="mineListBody"></div>
+    </div>
+    <div class="mine-entries">
+      <button type="button" class="mine-entry" id="entryPicks"><span class="mine-entry-lab">模拟记录</span><span class="mine-entry-sub">走势图里存的选号单</span><span class="mine-entry-arrow" aria-hidden="true">›</span></button>
+      <button type="button" class="mine-entry" id="entryMyPosts"><span class="mine-entry-lab">我的帖子</span><span class="mine-entry-arrow" aria-hidden="true">›</span></button>
+      <button type="button" class="mine-entry" id="entryShare"><span class="mine-entry-lab">分享</span><span class="mine-entry-sub">复制页面链接</span><span class="mine-entry-arrow" aria-hidden="true">›</span></button>
+      <button type="button" class="mine-entry" id="entryHelp"><span class="mine-entry-lab">帮助反馈</span><span class="mine-entry-sub">微信 ZXFMCN</span><span class="mine-entry-arrow" aria-hidden="true">›</span></button>
+      <button type="button" class="mine-entry danger" id="acctLogoutBtn" hidden><span class="mine-entry-lab">退出登录</span><span class="mine-entry-arrow" aria-hidden="true">›</span></button>
+    </div>
   </div>
+  </div><!-- /view-mine -->
 </div>
+
+<!-- 底部导航 -->
+<nav class="bottom-nav" aria-label="主导航">
+  <button type="button" data-view="home" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.8V21h14V9.8"/><path d="M9.5 21v-6h5v6"/></svg><span>首页</span></button>
+  <button type="button" data-view="community"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5z"/></svg><span>社区</span></button>
+  <button type="button" data-view="mine"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.4-3.9 4.8-5.5 8-5.5s6.6 1.6 8 5.5"/></svg><span>我的</span></button>
+</nav>
 
 <!-- 全屏基本走势图页（点面板里的「基本走势图」入口打开） -->
 <div id="trendPage" hidden>
@@ -2708,17 +2780,34 @@ for(var tei=0; tei<trendEntries.length; tei++){
     m.className = "acct-msg" + (text ? (ok ? " ok" : " err") : "");
   }
 
-  /* ---------- 账号区 ---------- */
+  /* ---------- 个人中心（我的） ---------- */
+  function avatarColor(name){
+    var colors = ["#c1272d", "#b7791f", "#1a7f4b", "#1d5fae", "#0f766e", "#9e1b20"];
+    var h = 0;
+    for (var i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0;
+    return colors[h % colors.length];
+  }
   function renderAccount(){
-    var anon = $("acctAnon"), user = $("acctUser"), form = $("acctForm");
+    var anon = $("acctAnon"), form = $("acctForm");
     var setNick = $("acctSetNick");
+    var nameEl = $("mineDisplayName"), subEl = $("mineSubText"), av = $("mineAvatar");
+    var logoutEntry = $("acctLogoutBtn");
     if (me){
-      anon.hidden = true; user.hidden = false; form.hidden = true;
-      $("acctName").textContent = me.username || "彩友";
+      anon.hidden = true; form.hidden = true;
+      var nm = me.username || "彩友";
+      if (nameEl) nameEl.textContent = nm;
+      if (subEl) subEl.textContent = "已登录 · 可以在社区发帖、关注彩友";
+      if (av){ av.textContent = nm.charAt(0) || "彩"; av.style.background = avatarColor(nm); }
+      if (logoutEntry) logoutEntry.hidden = false;
       if (setNick) setNick.hidden = !me.needsNick;
     } else {
-      anon.hidden = false; user.hidden = true;
+      anon.hidden = false;
+      if (nameEl) nameEl.textContent = "未登录";
+      if (subEl) subEl.textContent = "登录后可以在社区发帖、关注彩友";
+      if (av){ av.textContent = "未"; av.style.background = "#6b7280"; }
+      if (logoutEntry) logoutEntry.hidden = true;
       if (setNick) setNick.hidden = true;
+      var ml = $("mineList"); if (ml) ml.hidden = true;
     }
     $("postBox").hidden = !me;
     $("postNeedLogin").hidden = !!me;
@@ -2726,6 +2815,7 @@ for(var tei=0; tei<trendEntries.length; tei++){
       feedMode = "all";
       $("feedAll").classList.add("on"); $("feedFollowing").classList.remove("on");
     }
+    refreshMineStats();
   }
   function setAuthMode(mode){
     authMode = mode;
@@ -2884,6 +2974,7 @@ for(var tei=0; tei<trendEntries.length; tei++){
       btn.disabled = false; btn.textContent = "发帖";
       if (res.error){ msg.textContent = "发帖失败：" + res.error.message; return; }
       $("postInput").value = ""; $("postCount").textContent = "0";
+      refreshMineStats();
       loadPosts();
     }, function(){
       btn.disabled = false; btn.textContent = "发帖";
@@ -2965,9 +3056,189 @@ for(var tei=0; tei<trendEntries.length; tei++){
     op.then(function(res){
       if (res.error) return;
       if (was) delete myFollowing[targetId]; else myFollowing[targetId] = true;
+      refreshMineStats();
+      refreshMineListIfOpen();
       loadPosts();
     }, function(){});
   }
+
+  /* ---------- 个人中心：数据统计与列表 ---------- */
+  function refreshMineStats(){
+    var pc = $("minePostCount"), fc = $("mineFollowingCount"), rc = $("mineFollowerCount");
+    if (!pc || !fc || !rc) return;
+    if (!sb || !me){ pc.textContent = "0"; fc.textContent = "0"; rc.textContent = "0"; return; }
+    sb.from("posts").select("id", { count: "exact", head: true }).eq("user_id", me.id).then(function(r){
+      pc.textContent = (r && r.count != null) ? String(r.count) : "0";
+    }, function(){});
+    sb.from("follows").select("follower_id", { count: "exact", head: true }).eq("follower_id", me.id).then(function(r){
+      fc.textContent = (r && r.count != null) ? String(r.count) : "0";
+    }, function(){});
+    sb.from("follows").select("following_id", { count: "exact", head: true }).eq("following_id", me.id).then(function(r){
+      rc.textContent = (r && r.count != null) ? String(r.count) : "0";
+    }, function(){});
+  }
+
+  var mineListMode = null;   // posts | following | followers | picks
+  var mineToastT = null;
+  function mineToast(text){
+    var t = $("wxToast");
+    if (!t) return;
+    t.textContent = text;
+    t.hidden = false;
+    clearTimeout(mineToastT);
+    mineToastT = setTimeout(function(){ t.hidden = true; }, 2600);
+  }
+  function mineCopy(text, toastText){
+    function done(){ mineToast(toastText); }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done).catch(function(){ fb(); });
+    } else fb();
+    function fb(){
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); } catch(e){}
+      ta.remove();
+      done();
+    }
+  }
+  function mineNeedLogin(title){
+    var box = $("mineList"), body = $("mineListBody");
+    $("mineListTitle").textContent = title;
+    box.hidden = false;
+    body.innerHTML = '<p class="feed-note">还没登录，登录后就能看</p>';
+    var form = $("acctForm");
+    if (form.hidden){ form.hidden = false; }
+  }
+  function openMineList(mode){
+    mineListMode = mode;
+    var box = $("mineList"), body = $("mineListBody"), title = $("mineListTitle");
+    if (mode === "picks"){
+      title.textContent = "模拟记录 · 选号单";
+      box.hidden = false;
+      renderMinePicks(body);
+      return;
+    }
+    if (!sb){ title.textContent = "我的"; box.hidden = false; body.innerHTML = '<p class="feed-note">暂时连不上，请刷新页面再试</p>'; return; }
+    if (!me){
+      mineNeedLogin(mode === "posts" ? "我的帖子" : (mode === "following" ? "我关注的人" : "我的粉丝"));
+      return;
+    }
+    box.hidden = false;
+    body.innerHTML = '<p class="feed-note">加载中……</p>';
+    if (mode === "posts"){
+      title.textContent = "我的帖子 · 动态";
+      sb.from("posts").select("id,content,created_at").eq("user_id", me.id).order("created_at", { ascending: false }).limit(100).then(function(res){
+        if (mineListMode !== "posts") return;
+        if (res.error || !res.data){ body.innerHTML = '<p class="feed-note">加载失败，请稍后再试</p>'; return; }
+        if (!res.data.length){ body.innerHTML = '<p class="feed-note">还没有发过帖子，去社区发第一条吧</p>'; return; }
+        body.innerHTML = res.data.map(function(p){
+          return '<article class="post-item"><div class="post-head"><span class="post-time" style="margin-left:0">' + esc(fmtTime(p.created_at)) + '</span></div><p class="post-content">' + esc(p.content) + "</p></article>";
+        }).join("");
+      }, function(){ if (mineListMode === "posts") body.innerHTML = '<p class="feed-note">加载失败，请检查网络再试</p>'; });
+    } else if (mode === "following" || mode === "followers"){
+      var isFollowing = mode === "following";
+      title.textContent = isFollowing ? "我关注的人" : "我的粉丝";
+      var col = isFollowing ? "follower_id" : "following_id";
+      var idKey = isFollowing ? "following_id" : "follower_id";
+      sb.from("follows").select(idKey).eq(col, me.id).then(function(res){
+        if (mineListMode !== mode) return;
+        if (res.error){ body.innerHTML = '<p class="feed-note">加载失败，请稍后再试</p>'; return; }
+        var ids = (res.data || []).map(function(r){ return r[idKey]; });
+        if (!ids.length){
+          body.innerHTML = '<p class="feed-note">' + (isFollowing ? "还没有关注任何人，去社区点作者旁边的“关注”就行" : "还没有粉丝") + "</p>";
+          return;
+        }
+        sb.from("profiles").select("id,username").in("id", ids).then(function(pr){
+          if (mineListMode !== mode) return;
+          var names = {};
+          (pr.data || []).forEach(function(u){ names[u.id] = u.username; });
+          body.innerHTML = ids.map(function(id){
+            var nm = names[id] || "彩友";
+            var av = '<span class="mine-user-av" style="background:' + avatarColor(nm) + '">' + esc(nm.charAt(0) || "彩") + "</span>";
+            var act = "";
+            if (isFollowing){
+              act = '<button type="button" class="follow-btn on" data-munfollow="' + esc(id) + '">取消关注</button>';
+            } else if (myFollowing[id]){
+              act = '<span class="post-fcount">已关注</span>';
+            } else {
+              act = '<button type="button" class="follow-btn" data-mfollow="' + esc(id) + '">关注</button>';
+            }
+            return '<div class="mine-user-row">' + av + '<span class="mine-user-name">' + esc(nm) + "</span>" + act + "</div>";
+          }).join("");
+        }, function(){ if (mineListMode === mode) body.innerHTML = '<p class="feed-note">加载失败，请检查网络再试</p>'; });
+      }, function(){ if (mineListMode === mode) body.innerHTML = '<p class="feed-note">加载失败，请检查网络再试</p>'; });
+    }
+  }
+  function renderMinePicks(body){
+    var gameNames = { "3d": "福彩3D", "pl3": "排列三", "ssq": "双色球", "kl8": "快乐8" };
+    var order = ["3d", "pl3", "ssq", "kl8"];
+    var html = "", total = 0;
+    order.forEach(function(g){
+      var st = (typeof pickState !== "undefined" && pickState[g]) ? pickState[g] : null;
+      var saved = st ? (st.saved || []) : [];
+      if (!saved.length) return;
+      html += '<div class="mine-pick-game">' + gameNames[g] + "</div>";
+      saved.forEach(function(e){
+        total++;
+        var d = e.data, nums = "", meta = "";
+        if (g === "3d" || g === "pl3"){
+          var s = d.sel.map(function(a){ return a.slice().sort(function(x, y){ return x - y; }); });
+          nums = "百 " + s[0].join("、") + "　十 " + s[1].join("、") + "　个 " + s[2].join("、");
+          meta = "共 " + (s[0].length * s[1].length * s[2].length) + " 注";
+        } else if (g === "ssq"){
+          var rs = d.reds.slice().sort(function(a, b){ return a - b; });
+          nums = rs.map(function(n){ return pad2(n); }).join(" ") + " + " + pad2(d.blue);
+          meta = "共 1 注";
+        } else {
+          var ks = d.picked.slice().sort(function(a, b){ return a - b; });
+          nums = ks.map(function(n){ return pad2(n); }).join(" ");
+          meta = "共 " + ks.length + " 个号";
+        }
+        html += '<div class="pl-item"><span class="pl-per">第 ' + esc(e.period) + ' 期</span><span class="pl-nums">' + esc(nums) + '</span><span class="pl-meta">' + esc(meta) + "</span></div>";
+      });
+    });
+    body.innerHTML = total
+      ? html
+      : '<p class="feed-note">还没有预选号码：去首页打开任一彩种的「基本走势图」，在表里选好号点「添加预选」，就会存到这里</p>';
+  }
+  function refreshMineListIfOpen(){
+    var box = $("mineList");
+    if (box && !box.hidden && mineListMode && mineListMode !== "picks") openMineList(mineListMode);
+  }
+  $("statPosts").addEventListener("click", function(){ openMineList("posts"); });
+  $("statFollowing").addEventListener("click", function(){ openMineList("following"); });
+  $("statFollowers").addEventListener("click", function(){ openMineList("followers"); });
+  $("entryPicks").addEventListener("click", function(){ openMineList("picks"); });
+  $("entryMyPosts").addEventListener("click", function(){ openMineList("posts"); });
+  $("mineListClose").addEventListener("click", function(){ $("mineList").hidden = true; mineListMode = null; });
+  $("entryShare").addEventListener("click", function(){
+    mineCopy("https://zxfmcn-ai.github.io/shen-cai-fei-yang/", "页面链接已复制，发给朋友就能打开");
+  });
+  $("entryHelp").addEventListener("click", function(){
+    mineCopy("ZXFMCN", "微信号 ZXFMCN 已复制，去微信搜索添加，备注来意");
+  });
+  $("mineListBody").addEventListener("click", function(e){
+    var b = e.target && e.target.closest ? e.target.closest("button[data-munfollow],button[data-mfollow]") : null;
+    if (!b || !sb || !me) return;
+    var un = b.getAttribute("data-munfollow");
+    var fo = b.getAttribute("data-mfollow");
+    var targetId = un || fo;
+    if (!targetId || targetId === me.id) return;
+    b.disabled = true;
+    var op = un
+      ? sb.from("follows").delete().eq("follower_id", me.id).eq("following_id", targetId)
+      : sb.from("follows").insert({ follower_id: me.id, following_id: targetId });
+    op.then(function(res){
+      if (res.error) return;
+      if (un) delete myFollowing[targetId]; else myFollowing[targetId] = true;
+      refreshMineStats();
+      refreshMineListIfOpen();
+      loadPosts();
+    }, function(){});
+  });
 
   /* ---------- 启动 ---------- */
   renderAccount();
@@ -2977,6 +3248,27 @@ for(var tei=0; tei<trendEntries.length; tei++){
   } else {
     $("postList").innerHTML = '<p class="feed-note">交流区暂时连不上，请刷新页面再试</p>';
   }
+})();
+</script>
+<script>
+/* ===== 底部导航：首页 / 社区 / 我的 三视图切换 ===== */
+(function(){
+  var views = {
+    home: document.getElementById("view-home"),
+    community: document.getElementById("view-community"),
+    mine: document.getElementById("view-mine")
+  };
+  var btns = document.querySelectorAll(".bottom-nav [data-view]");
+  function show(name){
+    if (!views[name]) name = "home";
+    Object.keys(views).forEach(function(k){ if (views[k]) views[k].hidden = k !== name; });
+    for (var i = 0; i < btns.length; i++) btns[i].classList.toggle("on", btns[i].getAttribute("data-view") === name);
+    window.scrollTo({ top: 0 });
+  }
+  for (var i = 0; i < btns.length; i++){
+    btns[i].addEventListener("click", function(){ show(this.getAttribute("data-view")); });
+  }
+  window.showMainView = show;
 })();
 </script>
 </body>
