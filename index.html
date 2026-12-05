@@ -159,6 +159,17 @@
   .foot .copyright{text-align:center;font-size:12px;color:var(--muted);margin-top:16px}
   .foot .contact-line{text-align:center;font-size:12px;color:var(--muted);margin-top:4px}
   .foot .warn{border:1px solid var(--gold);background:var(--gold-soft);border-radius:10px;padding:12px 14px;color:var(--ink);font-size:13px}
+  /* ---------- password gate ---------- */
+  body.locked{overflow:hidden}
+  #gate{position:fixed;inset:0;z-index:999;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px}
+  .gate-card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:34px 28px 28px;max-width:380px;width:100%;text-align:center}
+  .gate-title{font-size:34px;font-weight:900;letter-spacing:.12em;margin:0;color:var(--ink)}
+  .gate-byline{color:var(--muted);font-size:13px;letter-spacing:.06em;margin:4px 0 0}
+  .gate-hint{color:var(--gold);font-size:15px;font-weight:600;margin:22px 0 14px}
+  .gate-input{width:100%;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:9px;padding:10px 12px;font-size:16px;font-family:inherit;text-align:center;letter-spacing:.08em}
+  .gate-input:focus{outline:2px solid var(--red);outline-offset:1px}
+  .gate-btn{width:100%;margin-top:14px}
+  .gate-err{color:var(--red);font-size:13.5px;margin:12px 0 0;min-height:1.2em}
   @media (max-width:760px){
     .kpis{grid-template-columns:repeat(2,1fr)}
     .rec-grid,.grid2{grid-template-columns:1fr}
@@ -176,6 +187,41 @@
 </style>
 </head>
 <body>
+<div id="gate" role="dialog" aria-label="密码验证">
+  <form class="gate-card" id="gateForm">
+    <h1 class="gate-title">神彩飞扬</h1>
+    <p class="gate-byline">By 战西风ZXFMCN</p>
+    <p class="gate-hint">请输入密码查看</p>
+    <input class="gate-input" id="gatePwd" type="password" autocomplete="off" placeholder="密码" aria-label="密码">
+    <button class="btn primary gate-btn" type="submit">进入</button>
+    <p class="gate-err" id="gateErr" hidden>密码不对，请重新输入</p>
+  </form>
+</div>
+<script>
+(function(){
+  var gate = document.getElementById("gate");
+  var ok = false;
+  try { ok = sessionStorage.getItem("scfyGate") === "ok"; } catch(e) {}
+  if (ok) { gate.remove(); return; }
+  document.body.classList.add("locked");
+  var form = document.getElementById("gateForm");
+  var pwd = document.getElementById("gatePwd");
+  var err = document.getElementById("gateErr");
+  pwd.focus();
+  form.addEventListener("submit", function(ev){
+    ev.preventDefault();
+    if (pwd.value === "ZXFMCN") {
+      try { sessionStorage.setItem("scfyGate", "ok"); } catch(e) {}
+      document.body.classList.remove("locked");
+      gate.remove();
+    } else {
+      err.hidden = false;
+      pwd.value = "";
+      pwd.focus();
+    }
+  });
+})();
+</script>
 <div class="wrap">
 
   <h1 class="brand-title">神彩飞扬</h1>
