@@ -278,9 +278,7 @@
   #authModal{position:fixed;inset:0;z-index:1100;display:flex;align-items:center;justify-content:center;padding:18px}
   .auth-backdrop{position:absolute;inset:0;background:rgba(20,18,16,.55)}
   .auth-card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);width:100%;max-width:420px;padding:20px 18px 14px;max-height:88vh;overflow-y:auto}
-  .auth-title{font-size:18px;font-weight:800;text-align:center;margin:0 30px 2px}
-  .auth-close{position:absolute;top:8px;right:8px;width:36px;height:36px;border:0;border-radius:50%;background:transparent;color:var(--muted);font-size:24px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;font-family:inherit}
-  .auth-close:active{background:var(--red-soft);color:var(--red)}
+  .auth-title{font-size:18px;font-weight:800;text-align:center;margin:0 0 2px}
   #authModal .acct-form{margin-top:10px;border-top:0;padding-top:0}
   /* ---------- 交流区 ---------- */
   .feed-tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
@@ -1054,7 +1052,6 @@
 <div id="authModal" hidden>
   <div class="auth-backdrop" id="authBackdrop"></div>
   <div class="auth-card" role="dialog" aria-modal="true" aria-label="登录或注册">
-    <button type="button" class="auth-close" id="authClose" aria-label="关闭">×</button>
     <p class="auth-title">登录 / 注册</p>
     <form class="acct-form" id="acctForm" hidden>
       <div class="seg" role="group" aria-label="登录或注册">
@@ -2892,11 +2889,7 @@ for(var tei=0; tei<trendEntries.length; tei++){
     document.body.classList.remove("modal-open");
   }
   $("acctOpenBtn").addEventListener("click", openAuthModal);
-  $("authClose").addEventListener("click", closeAuthModal);
-  $("authBackdrop").addEventListener("click", closeAuthModal);
-  document.addEventListener("keydown", function(e){
-    if (e.key === "Escape" && !$("authModal").hidden) closeAuthModal();
-  });
+  /* 强制登录弹窗：无关闭按钮，点击遮罩不关、按 Esc 不关，只能登录/注册成功后由 renderAccount / 登录回调关闭 */
   $("tabLogin").addEventListener("click", function(){ setAuthMode("login"); });
   $("tabSignup").addEventListener("click", function(){ setAuthMode("signup"); });
   $("acctForm").addEventListener("submit", function(ev){
