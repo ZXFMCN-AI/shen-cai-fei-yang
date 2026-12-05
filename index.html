@@ -141,6 +141,8 @@
   /* trend svg */
   .trend-box{border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--card2)}
   svg text{font-family:inherit}
+  .trend-legend{display:flex;gap:18px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin:0 0 8px}
+  .trend-legend .sw{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
   /* ---------- game tabs ---------- */
   .tabs{display:flex;gap:8px;margin:16px 0 2px;flex-wrap:wrap}
   .tabs button{flex:1;min-width:100px;border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:11px;padding:11px 8px;font-size:16px;font-weight:700;cursor:pointer;font-family:inherit;box-shadow:var(--shadow)}
@@ -356,6 +358,9 @@
         <div id="shapeStats"></div>
       </div>
     </div>
+    <h3 class="sub">号码走势图（百 / 十 / 个位 · 跟随上方统计期数）</h3>
+    <p class="trend-legend"><span><span class="sw" style="background:var(--red)"></span>百位</span><span><span class="sw" style="background:var(--gold)"></span>十位</span><span><span class="sw" style="background:var(--blue)"></span>个位</span><span>纵轴为号码 0–9，横轴为期号（旧 → 新）</span></p>
+    <div class="trend-box" id="posTrend"></div>
   </section>
 
   <!-- 4 自选验号 -->
@@ -504,6 +509,9 @@
         <div id="pl3ShapeStats"></div>
       </div>
     </div>
+    <h3 class="sub">号码走势图（百 / 十 / 个位 · 跟随上方统计期数）</h3>
+    <p class="trend-legend"><span><span class="sw" style="background:var(--red)"></span>百位</span><span><span class="sw" style="background:var(--gold)"></span>十位</span><span><span class="sw" style="background:var(--blue)"></span>个位</span><span>纵轴为号码 0–9，横轴为期号（旧 → 新）</span></p>
+    <div class="trend-box" id="pl3PosTrend"></div>
   </section>
 
   <!-- 4 自选验号 -->
@@ -625,6 +633,12 @@
           <div class="trend-box" id="ssqSumTrend"></div>
         </div>
       </div>
+      <h3 class="sub">红球走势图（每期 6 个红球的分布 · 跟随上方统计期数）</h3>
+      <p class="trend-legend"><span><span class="sw" style="background:var(--red)"></span>红球落点</span><span><span class="sw" style="background:var(--gold)"></span>当期红球均值</span><span>纵轴为号码 1–33，横轴为期号（旧 → 新）</span></p>
+      <div class="trend-box" id="ssqRedTrend"></div>
+      <h3 class="sub">蓝球走势图（跟随上方统计期数）</h3>
+      <p class="trend-legend"><span><span class="sw" style="background:var(--blue)"></span>蓝球</span><span>纵轴为号码 1–16，横轴为期号（旧 → 新）</span></p>
+      <div class="trend-box" id="ssqBlueTrend"></div>
     </section>
 
     <section class="card">
@@ -736,6 +750,9 @@
       <div class="numgrid" id="kl8FreqGrid" style="grid-template-columns:repeat(auto-fill,minmax(58px,1fr))"></div>
       <h3 class="sub">四区分布（1–20 / 21–40 / 41–60 / 61–80）</h3>
       <div id="kl8ZoneStats"></div>
+      <h3 class="sub">号码分布走势图（每期开出的 20 个号 · 跟随上方统计期数）</h3>
+      <p class="trend-legend"><span><span class="sw" style="background:var(--red)"></span>开出号码落点</span><span><span class="sw" style="background:var(--gold)"></span>当期号码均值</span><span>纵轴为号码 1–80，横轴为期号（旧 → 新）</span></p>
+      <div class="trend-box" id="kl8Trend"></div>
     </section>
 
     <section class="card">
@@ -907,6 +924,7 @@ function renderStats(){
     $("sumBars").innerHTML = '<p class="empty-note">暂无样本</p>';
     $("shapeStats").innerHTML = '<p class="empty-note">暂无样本</p>';
     renderSumTrend();
+    renderPosTrend();
     return;
   }
   /* KPI */
@@ -956,6 +974,8 @@ function renderStats(){
   }
   /* 和值走势 SVG（近30期） */
   renderSumTrend();
+  /* 号码走势图（跟随统计期数） */
+  renderPosTrend();
   /* 形态 */
   var r=st.data.length;
   function pctTxt(v){return v+" 期 · "+Math.round(v/r*100)+"%";}
@@ -999,6 +1019,34 @@ function renderSumTrend(){
     '<path d="'+path+'" fill="none" stroke="var(--red)" stroke-width="2"/>'+dots+
     '<text x="'+pl+'" y="'+(H-4)+'" font-size="10" fill="var(--muted)">'+data[0].period+'</text>'+
     '<text x="'+(W-pr)+'" y="'+(H-4)+'" font-size="10" fill="var(--muted)" text-anchor="end">'+data[data.length-1].period+'</text></svg>';
+}
+
+/* ===== 号码走势图（3 位数彩种通用：百/十/个位三条线，纵轴 0–9） ===== */
+function posTrendChart(draws, range){
+  var data = draws.slice(-range);
+  var W=560,H=216,pl=24,pr=10,pt=12,pb=24, iw=W-pl-pr, ih=H-pt-pb;
+  function X(i){ return pl + (data.length>1 ? iw*i/(data.length-1) : iw/2); }
+  function Y(v){ return pt + ih*(1 - v/9); }
+  var grid="";
+  [0,3,6,9].forEach(function(v){
+    var y = Y(v);
+    grid += '<line x1="'+pl+'" y1="'+y+'" x2="'+(W-pr)+'" y2="'+y+'" stroke="var(--line)" stroke-width="1"/><text x="'+(pl-4)+'" y="'+(y+4)+'" font-size="10" fill="var(--muted)" text-anchor="end">'+v+'</text>';
+  });
+  var colors=["var(--red)","var(--gold)","var(--blue)"], names=["百位","十位","个位"];
+  var series="";
+  for(var p=0;p<3;p++){
+    var pts = data.map(function(d,i){ return [X(i), Y(d.n[p]), d.n[p], d.period]; });
+    series += '<path d="'+pts.map(function(q,i){return (i?"L":"M")+q[0].toFixed(1)+","+q[1].toFixed(1);}).join(" ")+'" fill="none" stroke="'+colors[p]+'" stroke-width="2"/>';
+    series += pts.map(function(q){ return '<circle cx="'+q[0]+'" cy="'+q[1]+'" r="2.6" fill="'+colors[p]+'"><title>'+q[3]+' '+names[p]+' '+q[2]+'</title></circle>'; }).join("");
+  }
+  var mid = data[Math.floor((data.length-1)/2)];
+  var labels = '<text x="'+pl+'" y="'+(H-4)+'" font-size="10" fill="var(--muted)">'+data[0].period+'</text>'+
+    '<text x="'+(pl+iw/2)+'" y="'+(H-4)+'" font-size="10" fill="var(--muted)" text-anchor="middle">'+mid.period+'</text>'+
+    '<text x="'+(W-pr)+'" y="'+(H-4)+'" font-size="10" fill="var(--muted)" text-anchor="end">'+data[data.length-1].period+'</text>';
+  return '<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto;display:block" role="img" aria-label="近'+data.length+'期百十个位号码走势折线图">'+grid+series+labels+'</svg>';
+}
+function renderPosTrend(){
+  $("posTrend").innerHTML = posTrendChart(DRAWS, state.range);
 }
 
 /* ===== 推算引擎 ===== */
@@ -1374,6 +1422,50 @@ function ssqRenderStats(){
     '<path d="'+pts.map(function(p,i){return (i?"L":"M")+p[0].toFixed(1)+","+p[1].toFixed(1);}).join(" ")+'" fill="none" stroke="var(--red)" stroke-width="2"/>'+
     pts.map(function(p){ return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="3" fill="var(--red)"><title>'+p[3]+' 和值 '+p[2]+'</title></circle>'; }).join("")+
     '<text x="'+pl+'" y="'+(H-4)+'" font-size="10" fill="var(--muted)">'+data30[0].period+'</text><text x="'+(W-pr)+'" y="'+(H-4)+'" font-size="10" fill="var(--muted)" text-anchor="end">'+data30[data30.length-1].period+'</text></svg>';
+  /* 红球 / 蓝球走势图（跟随统计期数） */
+  $("ssqRedTrend").innerHTML = ssqRedChart(st.data);
+  $("ssqBlueTrend").innerHTML = ssqBlueChart(st.data);
+}
+/* 双色球红球走势：每期 6 个红球落点（纵轴 1–33）+ 当期均值金线 */
+function ssqRedChart(data){
+  var W=560,H=300,pl=28,pr=10,pt=10,pb=24, iw=W-pl-pr, ih=H-pt-pb;
+  function X(i){ return pl + (data.length>1 ? iw*i/(data.length-1) : iw/2); }
+  function Y(v){ return pt + ih*(1-(v-1)/32); }
+  var grid="";
+  [1,11,22,33].forEach(function(v){ var y=Y(v); grid+='<line x1="'+pl+'" y1="'+y+'" x2="'+(W-pr)+'" y2="'+y+'" stroke="var(--line)"/><text x="'+(pl-4)+'" y="'+(y+4)+'" font-size="10" fill="var(--muted)" text-anchor="end">'+v+'</text>'; });
+  var dots="";
+  data.forEach(function(d,i){
+    d.red.forEach(function(n){
+      dots += '<circle cx="'+X(i)+'" cy="'+Y(n)+'" r="3.2" fill="var(--red)" fill-opacity="0.85"><title>'+d.period+' 红球 '+d.red.map(pad2).join(" ")+'</title></circle>';
+    });
+  });
+  var avgPts = data.map(function(d,i){
+    var a = d.red.reduce(function(x,y){return x+y;},0)/6;
+    return [X(i), Y(a), a, d.period];
+  });
+  var mean = '<path d="'+avgPts.map(function(p,i){return (i?"L":"M")+p[0].toFixed(1)+","+p[1].toFixed(1);}).join(" ")+'" fill="none" stroke="var(--gold)" stroke-width="1.8"/>'+
+    avgPts.map(function(p){ return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="2.2" fill="var(--gold)"><title>'+p[3]+' 红球均值 '+p[2].toFixed(1)+'</title></circle>'; }).join("");
+  var mid = data[Math.floor((data.length-1)/2)];
+  var labels = '<text x="'+pl+'" y="'+(H-4)+'" font-size="10" fill="var(--muted)">'+data[0].period+'</text>'+
+    '<text x="'+(pl+iw/2)+'" y="'+(H-4)+'" font-size="10" fill="var(--muted)" text-anchor="middle">'+mid.period+'</text>'+
+    '<text x="'+(W-pr)+'" y="'+(H-4)+'" font-size="10" fill="var(--muted)" text-anchor="end">'+data[data.length-1].period+'</text>';
+  return '<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto;display:block" role="img" aria-label="双色球近'+data.length+'期红球走势图">'+grid+dots+mean+labels+'</svg>';
+}
+/* 双色球蓝球走势：折线（纵轴 1–16） */
+function ssqBlueChart(data){
+  var W=560,H=170,pl=28,pr=10,pt=10,pb=24, iw=W-pl-pr, ih=H-pt-pb;
+  function X(i){ return pl + (data.length>1 ? iw*i/(data.length-1) : iw/2); }
+  function Y(v){ return pt + ih*(1-(v-1)/15); }
+  var grid="";
+  [1,8,16].forEach(function(v){ var y=Y(v); grid+='<line x1="'+pl+'" y1="'+y+'" x2="'+(W-pr)+'" y2="'+y+'" stroke="var(--line)"/><text x="'+(pl-4)+'" y="'+(y+4)+'" font-size="10" fill="var(--muted)" text-anchor="end">'+v+'</text>'; });
+  var pts = data.map(function(d,i){ return [X(i), Y(d.blue), d.blue, d.period]; });
+  var line = '<path d="'+pts.map(function(p,i){return (i?"L":"M")+p[0].toFixed(1)+","+p[1].toFixed(1);}).join(" ")+'" fill="none" stroke="var(--blue)" stroke-width="2"/>'+
+    pts.map(function(p){ return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="3" fill="var(--blue)"><title>'+p[3]+' 蓝球 '+pad2(p[2])+'</title></circle>'; }).join("");
+  var mid = data[Math.floor((data.length-1)/2)];
+  var labels = '<text x="'+pl+'" y="'+(H-4)+'" font-size="10" fill="var(--muted)">'+data[0].period+'</text>'+
+    '<text x="'+(pl+iw/2)+'" y="'+(H-4)+'" font-size="10" fill="var(--muted)" text-anchor="middle">'+mid.period+'</text>'+
+    '<text x="'+(W-pr)+'" y="'+(H-4)+'" font-size="10" fill="var(--muted)" text-anchor="end">'+data[data.length-1].period+'</text>';
+  return '<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto;display:block" role="img" aria-label="双色球近'+data.length+'期蓝球走势图">'+grid+line+labels+'</svg>';
 }
 function ssqGenerate(){
   var st = ssqStats(ssqState.range);
@@ -1571,6 +1663,33 @@ function kl8RenderStats(){
   $("kl8ZoneStats").innerHTML = ["一区 1–20","二区 21–40","三区 41–60","四区 61–80"].map(function(name,i){
     return '<div class="bar-wrap"><span class="d" style="width:76px;font-size:12px">'+name+'</span><div class="bar-track"><div class="bar-fill gold" style="width:'+Math.round(zoneTot[i]/maxZ*100)+'%"></div></div><span class="n" style="width:110px">'+zoneTot[i]+' 个 · 均 '+(zoneTot[i]/r).toFixed(1)+' / 期</span></div>';
   }).join("");
+  /* 号码分布走势图（跟随统计期数） */
+  $("kl8Trend").innerHTML = kl8DistChart(st.data);
+}
+/* 快乐8号码分布走势：每期开出的 20 个号落点（纵轴 1–80）+ 当期均值金线 */
+function kl8DistChart(data){
+  var W=560,H=400,pl=28,pr=10,pt=10,pb=24, iw=W-pl-pr, ih=H-pt-pb;
+  function X(i){ return pl + (data.length>1 ? iw*i/(data.length-1) : iw/2); }
+  function Y(v){ return pt + ih*(1-(v-1)/79); }
+  var grid="";
+  [1,20,40,60,80].forEach(function(v){ var y=Y(v); grid+='<line x1="'+pl+'" y1="'+y+'" x2="'+(W-pr)+'" y2="'+y+'" stroke="var(--line)"/><text x="'+(pl-4)+'" y="'+(y+4)+'" font-size="10" fill="var(--muted)" text-anchor="end">'+v+'</text>'; });
+  var dots="";
+  data.forEach(function(d,i){
+    d.n.forEach(function(n){
+      dots += '<circle cx="'+X(i)+'" cy="'+Y(n)+'" r="2.4" fill="var(--red)" fill-opacity="0.8"><title>'+d.period+' 开出 '+pad2(n)+'</title></circle>';
+    });
+  });
+  var avgPts = data.map(function(d,i){
+    var a = d.n.reduce(function(x,y){return x+y;},0)/d.n.length;
+    return [X(i), Y(a), a, d.period];
+  });
+  var mean = '<path d="'+avgPts.map(function(p,i){return (i?"L":"M")+p[0].toFixed(1)+","+p[1].toFixed(1);}).join(" ")+'" fill="none" stroke="var(--gold)" stroke-width="1.8"/>'+
+    avgPts.map(function(p){ return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="2" fill="var(--gold)"><title>'+p[3]+' 当期均值 '+p[2].toFixed(1)+'</title></circle>'; }).join("");
+  var mid = data[Math.floor((data.length-1)/2)];
+  var labels = '<text x="'+pl+'" y="'+(H-4)+'" font-size="10" fill="var(--muted)">'+data[0].period+'</text>'+
+    '<text x="'+(pl+iw/2)+'" y="'+(H-4)+'" font-size="10" fill="var(--muted)" text-anchor="middle">'+mid.period+'</text>'+
+    '<text x="'+(W-pr)+'" y="'+(H-4)+'" font-size="10" fill="var(--muted)" text-anchor="end">'+data[data.length-1].period+'</text>';
+  return '<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto;display:block" role="img" aria-label="快乐8近'+data.length+'期号码分布走势图">'+grid+dots+mean+labels+'</svg>';
 }
 function kl8Generate(){
   var st = kl8Stats(kl8State.range);
@@ -1746,6 +1865,7 @@ function pl3RenderStats(){
     $("pl3SumBars").innerHTML = '<p class="empty-note">暂无样本</p>';
     $("pl3ShapeStats").innerHTML = '<p class="empty-note">暂无样本</p>';
     pl3RenderTrend();
+    pl3RenderPosTrend();
     return;
   }
   var hotD = sortedDigits(st.freqAll).slice(0,3);
@@ -1788,6 +1908,7 @@ function pl3RenderStats(){
     $("pl3SumBars").innerHTML += '<div class="bar-wrap"><span class="d" style="width:26px">'+s+'</span><div class="bar-track"><div class="bar-fill '+(st.sumFreq[s]===maxS?"":"gold")+'" style="width:'+pct2+'%"></div></div><span class="n">'+st.sumFreq[s]+' 次</span></div>';
   }
   pl3RenderTrend();
+  pl3RenderPosTrend();
   var r=st.data.length;
   function pctTxt(v){return v+" 期 · "+Math.round(v/r*100)+"%";}
   var oeTop = Object.keys(st.oe).sort(function(a,b){return st.oe[b]-st.oe[a];}).slice(0,3).map(function(k){return k+"（"+st.oe[k]+"期）";}).join("、");
@@ -1830,6 +1951,9 @@ function pl3RenderTrend(){
     '<path d="'+path+'" fill="none" stroke="var(--red)" stroke-width="2"/>'+dots+
     '<text x="'+pl+'" y="'+(H-4)+'" font-size="10" fill="var(--muted)">'+data[0].period+'</text>'+
     '<text x="'+(W-pr)+'" y="'+(H-4)+'" font-size="10" fill="var(--muted)" text-anchor="end">'+data[data.length-1].period+'</text></svg>';
+}
+function pl3RenderPosTrend(){
+  $("pl3PosTrend").innerHTML = posTrendChart(PL3, pl3State.range);
 }
 
 /* 推算 */
