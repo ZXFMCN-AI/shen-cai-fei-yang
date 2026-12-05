@@ -2898,8 +2898,10 @@ for(var tei=0; tei<trendEntries.length; tei++){
     var uname = $("acctUsername").value.trim();
     var pwd = $("acctPwd").value;
     if (!uname){ acctMsg("用户名要填"); return; }
-    if (/[一-鿿]/.test(uname)){ acctMsg("用户名不能含汉字，只能用字母、数字和下划线"); return; }
-    if (!/^[A-Za-z0-9_]+$/.test(uname)){ acctMsg("用户名只能用字母、数字和下划线"); return; }
+    if (authMode === "signup"){
+      if (/[一-鿿]/.test(uname)){ acctMsg("用户名不能含汉字，只能用字母、数字和下划线"); return; }
+      if (!/^[A-Za-z0-9_]+$/.test(uname)){ acctMsg("用户名只能用字母、数字和下划线"); return; }
+    }
     if (!pwd){ acctMsg("密码要填"); return; }
     var btn = $("acctSubmit");
     btn.disabled = true;
