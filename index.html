@@ -369,6 +369,14 @@
 <script>
 (function(){
   var gate = document.getElementById("gate");
+  var KEY = "scfy_gate_until";
+  var DAY = 24 * 60 * 60 * 1000;
+  var until = 0;
+  try { until = parseInt(localStorage.getItem(KEY) || "0", 10) || 0; } catch (e) {}
+  if (until > Date.now()) {
+    gate.remove();
+    return;
+  }
   document.body.classList.add("locked");
   var form = document.getElementById("gateForm");
   var pwd = document.getElementById("gatePwd");
@@ -377,6 +385,7 @@
   form.addEventListener("submit", function(ev){
     ev.preventDefault();
     if (pwd.value === "1") {
+      try { localStorage.setItem(KEY, String(Date.now() + DAY)); } catch (e) {}
       document.body.classList.remove("locked");
       gate.remove();
     } else {
