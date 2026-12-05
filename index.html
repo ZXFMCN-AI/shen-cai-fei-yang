@@ -316,9 +316,23 @@
     <div class="danma" id="danmaOut"></div>
   </section>
 
-  <!-- 2 统计分析 -->
+  <!-- 2 自选验号 -->
+  <section class="card" id="checker">
+    <h2><span class="no">2</span>自选号码体检</h2>
+    <p class="desc">输入你心里的 3 个数字，按近100期数据给它做个体检：和值、跨度、形态、历史出现次数、各位遗漏和综合评分。</p>
+    <div class="check-input">
+      <input class="digit-in" id="d0" maxlength="1" inputmode="numeric" value="8" aria-label="百位">
+      <input class="digit-in" id="d1" maxlength="1" inputmode="numeric" value="6" aria-label="十位">
+      <input class="digit-in" id="d2" maxlength="1" inputmode="numeric" value="3" aria-label="个位">
+      <button class="btn primary" id="checkBtn">体检这组号</button>
+      <button class="btn ghost" id="randomBtn">随机一组</button>
+    </div>
+    <div id="checkOut"></div>
+  </section>
+
+  <!-- 3 统计分析 -->
   <section class="card" id="stats">
-    <h2><span class="no">2</span>冷热与遗漏分析</h2>
+    <h2><span class="no">3</span>冷热与遗漏分析</h2>
     <p class="desc">以下统计跟随上方所选期数（当前 <b id="statRangeLabel">近50期</b>）。出现次数按 <b id="statSlots">150</b> 个号码位（样本期数×3）统计；遗漏指距最近一次出现已间隔的期数。</p>
     <div class="grid2">
       <div>
@@ -342,9 +356,9 @@
     <p class="desc" style="margin-top:8px">表格内为「出现次数 / 当前遗漏」。红色为该位最热数字，蓝色为最冷数字。</p>
   </section>
 
-  <!-- 3 和值跨度 -->
+  <!-- 4 和值跨度 -->
   <section class="card" id="shape">
-    <h2><span class="no">3</span>和值 · 跨度 · 形态</h2>
+    <h2><span class="no">4</span>和值 · 跨度 · 形态</h2>
     <p class="desc">和值是三个数字之和（0–27），跨度是最大数减最小数（0–9）。组六 = 三个数字各不相同，组三 = 恰有一对相同，豹子 = 三个相同。</p>
     <div class="grid2">
       <div>
@@ -361,20 +375,6 @@
     <h3 class="sub">号码走势图（百 / 十 / 个位 · 跟随上方统计期数）</h3>
     <p class="trend-legend"><span><span class="sw" style="background:var(--red)"></span>百位</span><span><span class="sw" style="background:var(--gold)"></span>十位</span><span><span class="sw" style="background:var(--blue)"></span>个位</span><span>纵轴为号码 0–9，横轴为期号（旧 → 新）</span></p>
     <div class="trend-box" id="posTrend"></div>
-  </section>
-
-  <!-- 4 自选验号 -->
-  <section class="card" id="checker">
-    <h2><span class="no">4</span>自选号码体检</h2>
-    <p class="desc">输入你心里的 3 个数字，按近100期数据给它做个体检：和值、跨度、形态、历史出现次数、各位遗漏和综合评分。</p>
-    <div class="check-input">
-      <input class="digit-in" id="d0" maxlength="1" inputmode="numeric" value="8" aria-label="百位">
-      <input class="digit-in" id="d1" maxlength="1" inputmode="numeric" value="6" aria-label="十位">
-      <input class="digit-in" id="d2" maxlength="1" inputmode="numeric" value="3" aria-label="个位">
-      <button class="btn primary" id="checkBtn">体检这组号</button>
-      <button class="btn ghost" id="randomBtn">随机一组</button>
-    </div>
-    <div id="checkOut"></div>
   </section>
 
   <!-- 5 历史 -->
@@ -467,9 +467,23 @@
     <div class="danma" id="pl3DanmaOut"></div>
   </section>
 
-  <!-- 2 统计分析 -->
+  <!-- 2 自选验号 -->
   <section class="card">
-    <h2><span class="no">2</span>冷热与遗漏分析</h2>
+    <h2><span class="no">2</span>自选号码体检</h2>
+    <p class="desc">输入你心里的 3 个数字，按近100期数据给它做个体检：和值、跨度、形态、历史出现次数、各位遗漏和综合评分。</p>
+    <div class="check-input">
+      <input class="digit-in" id="q0" maxlength="1" inputmode="numeric" value="6" aria-label="百位">
+      <input class="digit-in" id="q1" maxlength="1" inputmode="numeric" value="3" aria-label="十位">
+      <input class="digit-in" id="q2" maxlength="1" inputmode="numeric" value="9" aria-label="个位">
+      <button class="btn primary" id="pl3CheckBtn">体检这组号</button>
+      <button class="btn ghost" id="pl3RandomBtn">随机一组</button>
+    </div>
+    <div id="pl3CheckOut"></div>
+  </section>
+
+  <!-- 3 统计分析 -->
+  <section class="card">
+    <h2><span class="no">3</span>冷热与遗漏分析</h2>
     <p class="desc">以下统计跟随上方所选期数（当前 <b id="pl3StatRangeLabel">近50期</b>）。出现次数按 <b id="pl3StatSlots">150</b> 个号码位（样本期数×3）统计；遗漏指距最近一次出现已间隔的期数。</p>
     <div class="grid2">
       <div>
@@ -493,9 +507,9 @@
     <p class="desc" style="margin-top:8px">表格内为「出现次数 / 当前遗漏」。红色为该位最热数字，蓝色为最冷数字。</p>
   </section>
 
-  <!-- 3 和值跨度 -->
+  <!-- 4 和值跨度 -->
   <section class="card">
-    <h2><span class="no">3</span>和值 · 跨度 · 形态</h2>
+    <h2><span class="no">4</span>和值 · 跨度 · 形态</h2>
     <p class="desc">和值是三个数字之和（0–27），跨度是最大数减最小数（0–9）。组六 = 三个数字各不相同，组三 = 恰有一对相同，豹子 = 三个相同。</p>
     <div class="grid2">
       <div>
@@ -512,20 +526,6 @@
     <h3 class="sub">号码走势图（百 / 十 / 个位 · 跟随上方统计期数）</h3>
     <p class="trend-legend"><span><span class="sw" style="background:var(--red)"></span>百位</span><span><span class="sw" style="background:var(--gold)"></span>十位</span><span><span class="sw" style="background:var(--blue)"></span>个位</span><span>纵轴为号码 0–9，横轴为期号（旧 → 新）</span></p>
     <div class="trend-box" id="pl3PosTrend"></div>
-  </section>
-
-  <!-- 4 自选验号 -->
-  <section class="card">
-    <h2><span class="no">4</span>自选号码体检</h2>
-    <p class="desc">输入你心里的 3 个数字，按近100期数据给它做个体检：和值、跨度、形态、历史出现次数、各位遗漏和综合评分。</p>
-    <div class="check-input">
-      <input class="digit-in" id="q0" maxlength="1" inputmode="numeric" value="6" aria-label="百位">
-      <input class="digit-in" id="q1" maxlength="1" inputmode="numeric" value="3" aria-label="十位">
-      <input class="digit-in" id="q2" maxlength="1" inputmode="numeric" value="9" aria-label="个位">
-      <button class="btn primary" id="pl3CheckBtn">体检这组号</button>
-      <button class="btn ghost" id="pl3RandomBtn">随机一组</button>
-    </div>
-    <div id="pl3CheckOut"></div>
   </section>
 
   <!-- 5 历史 -->
@@ -891,7 +891,7 @@ function topDigit(arr,exclude){var best=-1,bv=-1;for(var i=0;i<10;i++){if(exclud
 function sortedDigits(arr){return [0,1,2,3,4,5,6,7,8,9].sort(function(a,b){return arr[b]-arr[a];});}
 
 /* ===== 状态 ===== */
-var state = {range:50, count:5, strategy:"balanced", form:"all", lastRecs:[], lastGroups:null};
+var state = {range:50, count:5, strategy:"balanced", form:"all", lastRecs:[]};
 
 /* ===== 最新一期 ===== */
 (function(){
@@ -1078,23 +1078,6 @@ function pickWeighted(scores){
   for(var i=0;i<10;i++){ acc+=scores[i]; if(r<=acc) return i; }
   return 9;
 }
-/* ===== 组选：由直选号码去序得到（同一组号码，数字排序后去重），混在一个列表里展示 ===== */
-function deriveGroups(recs){
-  var seen={}, list=[];
-  recs.forEach(function(r){
-    var n = r.n.slice().sort(function(a,b){return a-b;});
-    var key = n.join("");
-    if(seen[key]) return;
-    seen[key]=true;
-    list.push({n:n, score:r.score, form:formOf(n)});
-  });
-  return list;
-}
-function groupListHTML(list){
-  return list.map(function(r,i){
-    return '<div class="rec-row"><span style="color:var(--muted);font-size:12.5px;width:16px">'+(i+1)+'</span><span class="balls">'+r.n.map(function(d){return '<span class="ball sm goldb">'+d+'</span>';}).join("")+'</span><span class="why">和 '+sumOf(r.n)+' · 跨 '+spanOf(r.n)+' · '+r.form+'</span><span class="score">评分 '+r.score+'</span></div>';
-  }).join("");
-}
 function generate(){
   var st = getStats(state.range, state.form);
   var fellBack = false;
@@ -1106,7 +1089,7 @@ function generate(){
   if(st.data.length===0){
     $("recOut").innerHTML = '<p class="empty-note">近'+state.range+'期内没有「'+state.form+'」形态的开奖，换个统计期数或形态再推算</p>';
     $("danmaOut").innerHTML = "";
-    state.lastRecs = []; state.lastGroups = null;
+    state.lastRecs = [];
     return;
   }
   var scores = digitScores(state.strategy, st);
@@ -1134,16 +1117,12 @@ function generate(){
   recs.sort(function(a,b){return b.score-a.score;});
   state.lastRecs = recs;
   var stratName = {"balanced":"综合加权","hot":"热号追踪","omit":"遗漏回补","cold":"冷号反弹","sumspan":"和值跨度过滤"}[state.strategy];
-  /* 组选：由直选号码去序得到，和直选并排成一个混合列表 */
-  var groupList = deriveGroups(recs);
-  state.lastGroups = groupList;
   var html = (fellBack ? '<p style="font-size:13px;color:var(--gold);margin:0 0 10px">近'+state.range+'期内没有「'+state.form+'」形态的开奖，本次打分改用全部 '+DRAWS.length+' 期历史数据，号码仍只出「'+state.form+'」形态。</p>' : '')+
-    '<div class="rec-grid"><div class="rec-box"><h3>直选参考（顺序敏感）· '+stratName+'</h3>'+
+    '<div class="rec-box"><h3>直选参考（顺序敏感）· '+stratName+'</h3>'+
     recs.map(function(r,i){
       return '<div class="rec-row"><span style="color:var(--muted);font-size:12.5px;width:16px">'+(i+1)+'</span><span class="balls">'+ballHTML(r.n)+'</span><span class="why">和 '+sumOf(r.n)+' · 跨 '+spanOf(r.n)+' · '+formOf(r.n)+'</span><span class="score">评分 '+r.score+'</span></div>';
     }).join("")+
-    '<p style="font-size:12.5px;color:var(--muted);margin:10px 0 0">和值主攻区：'+hotSums.slice(0,5).sort(function(a,b){return a-b;}).join("、")+'　跨度主攻：'+hotSpans.slice().sort().join("、")+'</p></div>'+
-    '<div class="rec-box"><h3>组选参考（顺序不限）</h3>'+groupListHTML(groupList)+'</div></div>';
+    '<p style="font-size:12.5px;color:var(--muted);margin:10px 0 0">和值主攻区：'+hotSums.slice(0,5).sort(function(a,b){return a-b;}).join("、")+'　跨度主攻：'+hotSpans.slice().sort().join("、")+'</p></div>';
   $("recOut").innerHTML = html;
   /* 胆码 / 杀号 */
   var allScore = [0,1,2,3,4,5,6,7,8,9].map(function(d){
@@ -1248,7 +1227,7 @@ $("strategy").addEventListener("change",function(){ state.strategy=this.value; }
 $("genBtn").addEventListener("click", generate);
 $("copyBtn").addEventListener("click", function(){
   if(!state.lastRecs.length){ $("recOut").innerHTML='<p class="empty-note">先点「开始推算」生成号码，再复制</p>'; return; }
-  var text = "福彩3D 第"+(parseInt(DRAWS[DRAWS.length-1].period,10)+1)+"期参考号（"+({"balanced":"综合加权","hot":"热号追踪","omit":"遗漏回补","cold":"冷号反弹","sumspan":"和值跨度过滤"})[state.strategy]+"）\n直选："+state.lastRecs.map(function(r){return r.n.join("");}).join("  ")+(state.lastGroups&&state.lastGroups.length?"\n组选："+state.lastGroups.map(function(r){return r.n.join("");}).join("  "):"")+"\n（历史统计参考，开奖完全随机，理性购彩）";
+  var text = "福彩3D 第"+(parseInt(DRAWS[DRAWS.length-1].period,10)+1)+"期参考号（"+({"balanced":"综合加权","hot":"热号追踪","omit":"遗漏回补","cold":"冷号反弹","sumspan":"和值跨度过滤"})[state.strategy]+"）\n直选："+state.lastRecs.map(function(r){return r.n.join("");}).join("  ")+"\n（历史统计参考，开奖完全随机，理性购彩）";
   var btn=this;
   function done(){ btn.textContent="已复制 ✓"; setTimeout(function(){btn.textContent="复制号码";},1600); }
   if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(text).then(done).catch(function(){ fallback(); }); } else fallback();
@@ -1801,7 +1780,7 @@ var PL3_RAW = [
 ["2026325","2026-12-05",5,3,2]
 ];
 var PL3 = PL3_RAW.map(function(r){return {period:r[0],date:r[1],n:[r[2],r[3],r[4]]};}); // 时间正序
-var pl3State = {range:50, count:5, strategy:"balanced", form:"all", lastRecs:[], lastGroups:null};
+var pl3State = {range:50, count:5, strategy:"balanced", form:"all", lastRecs:[]};
 
 function pl3Stats(range, form){
   var data = PL3.slice(-range);
@@ -1988,7 +1967,7 @@ function pl3Generate(){
   if(st.data.length===0){
     $("pl3RecOut").innerHTML = '<p class="empty-note">近'+pl3State.range+'期内没有「'+pl3State.form+'」形态的开奖，换个统计期数或形态再推算</p>';
     $("pl3DanmaOut").innerHTML = "";
-    pl3State.lastRecs = []; pl3State.lastGroups = null;
+    pl3State.lastRecs = [];
     return;
   }
   var scores = pl3DigitScores(pl3State.strategy, st);
@@ -2016,16 +1995,12 @@ function pl3Generate(){
   recs.sort(function(a,b){return b.score-a.score;});
   pl3State.lastRecs = recs;
   var stratName = {"balanced":"综合加权","hot":"热号追踪","omit":"遗漏回补","cold":"冷号反弹","sumspan":"和值跨度过滤"}[pl3State.strategy];
-  /* 组选：由直选号码去序得到，和直选并排成一个混合列表 */
-  var groupList = deriveGroups(recs);
-  pl3State.lastGroups = groupList;
   var html = (fellBack ? '<p style="font-size:13px;color:var(--gold);margin:0 0 10px">近'+pl3State.range+'期内没有「'+pl3State.form+'」形态的开奖，本次打分改用全部 '+PL3.length+' 期历史数据，号码仍只出「'+pl3State.form+'」形态。</p>' : '')+
-    '<div class="rec-grid"><div class="rec-box"><h3>直选参考（顺序敏感）· '+stratName+'</h3>'+
+    '<div class="rec-box"><h3>直选参考（顺序敏感）· '+stratName+'</h3>'+
     recs.map(function(r,i){
       return '<div class="rec-row"><span style="color:var(--muted);font-size:12.5px;width:16px">'+(i+1)+'</span><span class="balls">'+ballHTML(r.n)+'</span><span class="why">和 '+sumOf(r.n)+' · 跨 '+spanOf(r.n)+' · '+formOf(r.n)+'</span><span class="score">评分 '+r.score+'</span></div>';
     }).join("")+
-    '<p style="font-size:12.5px;color:var(--muted);margin:10px 0 0">和值主攻区：'+hotSums.slice(0,5).sort(function(a,b){return a-b;}).join("、")+'　跨度主攻：'+hotSpans.slice().sort().join("、")+'</p></div>'+
-    '<div class="rec-box"><h3>组选参考（顺序不限）</h3>'+groupListHTML(groupList)+'</div></div>';
+    '<p style="font-size:12.5px;color:var(--muted);margin:10px 0 0">和值主攻区：'+hotSums.slice(0,5).sort(function(a,b){return a-b;}).join("、")+'　跨度主攻：'+hotSpans.slice().sort().join("、")+'</p></div>';
   $("pl3RecOut").innerHTML = html;
   var allScore = [0,1,2,3,4,5,6,7,8,9].map(function(d){
     return scores[0][d]+scores[1][d]+scores[2][d];
@@ -2121,7 +2096,7 @@ $("pl3Strategy").addEventListener("change",function(){ pl3State.strategy=this.va
 $("pl3GenBtn").addEventListener("click", pl3Generate);
 $("pl3CopyBtn").addEventListener("click", function(){
   if(!pl3State.lastRecs.length){ $("pl3RecOut").innerHTML='<p class="empty-note">先点「开始推算」生成号码，再复制</p>'; return; }
-  var text = "排列三 第"+(parseInt(PL3[PL3.length-1].period,10)+1)+"期参考号（"+({"balanced":"综合加权","hot":"热号追踪","omit":"遗漏回补","cold":"冷号反弹","sumspan":"和值跨度过滤"})[pl3State.strategy]+"）\n直选："+pl3State.lastRecs.map(function(r){return r.n.join("");}).join("  ")+(pl3State.lastGroups&&pl3State.lastGroups.length?"\n组选："+pl3State.lastGroups.map(function(r){return r.n.join("");}).join("  "):"")+"\n（历史统计参考，开奖完全随机，理性购彩）";
+  var text = "排列三 第"+(parseInt(PL3[PL3.length-1].period,10)+1)+"期参考号（"+({"balanced":"综合加权","hot":"热号追踪","omit":"遗漏回补","cold":"冷号反弹","sumspan":"和值跨度过滤"})[pl3State.strategy]+"）\n直选："+pl3State.lastRecs.map(function(r){return r.n.join("");}).join("  ")+"\n（历史统计参考，开奖完全随机，理性购彩）";
   copyText(text, this, "复制号码");
 });
 $("pl3CheckBtn").addEventListener("click", pl3Check);
