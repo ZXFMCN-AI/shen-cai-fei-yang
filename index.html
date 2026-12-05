@@ -200,9 +200,6 @@
 <script>
 (function(){
   var gate = document.getElementById("gate");
-  var ok = false;
-  try { ok = sessionStorage.getItem("scfyGate") === "ok"; } catch(e) {}
-  if (ok) { gate.remove(); return; }
   document.body.classList.add("locked");
   var form = document.getElementById("gateForm");
   var pwd = document.getElementById("gatePwd");
@@ -211,7 +208,6 @@
   form.addEventListener("submit", function(ev){
     ev.preventDefault();
     if (pwd.value === "ZXFMCN") {
-      try { sessionStorage.setItem("scfyGate", "ok"); } catch(e) {}
       document.body.classList.remove("locked");
       gate.remove();
     } else {
