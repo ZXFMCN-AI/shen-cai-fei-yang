@@ -273,6 +273,15 @@
   .acct-msg{font-size:13.5px;margin:10px 0 0;min-height:1.2em;text-align:center}
   .acct-msg.err{color:var(--red)}
   .acct-msg.ok{color:var(--green)}
+  /* ---------- 登录 / 注册弹窗 ---------- */
+  body.modal-open{overflow:hidden}
+  #authModal{position:fixed;inset:0;z-index:1100;display:flex;align-items:center;justify-content:center;padding:18px}
+  .auth-backdrop{position:absolute;inset:0;background:rgba(20,18,16,.55)}
+  .auth-card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);width:100%;max-width:420px;padding:20px 18px 14px;max-height:88vh;overflow-y:auto}
+  .auth-title{font-size:18px;font-weight:800;text-align:center;margin:0 30px 2px}
+  .auth-close{position:absolute;top:8px;right:8px;width:36px;height:36px;border:0;border-radius:50%;background:transparent;color:var(--muted);font-size:24px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;font-family:inherit}
+  .auth-close:active{background:var(--red-soft);color:var(--red)}
+  #authModal .acct-form{margin-top:10px;border-top:0;padding-top:0}
   /* ---------- 交流区 ---------- */
   .feed-tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
   .post-box{border:1px solid var(--line);border-radius:12px;background:var(--card2);padding:12px 14px;margin-bottom:14px}
@@ -996,19 +1005,6 @@
       <button class="btn primary" type="button" id="acctSetNickBtn">保存昵称</button>
       <p class="acct-msg" id="acctSetNickMsg" aria-live="polite"></p>
     </div>
-    <form class="acct-form" id="acctForm" hidden>
-      <div class="seg" role="group" aria-label="登录或注册">
-        <button type="button" id="tabLogin" class="on">登录</button>
-        <button type="button" id="tabSignup">注册</button>
-      </div>
-      <input type="text" id="acctNick" placeholder="昵称（交流区显示的名字）" autocomplete="nickname" maxlength="20" hidden>
-      <input type="text" id="acctUsername" placeholder="用户名（字母、数字、下划线）" autocomplete="username">
-      <input type="password" id="acctPwd" placeholder="密码（至少 6 位）" autocomplete="current-password">
-      <input type="text" id="acctInvite" placeholder="注册密钥（必填）" autocomplete="off" hidden>
-      <input type="email" id="acctEmail" placeholder="邮箱（非必填）" autocomplete="email" hidden>
-      <button class="btn primary" type="submit" id="acctSubmit">登录</button>
-      <p class="acct-msg" id="acctMsg" aria-live="polite"></p>
-    </form>
     <div class="mine-stats" role="group" aria-label="我的数据">
       <button type="button" class="mine-stat" id="statPosts"><span class="mine-stat-num" id="minePostCount">0</span><span class="mine-stat-lab">动态</span></button>
       <button type="button" class="mine-stat" id="statFollowing"><span class="mine-stat-num" id="mineFollowingCount">0</span><span class="mine-stat-lab">关注</span></button>
@@ -1051,6 +1047,28 @@
       <button type="button" class="pick-clear" id="tpClear">清空</button>
     </div>
     <div class="pick-list" id="tpList"></div>
+  </div>
+</div>
+
+<!-- 登录 / 注册弹窗 -->
+<div id="authModal" hidden>
+  <div class="auth-backdrop" id="authBackdrop"></div>
+  <div class="auth-card" role="dialog" aria-modal="true" aria-label="登录或注册">
+    <button type="button" class="auth-close" id="authClose" aria-label="关闭">×</button>
+    <p class="auth-title">登录 / 注册</p>
+    <form class="acct-form" id="acctForm" hidden>
+      <div class="seg" role="group" aria-label="登录或注册">
+        <button type="button" id="tabLogin" class="on">登录</button>
+        <button type="button" id="tabSignup">注册</button>
+      </div>
+      <input type="text" id="acctNick" placeholder="昵称（交流区显示的名字）" autocomplete="nickname" maxlength="20" hidden>
+      <input type="text" id="acctUsername" placeholder="用户名（字母、数字、下划线）" autocomplete="username">
+      <input type="password" id="acctPwd" placeholder="密码（至少 6 位）" autocomplete="current-password">
+      <input type="text" id="acctInvite" placeholder="注册密钥（必填）" autocomplete="off" hidden>
+      <input type="email" id="acctEmail" placeholder="邮箱（非必填）" autocomplete="email" hidden>
+      <button class="btn primary" type="submit" id="acctSubmit">登录</button>
+      <p class="acct-msg" id="acctMsg" aria-live="polite"></p>
+    </form>
   </div>
 </div>
 
@@ -2772,6 +2790,28 @@ for(var tei=0; tei<trendEntries.length; tei++){
   var followerCount = {};   // 每个作者的关注数：user_id -> n
   var feedMode = "all";     // all | following
   var authMode = "login";   // login | signup
+  var sessionChecked = false;  // 登录会话是否已确认
+  var autoPromptDone = false;  // 本次打开页面是否已自动弹过登录窗
+  var gateWatcher = null;
+  /* 打开页面后：会话确认完毕且未登录、且密码门已通过时，自动弹一次登录窗 */
+  function maybeAutoOpen(){
+    if (autoPromptDone || me || !sessionChecked || !sb) return;
+    if (document.getElementById("gate")){
+      /* 密码门还在：等它被移除（通过验证）后再判断 */
+      if (!gateWatcher && window.MutationObserver){
+        gateWatcher = new MutationObserver(function(){
+          if (!document.getElementById("gate")){
+            gateWatcher.disconnect(); gateWatcher = null;
+            maybeAutoOpen();
+          }
+        });
+        gateWatcher.observe(document.body, { childList: true });
+      }
+      return;
+    }
+    autoPromptDone = true;
+    openAuthModal();
+  }
 
   function esc(s){
     return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
@@ -2804,6 +2844,7 @@ for(var tei=0; tei<trendEntries.length; tei++){
     var logoutEntry = $("acctLogoutBtn");
     if (me){
       anon.hidden = true; form.hidden = true;
+      closeAuthModal();
       var nm = me.username || "彩友";
       if (nameEl) nameEl.textContent = nm;
       if (subEl) subEl.textContent = "已登录 · 可以在社区发帖、关注彩友";
@@ -2838,10 +2879,23 @@ for(var tei=0; tei<trendEntries.length; tei++){
     $("acctPwd").setAttribute("autocomplete", mode === "login" ? "current-password" : "new-password");
     acctMsg("");
   }
-  $("acctOpenBtn").addEventListener("click", function(){
-    var form = $("acctForm");
-    form.hidden = !form.hidden;
-    if (!form.hidden) (authMode === "signup" ? $("acctNick") : $("acctUsername")).focus();
+  /* ---------- 登录 / 注册弹窗 ---------- */
+  function openAuthModal(){
+    $("acctForm").hidden = false;
+    $("authModal").hidden = false;
+    document.body.classList.add("modal-open");
+    (authMode === "signup" ? $("acctNick") : $("acctUsername")).focus();
+  }
+  function closeAuthModal(){
+    var modal = $("authModal");
+    if (modal) modal.hidden = true;
+    document.body.classList.remove("modal-open");
+  }
+  $("acctOpenBtn").addEventListener("click", openAuthModal);
+  $("authClose").addEventListener("click", closeAuthModal);
+  $("authBackdrop").addEventListener("click", closeAuthModal);
+  document.addEventListener("keydown", function(e){
+    if (e.key === "Escape" && !$("authModal").hidden) closeAuthModal();
   });
   $("tabLogin").addEventListener("click", function(){ setAuthMode("login"); });
   $("tabSignup").addEventListener("click", function(){ setAuthMode("signup"); });
@@ -2891,7 +2945,7 @@ for(var tei=0; tei<trendEntries.length; tei++){
           btn.disabled = false;
           if (res.error){ acctMsg("登录失败：密码不对，或邮箱还没确认"); return; }
           acctMsg("");
-          $("acctForm").hidden = true;
+          closeAuthModal();
         }, function(){ btn.disabled = false; acctMsg("登录失败，请检查网络再试"); });
       }, function(){ btn.disabled = false; acctMsg("登录失败，请检查网络再试"); });
     }
@@ -2931,7 +2985,7 @@ for(var tei=0; tei<trendEntries.length; tei++){
         renderAccount();
         return loadMyFollowing();
       });
-    }).then(function(){ loadPosts(); }, function(){ loadPosts(); });
+    }).then(function(){ sessionChecked = true; maybeAutoOpen(); loadPosts(); }, function(){ sessionChecked = true; maybeAutoOpen(); loadPosts(); });
   }
   var setNickBtn = $("acctSetNickBtn");
   if (setNickBtn){
@@ -3128,8 +3182,7 @@ for(var tei=0; tei<trendEntries.length; tei++){
     $("mineListTitle").textContent = title;
     box.hidden = false;
     body.innerHTML = '<p class="feed-note">还没登录，登录后就能看</p>';
-    var form = $("acctForm");
-    if (form.hidden){ form.hidden = false; }
+    openAuthModal();
   }
   function openMineList(mode){
     mineListMode = mode;
