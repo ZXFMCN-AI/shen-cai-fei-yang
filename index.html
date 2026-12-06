@@ -2971,7 +2971,8 @@ for(var tei=0; tei<trendEntries.length; tei++){
     } else {
       acctMsg("正在登录……", true);
       sb.rpc("get_email_by_username", { p_username: uname }).then(function(lookup){
-        if (lookup.error || !lookup.data){ acctMsg("用户名不存在"); btn.disabled = false; return; }
+        if (lookup.error){ acctMsg(lookup.error.message || "网络没连上，刷新再试"); btn.disabled = false; return; }
+        if (!lookup.data){ acctMsg("用户名不存在"); btn.disabled = false; return; }
         sb.auth.signInWithPassword({ email: String(lookup.data), password: pwd }).then(function(res){
           btn.disabled = false;
           if (res.error){ acctMsg("登录失败：密码不对，或邮箱还没确认"); return; }
