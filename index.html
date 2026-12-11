@@ -1368,7 +1368,7 @@ function drawAllBasicLines(){ if(trendGame){ drawBasicLines("trendScroll"); sync
 var basicResizeT = null;
 window.addEventListener("resize", function(){ clearTimeout(basicResizeT); basicResizeT = setTimeout(drawAllBasicLines, 150); });
 
-/* ===== 模拟选号状态（仅本页内存，刷新即清空）与全屏走势页内容管理 ===== */
+/* ===== 模拟选号状态（选号单存 localStorage，刷新不丢）与全屏走势页内容管理 ===== */
 function newPosGroup(){ return {sel:[[],[],[]]}; }
 function newSsqGroup(){ return {reds:[], blue:null}; }
 function newKl8Group(){ return {picked:[]}; }
@@ -1386,6 +1386,26 @@ function newGroupFor(game){
   if(game==="kl8") return newKl8Group();
   return newPosGroup();
 }
+/* 选号单持久化：添加预选后存进 localStorage，刷新/重开页面还在，
+   「我的 → 模拟记录」读的也是这份数据 */
+var PICKS_KEY = "scfy_picks_v1";
+function savePicks(){
+  try {
+    var out = {};
+    for(var g in pickState) out[g] = pickState[g].saved;
+    localStorage.setItem(PICKS_KEY, JSON.stringify(out));
+  } catch(e){}
+}
+(function loadPicks(){
+  try {
+    var raw = localStorage.getItem(PICKS_KEY);
+    if(!raw) return;
+    var data = JSON.parse(raw);
+    for(var g in pickState){
+      if(data && Array.isArray(data[g])) pickState[g].saved = data[g];
+    }
+  } catch(e){}
+})();
 var trendGame = null;
 var trendHTMLCache = {};
 function setTrendHTML(game, html){
@@ -2765,6 +2785,7 @@ $("tpClear").addEventListener("click", function(){
   if(!trendGame) return;
   pickState[trendGame].rows = newRowsFor(trendGame);
   pickState[trendGame].saved = [];
+  savePicks();
   var sc = $("trendScroll"), st = sc.scrollTop, sl = sc.scrollLeft;
   renderTrendGame();
   sc.scrollTop = st; sc.scrollLeft = sl;
@@ -2784,6 +2805,7 @@ $("tpAdd").addEventListener("click", function(){
   }
   if(!added) return;
   st.saved.sort(function(a,b){ return parseInt(a.period,10)-parseInt(b.period,10); });
+  savePicks();
   st.rows = newRowsFor(trendGame);
   var sc = $("trendScroll"), stp = sc.scrollTop, sl = sc.scrollLeft;
   renderTrendGame();
@@ -2795,6 +2817,7 @@ $("tpList").addEventListener("click", function(e){
   var b = e.target && e.target.closest ? e.target.closest("button[data-del]") : null;
   if(!b || !trendGame) return;
   pickState[trendGame].saved.splice(parseInt(b.getAttribute("data-del"), 10), 1);
+  savePicks();
   updateTrendResult();
 });
 $("tpBack").addEventListener("click", closeTrend);
