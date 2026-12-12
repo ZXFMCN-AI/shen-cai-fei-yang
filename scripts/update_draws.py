@@ -1,18 +1,22 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""神彩飞扬开奖自动同步（GitHub Actions 用）
+"""神彩飞扬开奖自动同步（GitHub Actions 用）v2：八个彩种 + 试机号
 
 每晚 21:20-22:00（北京时间）由 GitHub Actions 定时运行：
-- 判断哪些彩种已到开奖时间；
-- 从开奖助手 81888（主源，静态表格）抓当期期号 + 号码；
+- 判断哪些彩种已到开奖时间（开奖日 + 开奖时刻，Asia/Shanghai）；
+- 从开奖助手 81888（主源，kjih 静态表格）抓当期期号 + 开奖号码
+  （只取“开奖号码”列，绝不取“开机号”列；-- 表示未开奖，跳过该行）；
 - 用 500 彩票网手机站 m.500.com（副源）交叉核对，期号和号码都对上才写；
-  副源抓不到就只记一条警告、仍以主源为准；两处对不上就跳过该彩种，绝不写错数；
-- 把新行追加进 index.html 里对应的 JS 数据数组，并同步更新
-  “更新至”文案、数据注释里的期数范围 / 总期数、历史开奖标题里的期数；
+  副源抓不到只记警告、仍以主源为准；两处对不上就跳过该彩种，绝不写错数；
+- 把新行追加进 index.html 对应的 JS 数据数组，并同步更新该彩种
+  “更新至”文案、数据范围期号、数据注释里的期数范围 / 总期数 / 截至日期
+  （文案更新失败只警告，不回滚已追加的数据行）；
+- 福彩3D / 排列三另外从 81888 open 列表页同步试机号到 SD_TEST / PL3_TEST
+  （只保留最近 30 期；试机号各站不一致、无官方源，页面已标注仅供参考）；
 - 统计全部由页面自己的 JS 根据数组现算，不用改别处；
 - 该期已在库里就跳过（幂等）；没公布或抓不到就跳过该彩种，不报错退出。
 
-期号绝不按日期推算：期号一律从源站页面里解析（81888 表格里的 3 位短号、
+期号绝不按日期推算：期号一律从源站页面解析（81888 表格里的 3 位短号、
 500 手机站 canonical 链接里的 5 位 / 7 位号），只做“补年份前缀”的格式归一；
 开奖日期用 81888 表格里的星期字段相对今天推导（同日为当天，跨日为最近的那个星期 X）。
 
@@ -24,7 +28,6 @@ import os
 import re
 import sys
 import time
-import urllib.error
 import urllib.request
 from datetime import datetime, timedelta, timezone
 
@@ -37,30 +40,60 @@ UA_MOBILE = {'User-Agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS 
              'AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1'}
 
 # draw: (hour, minute) 北京时间；weekdays: Python weekday，Mon=0；None 表示每天
+# anchor: 页面里该彩种 desc 文案之前最近的唯一 id，用来定位“更新至”文案
+# test_array / test_url: 试机号对象名与 81888 open 列表页（仅福彩3D / 排列三）
 TYPES = {
     'sd': {
-        'name': '福彩3D', 'array': 'RAW', 'desc_marker': '新浪彩票福彩3D走势图',
+        'name': '福彩3D', 'array': 'RAW', 'anchor': 'id="history"',
         'draw': (21, 15), 'weekdays': None,
         'primary': 'https://kjh.81888.cn/kjih/fcsd/300.html',
         'check': 'https://m.500.com/info/kaijiang/sd/',
-    },
-    'pls': {
-        'name': '排列三', 'array': 'PL3_RAW', 'desc_marker': '500彩票网与开奖助手排列三开奖记录',
-        'draw': (21, 25), 'weekdays': None,
-        'primary': 'https://kjh.81888.cn/kjih/tcp3/300.html',
-        'check': 'https://m.500.com/info/kaijiang/pls/',
-    },
-    'kl8': {
-        'name': '快乐8', 'array': 'KL8_RAW', 'desc_marker': '铭煌网快乐8开奖列表',
-        'draw': (21, 30), 'weekdays': None,
-        'primary': 'https://kjh.81888.cn/kjih/kl8/300.html',
-        'check': 'https://m.500.com/info/kaijiang/kl8/',
+        'test_array': 'SD_TEST',
+        'test_url': 'https://kjh.81888.cn/open/fcsd/list_30.html',
     },
     'ssq': {
-        'name': '双色球', 'array': 'SSQ_RAW', 'desc_marker': '东方财富彩票双色球开奖历史',
+        'name': '双色球', 'array': 'SSQ_RAW', 'anchor': 'id="ssqCheckOut"',
         'draw': (21, 15), 'weekdays': {1, 3, 6},  # 二、四、日
         'primary': 'https://kjh.81888.cn/kjih/ssq/300.html',
         'check': 'https://m.500.com/info/kaijiang/ssq/',
+    },
+    'qlc': {
+        'name': '七乐彩', 'array': 'QLC_RAW', 'anchor': 'id="qlcCheckOut"',
+        'draw': (21, 15), 'weekdays': {0, 2, 4},  # 一、三、五
+        'primary': 'https://kjh.81888.cn/kjih/qlc/300.html',
+        'check': 'https://m.500.com/info/kaijiang/qlc/',
+    },
+    'pls': {
+        'name': '排列三', 'array': 'PL3_RAW', 'anchor': 'id="pl3ShapeStats"',
+        'draw': (21, 25), 'weekdays': None,
+        'primary': 'https://kjh.81888.cn/kjih/tcp3/300.html',
+        'check': 'https://m.500.com/info/kaijiang/pls/',
+        'test_array': 'PL3_TEST',
+        'test_url': 'https://kjh.81888.cn/open/tcp3/list_30.html',
+    },
+    'plw': {
+        'name': '排列五', 'array': 'PL5_RAW', 'anchor': 'id="pl5CheckOut"',
+        'draw': (21, 25), 'weekdays': None,
+        'primary': 'https://kjh.81888.cn/kjih/tcp5/300.html',
+        'check': 'https://m.500.com/info/kaijiang/plw/',
+    },
+    'dlt': {
+        'name': '大乐透', 'array': 'DLT_RAW', 'anchor': 'id="dltCheckOut"',
+        'draw': (21, 25), 'weekdays': {0, 2, 5},  # 一、三、六
+        'primary': 'https://kjh.81888.cn/kjih/dlt/300.html',
+        'check': 'https://m.500.com/info/kaijiang/dlt/',
+    },
+    'qxc': {
+        'name': '七星彩', 'array': 'QXC_RAW', 'anchor': 'id="qxcCheckOut"',
+        'draw': (21, 25), 'weekdays': {1, 4, 6},  # 二、五、日
+        'primary': 'https://kjh.81888.cn/kjih/qxc/300.html',
+        'check': 'https://m.500.com/info/kaijiang/qxc/',
+    },
+    'kl8': {
+        'name': '快乐8', 'array': 'KL8_RAW', 'anchor': 'id="kl8CheckOut"',
+        'draw': (21, 30), 'weekdays': None,
+        'primary': 'https://kjh.81888.cn/kjih/kl8/300.html',
+        'check': 'https://m.500.com/info/kaijiang/kl8/',
     },
 }
 
@@ -94,15 +127,8 @@ def _strip_tags(s):
     return re.sub(r'<[^>]+>', ' ', s)
 
 
-def parse_81888(html):
-    """解析 81888 开机号页的 kj_table，返回按期号倒序的 [(短号, 星期, 号码)]。
-
-    只取“奖号/开奖号码”列（第 4 列），绝不取“开机号”列；
-    奖号为 -- 表示还没开奖，跳过该行。
-    返回的 rows 保持页面原顺序（最新在前），调用方取 rows[0] 即最新已开奖的一期。
-    注意：不要按期号取最大值——81888 的表是按年分块拼接的（当年 142→001、
-    去年 151→001、再往前 151→…），短号会在不同年份重复出现，最大值可能是去年的期号。
-    """
+def _table_rows(html):
+    """取 81888 的 kj_table（没有就找带“开奖号码/奖号”的表），返回单元格文本行。"""
     m = re.search(r'<table[^>]*id="kj_table"[^>]*>(.*?)</table>', html, re.S)
     table = m.group(1) if m else None
     if table is None:
@@ -114,50 +140,91 @@ def parse_81888(html):
         return []
     rows = []
     for tr in re.finditer(r'<tr[^>]*>(.*?)</tr>', table, re.S):
-        cells = re.findall(r'<td[^>]*>(.*?)</td>', tr.group(1), re.S)
+        cells = [re.sub(r'\s+', ' ', _strip_tags(c)).strip()
+                 for c in re.findall(r'<td[^>]*>(.*?)</td>', tr.group(1), re.S)]
+        if cells:
+            rows.append(cells)
+    return rows
+
+
+def parse_81888(html):
+    """解析 81888 kjih 开机号页，返回按页面顺序的 [(短号, 星期, 开奖号码)]。
+
+    只取“开奖号码”列（第 4 列，索引 3），绝不取“开机号”列（索引 2）；
+    开奖号码为 -- 表示还没开奖，跳过该行。
+    返回 rows 保持页面原顺序（最新在前），调用方取 rows[0] 即最新已开奖的一期。
+    注意：不要按期号取最大值——81888 的表是按年分块拼接的，短号跨年重复，
+    最大值可能是去年的期号。
+    """
+    rows = []
+    for cells in _table_rows(html):
         if len(cells) < 4:
             continue
-        period = re.sub(r'\s+', '', _strip_tags(cells[0]))
+        period = cells[0].replace(' ', '')
         if not period.isdigit():
             continue
-        weekday_ch = re.sub(r'\s+', '', _strip_tags(cells[1]))
-        award = _strip_tags(cells[3]).replace('+', ' ')
+        award = cells[3].replace('+', ' ')
         if '--' in award or not award.strip():
             continue
         nums = [int(x) for x in re.findall(r'\d+', award)]
         if not nums:
             continue
-        rows.append((period, WEEKDAY_CN.get(weekday_ch), nums))
+        rows.append((period, WEEKDAY_CN.get(cells[1].replace(' ', '')), nums))
+    return rows
+
+
+def parse_81888_test(html):
+    """解析 81888 open 列表页的试机号，返回 [(短号, [d,d,d])]（页面顺序，最新在前）。
+
+    列：期数 | 星期 | 开机号 | 试机号 | 开奖号码 | …，试机号是索引 3；
+    试机号为 -- 的行跳过（还没公布）。
+    """
+    rows = []
+    for cells in _table_rows(html):
+        if len(cells) < 5:
+            continue
+        period = cells[0].replace(' ', '')
+        if not period.isdigit():
+            continue
+        test = cells[3]
+        if '--' in test or not test.strip():
+            continue
+        nums = [int(x) for x in re.findall(r'\d+', test)]
+        if len(nums) != 3 or any(n < 0 or n > 9 for n in nums):
+            continue
+        rows.append((period, nums))
     return rows
 
 
 def parse_m500(html, kind):
-    """解析 500 手机站：canonical 链接里的期号 + ball 彩球号码。
+    """解析 500 手机站：canonical 链接里的期号 + ball 彩球号码（页面显示顺序）。
 
-    返回 (期号, 号码列表)；双色球号码按 [红1..红6, 蓝] 排。
+    返回 (期号, 号码列表)；顺序与页面数组一致：
+    双色球 [红1..红6, 蓝]、大乐透 [前1..前5, 后1, 后2]、
+    七星彩 [6位, 特别号]、七乐彩 [基本7, 特别号]。
     """
-    m = re.search(r'shtml/(?:sd|pls|ssq|kl8)/(\d+)\.shtml', html)
+    m = re.search(r'shtml/(?:sd|pls|ssq|kl8|plw|dlt|qxc|qlc)/(\d+)\.shtml', html)
     if not m:
         return None
     period = m.group(1)
     spans = re.findall(r'<span class="([^"]*)"[^>]*>(\d+)<', html)
     balls = [(c, int(n)) for c, n in spans if 'ball' in c]
-    if kind == 'ssq':
-        reds = sorted(n for c, n in balls if 'red-ball' in c)
-        blues = [n for c, n in balls if 'blue-ball' in c]
-        if len(reds) != 6 or len(blues) != 1:
-            return None
-        return period, reds + blues
     nums = [n for _, n in balls]
+    if not nums:
+        return None
     return period, nums
 
 
-def full_period(short, year):
-    """短号归一为 7 位全号：81888 的 3 位、500 的 5 位都只补年份前缀。"""
+def full_period(short, now):
+    """短号归一为 7 位全号：81888 的 3 位、500 的 5 位都只补年份前缀。
+
+    年初抓到去年末的期（短号 > 300 且在 1 月）时补上一年。
+    """
     s = short.strip()
     if len(s) == 7:
         return s
     if len(s) == 3:
+        year = now.year - 1 if (now.month == 1 and int(s) > 300) else now.year
         return str(year) + s
     if len(s) == 5:
         return '20' + s
@@ -165,21 +232,32 @@ def full_period(short, year):
 
 
 def normalize_numbers(kind, nums):
-    """号码归一：快乐8 与双色球红球按升序排（页面存量就是升序）；3D/排列三保序。"""
+    """号码归一：无序区升序排（页面存量就是升序）；数字彩保序。"""
     if kind == 'kl8':
         return sorted(nums)
-    if kind == 'ssq':
+    if kind == 'ssq' and len(nums) == 7:
         return sorted(nums[:6]) + nums[6:]
+    if kind == 'dlt' and len(nums) == 7:
+        return sorted(nums[:5]) + sorted(nums[5:])
+    if kind == 'qlc' and len(nums) == 8:
+        return sorted(nums[:7]) + nums[7:]
     return list(nums)
 
 
-def validate(kind, period, nums, year):
+def validate(kind, period, nums, now):
     if not period or not re.fullmatch(r'\d{7}', period):
         return 'period format %r' % period
-    if not period.startswith(str(year)):
-        return 'period year %r != %d' % (period, year)
+    if int(period[:4]) not in (now.year, now.year - 1):
+        return 'period year %r vs now %d' % (period, now.year)
     if kind in ('sd', 'pls'):
         if len(nums) != 3 or any(n < 0 or n > 9 for n in nums):
+            return 'numbers %r' % (nums,)
+    elif kind == 'plw':
+        if len(nums) != 5 or any(n < 0 or n > 9 for n in nums):
+            return 'numbers %r' % (nums,)
+    elif kind == 'qxc':
+        if len(nums) != 7 or any(n < 0 or n > 9 for n in nums[:6]) \
+                or not (0 <= nums[6] <= 14):
             return 'numbers %r' % (nums,)
     elif kind == 'kl8':
         if len(nums) != 20 or len(set(nums)) != 20 or any(n < 1 or n > 80 for n in nums):
@@ -188,6 +266,17 @@ def validate(kind, period, nums, year):
         if len(nums) != 7 or len(set(nums[:6])) != 6:
             return 'numbers %r' % (nums,)
         if any(n < 1 or n > 33 for n in nums[:6]) or not (1 <= nums[6] <= 16):
+            return 'numbers %r' % (nums,)
+    elif kind == 'dlt':
+        if len(nums) != 7 or len(set(nums[:5])) != 5 or len(set(nums[5:])) != 2:
+            return 'numbers %r' % (nums,)
+        if any(n < 1 or n > 35 for n in nums[:5]) or any(n < 1 or n > 12 for n in nums[5:]):
+            return 'numbers %r' % (nums,)
+    elif kind == 'qlc':
+        if len(nums) != 8 or len(set(nums[:7])) != 7:
+            return 'numbers %r' % (nums,)
+        if any(n < 1 or n > 30 for n in nums[:7]) or not (1 <= nums[7] <= 30) \
+                or nums[7] in nums[:7]:
             return 'numbers %r' % (nums,)
     return None
 
@@ -205,8 +294,46 @@ def parse_array_rows(body):
             for m in re.finditer(r'\["(\d+)","(\d{4}-\d{2}-\d{2})",([0-9,]+)\]', body)]
 
 
+def _update_desc(html, cfg, period, date_str):
+    """同步该彩种 desc 的“更新至”与数据范围期号；失败只警告，返回原 html。"""
+    apos = html.find(cfg['anchor'])
+    if apos < 0:
+        print('  WARN desc anchor %s not found' % cfg['anchor'])
+        return html
+    seg = html[apos:apos + 3000]
+    dm = re.search(r'更新至 \d{4}-\d{2}-\d{2} 第\d+期', seg)
+    if not dm:
+        print('  WARN desc 更新至 not found after %s' % cfg['anchor'])
+        return html
+    seg2 = seg[:dm.start()] + '更新至 %s 第%s期' % (date_str, period) + seg[dm.end():]
+    # 数据范围里的“第001–331期”同步尾期号（新彩种 desc 无此格式则不动）
+    seg2 = re.sub(r'(第001[–-])\d+(期)', r'\g<1>%s\g<2>' % period[4:], seg2, count=1)
+    return html[:apos] + seg2 + html[apos + 3000:]
+
+
+def _update_comment(html, cfg, period, date_str, new_count):
+    """同步数据注释的期数范围 / 总期数 / 截至日期；无此格式注释则不动。"""
+    array_at = html.find('var ' + cfg['array'] + ' = [')
+    if array_at < 0:
+        return html
+    cpos = html.rfind('真实开奖数据：', 0, array_at)
+    if cpos < 0 or array_at - cpos > 500:
+        return html
+    cstart = html.rfind('/*', 0, cpos)
+    cend = html.find('*/', cstart) + 2 if cstart >= 0 else -1
+    if cstart < 0 or cend < 1:
+        return html
+    comment = html[cstart:cend]
+    comment2 = re.sub(r'(第001[–-])\d+(期，共)\d+(期)',
+                      r'\g<1>%s\g<2>%d\g<3>' % (period[4:], new_count), comment, count=1)
+    comment2 = re.sub(r'截至\d{4}-\d{2}-\d{2}', '截至' + date_str, comment2, count=1)
+    if comment2 == comment:
+        return html
+    return html[:cstart] + comment2 + html[cend:]
+
+
 def update_html(html, cfg, period, date_str, numbers):
-    """把新行追加进数组，并同步改注释、更新至文案、历史标题。
+    """把新行追加进数组，并同步 desc / 注释文案。
 
     返回 (new_html, 状态字符串)；状态为 'appended' 时 new_html 是改后的全文，
     否则 new_html 原样返回。
@@ -229,46 +356,45 @@ def update_html(html, cfg, period, date_str, numbers):
     new_row = '["%s","%s",%s]' % (period, date_str, ','.join(str(n) for n in numbers))
     # 注意：组 3 本身就是“\n];”，new_body 末尾不要再加换行，否则会在 ]; 前多一行空行
     new_body = body.rstrip() + ',\n' + new_row
-    new_count = len(rows) + 1
-    first_period = rows[0][0]
     html = html[:m.start(2)] + new_body + html[m.end(2):]
-
-    # 注释：真实开奖数据：起–止，共N期（…，截至DATE）
-    # 注意：只有福彩3D那条注释带“===== ”前缀，其余三条是“/* 真实开奖数据：”，
-    # 所以先定位“真实开奖数据：”再往回找“/*”，不能按“/* ===== ”搜。
-    array_at = html.find('var ' + array + ' = [')
-    cpos = html.rfind('真实开奖数据：', 0, array_at)
-    cstart = html.rfind('/*', 0, cpos) if cpos >= 0 else -1
-    cend = html.find('*/', cstart) + 2 if cstart >= 0 else -1
-    if cstart < 0 or cend < 1:
-        return html, 'comment not found'
-    comment = html[cstart:cend]
-    comment2 = re.sub(r'真实开奖数据：(\d+)[–-](\d+)，共(\d+)期',
-                      '真实开奖数据：%s–%s，共%d期' % (first_period, period, new_count),
-                      comment, count=1)
-    comment2 = re.sub(r'截至\d{4}-\d{2}-\d{2}', '截至' + date_str, comment2, count=1)
-    if comment2 == comment:
-        return html, 'comment update failed'
-    html = html[:cstart] + comment2 + html[cend:]
-
-    # “更新至”文案：按本彩种独有的数据来源短语定位
-    dpos = html.find(cfg['desc_marker'])
-    if dpos < 0:
-        return html, 'desc marker not found'
-    dm = re.search(r'更新至 \d{4}-\d{2}-\d{2} 第\d+期', html[dpos:dpos + 800])
-    if not dm:
-        return html, 'desc update failed'
-    new_desc = '更新至 %s 第%s期' % (date_str, period)
-    html = html[:dpos + dm.start()] + new_desc + html[dpos + dm.end():]
-    desc_pos = dpos + dm.start()
-
-    # 历史开奖标题：取文案之前最近的一个“历史开奖（近N期）”
-    headers = list(re.finditer(r'历史开奖（近\d+期）', html[:desc_pos]))
-    if not headers:
-        return html, 'history header not found'
-    h = headers[-1]
-    html = html[:h.start()] + '历史开奖（近%d期）' % new_count + html[h.end():]
+    html = _update_comment(html, cfg, period, date_str, len(rows) + 1)
+    html = _update_desc(html, cfg, period, date_str)
     return html, 'appended'
+
+
+def sync_test_numbers(html, cfg, now):
+    """同步试机号到 SD_TEST / PL3_TEST 对象（最近 30 期）；返回 (html, 是否改动)。"""
+    name = cfg['name']
+    try:
+        rows = parse_81888_test(fetch(cfg['test_url'], UA_DESKTOP, timeout=30))
+    except Exception as e:  # noqa: BLE001
+        print('%s试机号: skip (fetch failed: %s)' % (name, e))
+        return html, False
+    if not rows:
+        print('%s试机号: skip (no test rows)' % name)
+        return html, False
+    m = re.search(r'var ' + re.escape(cfg['test_array']) + r' = \{([^}]*)\};', html)
+    if not m:
+        print('%s试机号: skip (%s not found)' % (name, cfg['test_array']))
+        return html, False
+    existing = {}
+    for em in re.finditer(r'"(\d{7})":\[([0-9,]*)\]', m.group(1)):
+        existing[em.group(1)] = [int(x) for x in em.group(2).split(',') if x != '']
+    merged = dict(existing)
+    for short, nums in rows:
+        period = full_period(short, now)
+        if period:
+            merged[period] = nums
+    # 只保留最近 30 期（期号升序输出，与页面存量格式一致）
+    keys = sorted(merged)[-30:]
+    new_body = ','.join('"%s":[%s]' % (k, ','.join(str(n) for n in merged[k]))
+                        for k in keys)
+    if new_body == m.group(1):
+        print('%s试机号: already up to date (latest %s)' % (name, keys[-1]))
+        return html, False
+    html = html[:m.start(1)] + new_body + html[m.end(1):]
+    print('%s试机号: synced, latest %s %s' % (name, keys[-1], merged[keys[-1]]))
+    return html, True
 
 
 def process(kind, cfg, now, html):
@@ -291,9 +417,9 @@ def process(kind, cfg, now, html):
     # rows[0] 是页面顺序第一条已开奖的行，即最新一期；不要按期号取最大值
     #（81888 表按年分块，短号跨年重复，最大值可能是去年的期号）。
     short, weekday, nums = rows[0]
-    period = full_period(short, now.year)
+    period = full_period(short, now)
     nums = normalize_numbers(kind, nums)
-    err = validate(kind, period, nums, now.year)
+    err = validate(kind, period, nums, now)
     if err:
         print('%s: skip (primary invalid: %s)' % (name, err))
         return html, False
@@ -301,14 +427,15 @@ def process(kind, cfg, now, html):
     if not date_str.startswith(period[:4]):
         print('%s: skip (draw date %s vs period %s mismatch)' % (name, date_str, period))
         return html, False
-    # 副源交叉核对：能抓到必须一致；抓不到只警告，仍以主源为准
+    # 副源交叉核对：能抓到必须一致；抓不到只警告，仍以主源为准。
+    # 副源最新期比主源旧一期（还没更新）也按对不上处理——宁可等下一轮，不写错数。
     try:
         check = parse_m500(fetch(cfg['check'], UA_MOBILE, timeout=30), kind)
         if check is None:
             print('%s: WARN cross-check parse failed, proceeding with primary' % name)
         else:
             cperiod, cnums = check
-            cperiod = full_period(cperiod, now.year)
+            cperiod = full_period(cperiod, now)
             cnums = normalize_numbers(kind, cnums)
             if cperiod != period or cnums != nums:
                 print('%s: skip (MISMATCH primary %s %s vs check %s %s)'
@@ -334,6 +461,9 @@ def main():
     for kind, cfg in TYPES.items():
         html, did = process(kind, cfg, now, html)
         changed = changed or did
+        if 'test_array' in cfg:
+            html, did = sync_test_numbers(html, cfg, now)
+            changed = changed or did
     if changed:
         with open(path, 'w', encoding='utf-8') as f:
             f.write(html)

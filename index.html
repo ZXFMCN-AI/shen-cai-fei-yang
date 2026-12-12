@@ -1868,8 +1868,8 @@
 
   <!-- 5 历史 -->
   <section class="card" id="history">
-    <h2><span class="no c-pink">5</span>历史开奖（2024–2026 · 共1034期）</h2>
-    <p class="desc">数据来源：新浪彩票福彩3D走势图（与中国福利彩票官网公告一致），最新一期据 500彩票网与81888两处交叉核对一致。数据范围：2024–2025 全年 + 2026 年第001–331期，更新至 2026-12-11 第2026331期。试机号（开奖助手81888）仅供参考，近30期有记录。本页为静态快照，新期开奖后数据不会自动更新。</p>
+    <h2><span class="no c-pink">5</span>历史开奖（2024–2026 · 共1035期）</h2>
+    <p class="desc">数据来源：新浪彩票福彩3D走势图（与中国福利彩票官网公告一致），最新一期据 500彩票网与81888两处交叉核对一致。数据范围：2024–2025 全年 + 2026 年第001–332期，更新至 2026-12-12 第2026332期。试机号（开奖助手81888）仅供参考，近30期有记录。本页为静态快照，新期开奖后数据不会自动更新。</p>
     <div class="hist-tools">
       <input type="text" id="histSearch" placeholder="搜期号，如 202630" style="flex:1;min-width:160px">
       <div class="seg" id="formSeg">
@@ -3438,7 +3438,7 @@
 </div>
 
 <script>
-/* ===== 真实开奖数据：2024–2025 全年 + 2026 年第001–331期，共1034期（新浪彩票，最新一期据500彩票网与81888两处交叉核对一致，截至2026-12-11） ===== */
+/* ===== 真实开奖数据：2024–2025 全年 + 2026 年第001–332期，共1035期（新浪彩票，最新一期据500彩票网与81888两处交叉核对一致，截至2026-12-12） ===== */
 var RAW = [
 ["2024001","2024-01-01",2,1,8],["2024002","2024-01-02",6,6,9],["2024003","2024-01-03",7,2,9],["2024004","2024-01-04",7,0,5],["2024005","2024-01-05",8,0,6],
 ["2024006","2024-01-06",2,1,2],["2024007","2024-01-07",6,3,3],["2024008","2024-01-08",4,2,3],["2024009","2024-01-09",2,6,5],["2024010","2024-01-10",4,3,7],
@@ -3646,7 +3646,7 @@ var RAW = [
 ["2026313","2026-11-23",3,4,6],["2026314","2026-11-24",5,8,4],["2026315","2026-11-25",7,6,6],["2026316","2026-11-26",1,4,5],["2026317","2026-11-27",3,0,0],
 ["2026318","2026-11-28",2,2,6],["2026319","2026-11-29",5,6,7],["2026320","2026-11-30",3,7,0],["2026321","2026-12-01",0,8,9],["2026322","2026-12-02",7,8,4],
 ["2026323","2026-12-03",6,8,3],["2026324","2026-12-04",2,2,3],["2026325","2026-12-05",9,4,3],["2026326","2026-12-06",1,3,6],["2026327","2026-12-07",7,6,8],
-["2026328","2026-12-08",8,5,3],["2026329","2026-12-09",8,2,0],["2026330","2026-12-10",1,4,4],["2026331","2026-12-11",7,0,9]
+["2026328","2026-12-08",8,5,3],["2026329","2026-12-09",8,2,0],["2026330","2026-12-10",1,4,4],["2026331","2026-12-11",7,0,9],["2026332","2026-12-12",9,5,7]
 ];
 var DRAWS = RAW.map(function(r){return {period:r[0],date:r[1],n:[r[2],r[3],r[4]]};}); // 时间正序
 /* 试机号（开奖助手81888）仅供参考：各站数据不一致、无官方源，最近30期 */
@@ -9263,8 +9263,74 @@ for(var tei=0; tei<trendEntries.length; tei++){
   function $(id){ return document.getElementById(id); }
   var sb = null;
   try {
-    if (window.supabase && window.supabase.createClient) sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    if (window.supabase && window.supabase.createClient) sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false }
+    });
   } catch(e){ sb = null; }
+
+  /* ===== 登录持久化：登录过一次就一直保持，只有在网页内点退出才需要重新登录 =====
+     Supabase session 本身存 localStorage 并自动刷新；这里再把 session 备份一份到
+     localStorage 另一个键 + 一年期 cookie（微信内置浏览器清掉一处时另一处还能恢复）。
+     备份只在主动退出 / 被禁封退出 / 令牌确已失效时清除，网络抖动绝不清。 */
+  var SESSION_BAK_KEY = "scfy_session_backup";
+  var explicitSignOut = false;   // 主动退出或禁封退出时为 true，允许清备份
+  var sessionProvisional = false; // 网络故障时先按备份显示已登录，联网后自动补校验
+  function saveSessionBackup(session){
+    if (!session || !session.access_token || !session.refresh_token) return;
+    var bak = { a: session.access_token, r: session.refresh_token,
+                uid: (session.user && session.user.id) || "",
+                name: (session.user && session.user.user_metadata && session.user.user_metadata.username) || "" };
+    try { localStorage.setItem(SESSION_BAK_KEY, JSON.stringify(bak)); } catch(e){}
+    try {
+      document.cookie = SESSION_BAK_KEY + "=" + encodeURIComponent(JSON.stringify(bak)) +
+        "; max-age=31536000; path=/; SameSite=Lax";
+    } catch(e){}
+  }
+  function readSessionBackup(){
+    var raw = null;
+    try { raw = localStorage.getItem(SESSION_BAK_KEY); } catch(e){}
+    if (!raw){
+      try {
+        var m = document.cookie.match(new RegExp("(?:^|; )" + SESSION_BAK_KEY + "=([^;]*)"));
+        if (m) raw = decodeURIComponent(m[1]);
+      } catch(e){}
+    }
+    if (!raw) return null;
+    try {
+      var bak = JSON.parse(raw);
+      return (bak && bak.a && bak.r) ? bak : null;
+    } catch(e){ return null; }
+  }
+  function clearSessionBackup(){
+    try { localStorage.removeItem(SESSION_BAK_KEY); } catch(e){}
+    try { document.cookie = SESSION_BAK_KEY + "=; max-age=0; path=/; SameSite=Lax"; } catch(e){}
+  }
+  /* 本地 session 没了但备份还在：用备份恢复。令牌确已失效才清备份并返回 null（这时才弹登录）；
+     只是网络故障则先按备份里的账号显示已登录，绝不弹登录框，联网后自动重新校验。 */
+  function restoreSessionBackup(){
+    var bak = readSessionBackup();
+    if (!bak || !sb) return Promise.resolve(null);
+    return sb.auth.setSession({ access_token: bak.a, refresh_token: bak.r }).then(function(res){
+      var session = res && res.data && res.data.session;
+      if (session && session.user){ saveSessionBackup(session); sessionProvisional = false; return session.user; }
+      var msg = (res && res.error && res.error.message) || "";
+      if (/invalid|not found|already used|revoked|expired/i.test(msg)){
+        clearSessionBackup();
+        return null;
+      }
+      if (bak.uid){
+        sessionProvisional = true;
+        return { id: bak.uid, user_metadata: { username: bak.name || "" } };
+      }
+      return null;
+    }, function(){
+      if (bak.uid){
+        sessionProvisional = true;
+        return { id: bak.uid, user_metadata: { username: bak.name || "" } };
+      }
+      return null;
+    });
+  }
 
   var me = null;            // 当前登录用户 {id, username}
   var myFollowing = {};     // 我关注的人：user_id -> true
@@ -9607,6 +9673,7 @@ for(var tei=0; tei<trendEntries.length; tei++){
     acctMsg(msg);
   }
   function signOutWithNotice(msg){
+    explicitSignOut = true; clearSessionBackup();
     me = null; myFollowing = {}; picksSyncedFor = null; regionSyncedFor = null;
     renderAccount();
     var out = sb ? sb.auth.signOut() : Promise.resolve();
@@ -9952,6 +10019,7 @@ for(var tei=0; tei<trendEntries.length; tei++){
         sb.auth.signUp({ email: email, password: pwd, options: { data: { username: nick } } }).then(function(res){
           btn.disabled = false;
           if (res.error){ acctMsg("注册失败：" + res.error.message); return; }
+          if (res.data && res.data.session) saveSessionBackup(res.data.session);
           var uid = res.data && res.data.user && res.data.user.id;
           if (uid){
             sb.rpc("consume_invite_key", { p_code: invite, p_user: uid }).then(function(){}, function(){});
@@ -9975,6 +10043,8 @@ for(var tei=0; tei<trendEntries.length; tei++){
         sb.auth.signInWithPassword({ email: String(lookup.data), password: pwd }).then(function(res){
           btn.disabled = false;
           if (res.error){ acctMsg("登录失败：密码不对，或邮箱还没确认"); return; }
+          if (res.data && res.data.session) saveSessionBackup(res.data.session);
+          sessionProvisional = false;
           if (banNotice && !me){ acctMsg(banNotice); return; } /* 已被禁封：loadMe 已拒绝并退出，提示留住 */
           acctMsg("");
           closeAuthModal();
@@ -9984,7 +10054,11 @@ for(var tei=0; tei<trendEntries.length; tei++){
   });
   $("acctLogoutBtn").addEventListener("click", function(){
     if (!sb) return;
-    sb.auth.signOut().then(function(){}, function(){});
+    explicitSignOut = true; clearSessionBackup(); sessionProvisional = false;
+    sb.auth.signOut().then(function(){}, function(){}).then(function(){
+      me = null; renderAccount();
+      autoPromptDone = false; sessionChecked = true; maybeAutoOpen();
+    });
   });
 
   /* ---------- 选号单存账号同步（user_picks） ---------- */
@@ -10035,10 +10109,18 @@ for(var tei=0; tei<trendEntries.length; tei++){
     }, function(){ picksSyncedFor = null; });
   }
 
+  var loadMePromise = null;  // 单飞：启动时多路触发只跑一次，防并发刷新令牌互相刷掉登录态
+  var restoreTried = false;  // 本轮是否已试过用备份恢复
   function loadMe(){
     if (!sb) return Promise.resolve();
-    return sb.auth.getUser().then(function(res){
-      var user = res.data && res.data.user;
+    if (loadMePromise) return loadMePromise;
+    loadMePromise = sb.auth.getSession().then(function(res){
+      var session = res && res.data && res.data.session;
+      if (session && session.user){ saveSessionBackup(session); sessionProvisional = false; return session.user; }
+      if (restoreTried) return null;
+      restoreTried = true;
+      return restoreSessionBackup();
+    }).then(function(user){
       if (!user){ me = null; myFollowing = {}; picksSyncedFor = null; regionSyncedFor = null; renderAccount(); return; }
       var profCols = ["username,avatar,nick_change_month,nick_change_count,avatar_changed_at,user_no,points,last_checkin,checkin_streak,online_date,online_points_today,ip_region",
                       "username,avatar,nick_change_month,nick_change_count,avatar_changed_at,user_no,points,last_checkin,checkin_streak,online_date,online_points_today",
@@ -10110,7 +10192,22 @@ for(var tei=0; tei<trendEntries.length; tei++){
         return loadMyFollowing();
         });
       });
-    }).then(function(){ sessionChecked = true; maybeAutoOpen(); loadPosts(); if (me){ mergeAccountPicks(); syncMyRegion(); } }, function(){ sessionChecked = true; maybeAutoOpen(); loadPosts(); });
+    }).then(function(){
+      loadMePromise = null;
+      sessionChecked = true;
+      if (me) closeAuthModal(); else if (!sessionProvisional) maybeAutoOpen();
+      loadPosts();
+      if (me){ mergeAccountPicks(); syncMyRegion(); }
+      if (sessionProvisional){
+        setTimeout(function(){ restoreTried = false; loadMe(); }, 20000);
+      }
+    }, function(){
+      loadMePromise = null;
+      sessionChecked = true;
+      if (!me && !sessionProvisional && !readSessionBackup()) maybeAutoOpen();
+      loadPosts();
+    });
+    return loadMePromise;
   }
   var setNickBtn = $("acctSetNickBtn");
   if (setNickBtn){
@@ -12928,8 +13025,23 @@ for(var tei=0; tei<trendEntries.length; tei++){
   /* ---------- 启动 ---------- */
   renderAccount();
   if (sb){
-    sb.auth.onAuthStateChange(function(){ loadMe(); });
+    sb.auth.onAuthStateChange(function(event, session){
+      if (session) saveSessionBackup(session);
+      if (event === "TOKEN_REFRESHED"){ sessionProvisional = false; return; }
+      if (event === "SIGNED_OUT" && explicitSignOut){ clearSessionBackup(); explicitSignOut = false; }
+      if (event === "SIGNED_OUT" && !explicitSignOut) restoreTried = false; /* 非主动退出先用备份恢复 */
+      /* SIGNED_OUT 若非主动退出（刷新令牌一时失败等）不清备份，loadMe 会先用备份恢复，不弹登录 */
+      loadMe();
+    });
     loadMe();
+    /* 微信里切回来 / 重新联网 / 页面从缓存恢复时，静默补一次会话校验与令牌刷新 */
+    function recheckSession(){
+      try { sb.auth.startAutoRefresh(); } catch(e){}
+      if (!me || sessionProvisional){ restoreTried = false; loadMe(); }
+    }
+    document.addEventListener("visibilitychange", function(){ if (!document.hidden) recheckSession(); });
+    window.addEventListener("online", recheckSession);
+    window.addEventListener("pageshow", function(ev){ if (ev.persisted) recheckSession(); });
   } else {
     $("postList").innerHTML = '<p class="feed-note">交流区暂时连不上，请刷新页面再试</p>';
   }
