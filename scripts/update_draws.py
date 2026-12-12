@@ -13,6 +13,9 @@
   （文案更新失败只警告，不回滚已追加的数据行）；
 - 福彩3D / 排列三另外从 81888 open 列表页同步试机号到 SD_TEST / PL3_TEST
   （只保留最近 30 期；试机号各站不一致、无官方源，页面已标注仅供参考）；
+- 双色球 / 大乐透另外从 datachart.500.com 历史页“奖池奖金”列同步奖池
+  到页面 POOL 标记段；抓不到或期号与页面最新开奖对不上就 amount 写 null
+  （页面自动不显示），绝不编数；
 - 统计全部由页面自己的 JS 根据数组现算，不用改别处；
 - 该期已在库里就跳过（幂等）；没公布或抓不到就跳过该彩种，不报错退出。
 
@@ -56,6 +59,9 @@ TYPES = {
         'draw': (21, 15), 'weekdays': {1, 3, 6},  # 二、四、日
         'primary': 'https://kjh.81888.cn/kjih/ssq/300.html',
         'check': 'https://m.500.com/info/kaijiang/ssq/',
+        # 奖池：datachart 历史页，奖池奖金列索引（期号|红6|蓝|快乐星期天|奖池）
+        'pool_url': 'https://datachart.500.com/ssq/history/newinc/history.php',
+        'pool_idx': 9,
     },
     'qlc': {
         'name': '七乐彩', 'array': 'QLC_RAW', 'anchor': 'id="qlcCheckOut"',
@@ -82,6 +88,9 @@ TYPES = {
         'draw': (21, 25), 'weekdays': {0, 2, 5},  # 一、三、六
         'primary': 'https://kjh.81888.cn/kjih/dlt/300.html',
         'check': 'https://m.500.com/info/kaijiang/dlt/',
+        # 奖池：datachart 历史页，奖池奖金列索引（期号|前5|后2|奖池）
+        'pool_url': 'https://datachart.500.com/dlt/history/newinc/history.php',
+        'pool_idx': 8,
     },
     'qxc': {
         'name': '七星彩', 'array': 'QXC_RAW', 'anchor': 'id="qxcCheckOut"',
@@ -397,14 +406,78 @@ def sync_test_numbers(html, cfg, now):
     return html, True
 
 
+def parse_pool(html, idx):
+    """解析 datachart.500.com 历史页，返回 (5位短号, 奖池金额) 或 None。
+
+    数据行最新在前，第一条 5 位期号行即最新一期；奖池在配置的列索引，
+    形如 1,236,129,561。行里有注释掉的 <td>，先剥掉 HTML 注释再取单元格。
+    """
+    html = re.sub(r'<!--.*?-->', '', html, flags=re.S)
+    for tr in re.findall(r'<tr[^>]*>(.*?)</tr>', html, re.S):
+        cells = [re.sub(r'\s+', ' ', _strip_tags(c)).strip().replace('&nbsp;', '')
+                 for c in re.findall(r'<td[^>]*>(.*?)</td>', tr, re.S)]
+        if not cells or not re.fullmatch(r'\d{5}', cells[0]):
+            continue
+        if len(cells) <= idx:
+            return None
+        amount = cells[idx].replace(',', '').strip()
+        if not amount.isdigit() or int(amount) <= 0:
+            return None
+        return cells[0], int(amount)
+    return None
+
+
+def latest_array_period(html, cfg):
+    """页面数据数组里最新一期的期号（数组按期号升序，取最后一行）。"""
+    m = re.search(r'var ' + re.escape(cfg['array']) + r' = \[(.*?)\n\];', html, re.S)
+    if not m:
+        return None
+    rows = parse_array_rows(m.group(1))
+    return rows[-1][0] if rows else None
+
+
+def sync_pools(html, now):
+    """同步双色球 / 大乐透奖池到 POOL 标记段；返回 (html, 是否改动)。
+
+    每晚都跑（不分开奖日，方便补上漏掉的）；抓不到、解析失败或抓到的
+    期号与页面最新开奖期号对不上时，该彩种 amount 写 null，页面自动不显示，
+    绝不编数。period 一律写页面最新开奖期号。
+    """
+    marker = re.compile(r'/\*POOL-DATA-START\*/window\.POOL=\{.*?\};/\*POOL-DATA-END\*/', re.S)
+    if not marker.search(html):
+        print('奖池: skip (POOL marker not found)')
+        return html, False
+    parts = []
+    for kind in ('ssq', 'dlt'):
+        cfg = TYPES[kind]
+        name = cfg['name']
+        latest = latest_array_period(html, cfg)
+        amount = None
+        try:
+            got = parse_pool(fetch(cfg['pool_url'], UA_DESKTOP, timeout=30), cfg['pool_idx'])
+        except Exception as e:  # noqa: BLE001
+            got = None
+            print('%s奖池: fetch failed (%s), amount=null' % (name, e))
+        if got:
+            period = full_period(got[0], now)
+            if period and period == latest:
+                amount = got[1]
+                print('%s奖池: %s %d' % (name, period, amount))
+            else:
+                print('%s奖池: period mismatch fetched %s vs page latest %s, amount=null'
+                      % (name, period, latest))
+        elif amount is None:
+            print('%s奖池: no data, amount=null' % name)
+        parts.append('"%s":{"period":"%s","amount":%s}'
+                     % (kind, latest or '', amount if amount is not None else 'null'))
+    segment = '/*POOL-DATA-START*/window.POOL={%s};/*POOL-DATA-END*/' % ','.join(parts)
+    new_html, n = marker.subn(lambda _: segment, html, count=1)
+    return new_html, n == 1 and new_html != html
+
+
 def process(kind, cfg, now, html):
     name = cfg['name']
-    if cfg['weekdays'] is not None and now.weekday() not in cfg['weekdays']:
-        print('%s: skip (not a draw day)' % name)
-        return html, False
-    if (now.hour, now.minute) < cfg['draw']:
-        print('%s: skip (before draw time %02d:%02d)' % (name, cfg['draw'][0], cfg['draw'][1]))
-        return html, False
+    # always check: appends only periods missing from the page (catch-up safe)
     try:
         primary_html = fetch(cfg['primary'], UA_DESKTOP, timeout=30)
     except Exception as e:  # noqa: BLE001
@@ -464,6 +537,8 @@ def main():
         if 'test_array' in cfg:
             html, did = sync_test_numbers(html, cfg, now)
             changed = changed or did
+    html, did = sync_pools(html, now)
+    changed = changed or did
     if changed:
         with open(path, 'w', encoding='utf-8') as f:
             f.write(html)
