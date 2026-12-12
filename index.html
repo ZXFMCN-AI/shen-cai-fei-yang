@@ -349,8 +349,10 @@
   .gf-chip.on{background:var(--red);border-color:var(--red-text);color:#fff;font-weight:800}
   .post-game-row{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin-bottom:10px}
   .post-game-lab{font-size:13px;color:var(--muted);font-weight:600;margin-right:1px}
-  .post-title-input{width:100%;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:9px;padding:9px 11px;font-size:15px;font-weight:700;font-family:inherit;margin-bottom:9px}
+  .post-title-wrap{position:relative;margin-bottom:9px}
+  .post-title-input{width:100%;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:9px;padding:9px 62px 9px 11px;font-size:15px;font-weight:700;font-family:inherit}
   .post-title-input:focus{outline:2px solid var(--red-text);outline-offset:1px}
+  .post-title-count{position:absolute;right:12px;top:50%;transform:translateY(-50%);pointer-events:none}
   .post-img-head{display:flex;align-items:center;justify-content:space-between;margin-top:10px}
   .post-img-lab{font-size:13px;color:var(--muted);font-weight:600}
   .post-thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
@@ -2067,8 +2069,8 @@
 
   <!-- 5 历史 -->
   <section class="card">
-    <h2><span class="no c-pink">5</span>历史开奖（2024–2026 · 共1034期）</h2>
-    <p class="desc">数据来源：500彩票网与开奖助手排列三开奖记录，两处逐期交叉核对一致。数据范围：2024–2025 全年 + 2026 年第001–332期，更新至 2026-12-12 第2026332期。试机号（开奖助手81888）仅供参考，近30期有记录。本页为静态快照，新期开奖后数据不会自动更新。</p>
+    <h2><span class="no c-pink">5</span>历史开奖（2024–2026 · 共1035期）</h2>
+    <p class="desc">数据来源：500彩票网与开奖助手排列三开奖记录，两处逐期交叉核对一致；最新一期据 500彩票网与新浪彩票两处交叉核对一致。数据范围：2024–2025 全年 + 2026 年第001–332期，更新至 2026-12-12 第2026332期。试机号（开奖助手81888）仅供参考，近30期有记录。本页为静态快照，新期开奖后数据不会自动更新。</p>
     <div class="hist-tools">
       <input type="text" id="pl3HistSearch" placeholder="搜期号，如 202630" style="flex:1;min-width:160px">
       <div class="seg" id="pl3FormSeg">
@@ -2397,8 +2399,8 @@
     </section>
 
     <section class="card">
-      <h2><span class="no c-orange">4</span>历史开奖（2024–2026 · 共1034期）</h2>
-      <p class="desc">数据来源：铭煌网快乐8开奖列表（与中国福利彩票官网公告一致）。数据范围：2024–2025 全年 + 2026 年第001–331期，更新至 2026-12-11 第2026331期。本页为静态快照，新期开奖后数据不会自动更新。</p>
+      <h2><span class="no c-orange">4</span>历史开奖（2024–2026 · 共1035期）</h2>
+      <p class="desc">数据来源：铭煌网快乐8开奖列表（与中国福利彩票官网公告一致）。数据范围：2024–2025 全年 + 2026 年第001–332期，更新至 2026-12-12 第2026332期。本页为静态快照，新期开奖后数据不会自动更新。</p>
       <div class="hist-tools">
         <input type="text" id="kl8HistSearch" placeholder="搜期号，如 202631" style="flex:1;min-width:160px">
       </div>
@@ -3091,7 +3093,10 @@
       <div class="post-game-row" id="postGameRow" role="group" aria-label="选择彩种">
         <span class="post-game-lab">发布到</span>
       </div>
-      <input type="text" class="post-title-input" id="postTitle" maxlength="15" placeholder="添加标题（选填，2–15 个字）" aria-label="帖子标题">
+      <div class="post-title-wrap">
+        <input type="text" class="post-title-input" id="postTitle" maxlength="30" placeholder="添加标题（选填，2–30 个字）" aria-label="帖子标题">
+        <span class="char-count post-title-count"><span id="postTitleCount">0</span> / 30</span>
+      </div>
       <div class="post-input-wrap">
         <textarea id="postInput" maxlength="500" rows="5" placeholder="聊聊号码…禁止发联系方式" aria-label="发帖内容"></textarea>
         <span class="char-count post-char-count"><span id="postCount">0</span> / 500</span>
@@ -4648,7 +4653,7 @@ ssqRenderHistory();
 ssqCheck();
 
 /* ================= 快乐8 ================= */
-/* 真实开奖数据：2024–2025 全年 + 2026 年第001–331期，共1034期（铭煌网快乐8开奖列表，截至2026-12-11）；每行 [期号,日期,20个开奖号] */
+/* 真实开奖数据：2024–2025 全年 + 2026 年第001–332期，共1035期（铭煌网快乐8开奖列表，截至2026-12-12）；每行 [期号,日期,20个开奖号] */
 var KL8_RAW = [
 ["2024001","2024-01-01",3,10,14,17,19,28,33,37,43,47,52,54,55,58,60,64,66,68,70,79],["2024002","2024-01-02",4,14,16,21,22,32,35,37,40,41,46,47,48,51,69,74,75,77,79,80],
 ["2024003","2024-01-03",6,7,10,14,22,25,28,35,39,40,41,44,53,54,65,66,69,71,75,79],["2024004","2024-01-04",5,10,22,25,26,31,32,34,35,45,46,51,53,54,58,61,62,63,68,73],
@@ -5166,7 +5171,8 @@ var KL8_RAW = [
 ["2026324","2026-12-04",4,10,11,13,20,21,23,24,31,34,38,42,43,46,51,56,67,71,76,79],["2026325","2026-12-05",1,5,8,9,10,11,13,22,23,27,29,38,44,45,48,49,72,73,74,76],
 ["2026326","2026-12-06",2,3,4,10,13,15,19,24,28,31,32,35,49,53,55,58,67,70,77,78],["2026327","2026-12-07",7,12,14,20,23,26,27,29,38,50,52,54,57,58,59,66,70,75,76,77],
 ["2026328","2026-12-08",9,17,19,21,23,29,36,37,39,49,53,56,57,58,60,61,72,73,75,76],["2026329","2026-12-09",1,4,9,14,16,19,22,23,26,33,35,41,42,49,57,59,63,72,74,75],
-["2026330","2026-12-10",1,2,5,6,9,15,18,22,27,32,35,42,46,51,55,56,59,70,74,80],["2026331","2026-12-11",2,5,6,9,10,13,16,19,21,22,27,34,39,42,47,48,57,63,67,77]
+["2026330","2026-12-10",1,2,5,6,9,15,18,22,27,32,35,42,46,51,55,56,59,70,74,80],["2026331","2026-12-11",2,5,6,9,10,13,16,19,21,22,27,34,39,42,47,48,57,63,67,77],
+["2026332","2026-12-12",4,7,17,21,22,24,27,28,30,31,36,42,45,48,55,59,60,66,69,73]
 ];
 var KL8 = KL8_RAW.map(function(r){ return {period:r[0], date:r[1], n:r.slice(2)}; });
 var kl8State = {range:30, count:5, play:5, strategy:"balanced", last:[]};
@@ -5354,7 +5360,7 @@ kl8RenderHistory();
 kl8Check();
 
 /* ================= 排列三 ================= */
-/* 真实开奖数据：2024–2025 全年 + 2026 年第001–332期，共1035期（500彩票网与开奖助手 kjh.81888.cn 两处记录逐期交叉核对一致，截至2026-12-12）；格式 [期号,日期,百,十,个] */
+/* 真实开奖数据：2024–2025 全年 + 2026 年第001–332期，共1035期（500彩票网与开奖助手 kjh.81888.cn 两处记录逐期交叉核对一致，最新一期另经500彩票网与新浪彩票交叉核对，截至2026-12-12）；格式 [期号,日期,百,十,个] */
 var PL3_RAW = [
 ["2024001","2024-01-01",4,0,3],["2024002","2024-01-02",5,4,4],["2024003","2024-01-03",6,6,6],["2024004","2024-01-04",6,6,5],["2024005","2024-01-05",2,5,9],
 ["2024006","2024-01-06",2,8,4],["2024007","2024-01-07",8,8,8],["2024008","2024-01-08",4,0,5],["2024009","2024-01-09",8,1,5],["2024010","2024-01-10",2,8,1],
@@ -5562,8 +5568,7 @@ var PL3_RAW = [
 ["2026313","2026-11-23",0,3,6],["2026314","2026-11-24",8,4,3],["2026315","2026-11-25",4,0,2],["2026316","2026-11-26",1,4,0],["2026317","2026-11-27",5,5,3],
 ["2026318","2026-11-28",5,0,4],["2026319","2026-11-29",9,7,2],["2026320","2026-11-30",9,5,7],["2026321","2026-12-01",4,9,3],["2026322","2026-12-02",9,2,5],
 ["2026323","2026-12-03",5,2,7],["2026324","2026-12-04",3,2,2],["2026325","2026-12-05",5,3,2],["2026326","2026-12-06",2,1,5],["2026327","2026-12-07",9,7,0],
-["2026328","2026-12-08",1,8,2],["2026329","2026-12-09",3,1,1],["2026330","2026-12-10",1,5,5],["2026331","2026-12-11",4,3,9],
-["2026332","2026-12-12",9,5,7]
+["2026328","2026-12-08",1,8,2],["2026329","2026-12-09",3,1,1],["2026330","2026-12-10",1,5,5],["2026331","2026-12-11",4,3,9],["2026332","2026-12-12",9,5,7]
 ];
 var PL3 = PL3_RAW.map(function(r){return {period:r[0],date:r[1],n:[r[2],r[3],r[4]]};}); // 时间正序
 var pl3State = {range:50, count:5, strategy:"balanced", form:"all", lastRecs:[]};
@@ -10584,6 +10589,9 @@ for(var tei=0; tei<trendEntries.length; tei++){
   $("postInput").addEventListener("input", function(){
     $("postCount").textContent = $("postInput").value.length;
   });
+  $("postTitle").addEventListener("input", function(){
+    $("postTitleCount").textContent = $("postTitle").value.length;
+  });
   $("postBtn").addEventListener("click", function(){
     if (!sb || !me) return;
     var content = $("postInput").value.trim();
@@ -10591,10 +10599,10 @@ for(var tei=0; tei<trendEntries.length; tei++){
     var msg = $("postMsg");
     if (!content){ msg.textContent = "先写点内容再发"; return; }
     if (content.length > 500){ msg.textContent = "内容最多 500 字"; return; }
-    if (title && (title.length < 2 || title.length > 15)){ msg.textContent = "标题要 2–15 个字，不填也可以"; return; }
+    if (title && (title.length < 2 || title.length > 30)){ msg.textContent = "标题要 2–30 个字，不填也可以"; return; }
     if (!isOwnerMe() && (hasContactInfo(content) || hasContactInfo(title))){
       handleContactViolation(function(t){ msg.textContent = t; }, function(){
-        $("postInput").value = ""; $("postCount").textContent = "0"; $("postTitle").value = "";
+        $("postInput").value = ""; $("postCount").textContent = "0"; $("postTitle").value = ""; $("postTitleCount").textContent = "0";
         postImages = []; renderPostThumbs();
       });
       return;
@@ -10612,7 +10620,7 @@ for(var tei=0; tei<trendEntries.length; tei++){
       btn.disabled = false; btn.textContent = "发帖";
       if (res.error){ msg.textContent = "发帖失败：" + res.error.message; return; }
       $("postInput").value = ""; $("postCount").textContent = "0";
-      $("postTitle").value = "";
+      $("postTitle").value = ""; $("postTitleCount").textContent = "0";
       postImages = [];
       renderPostThumbs();
       addPoints(5);
