@@ -237,6 +237,9 @@
   .tp-back{border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:999px;padding:7px 18px;font-size:14.5px;font-weight:700;cursor:pointer;font-family:inherit;min-height:2.4rem}
   .tp-back:active{background:var(--red-soft);color:var(--red-text)}
   .tp-title{font-size:17px;font-weight:800}
+  .tp-title-btn{display:inline-flex;align-items:center;gap:5px;border:0;background:transparent;color:var(--ink);font-family:inherit;padding:6px 4px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .tp-chev{font-size:17px;font-weight:800;color:var(--muted);transition:transform .18s ease;line-height:1}
+  .tp-title-btn[aria-expanded="true"] .tp-chev{transform:rotate(180deg)}
   .tp-top{flex:none}
   /* 表格区保底高度：标签多排 + 底部选号区再高，也不许把数据行压没；底部区自己内部滚动让位 */
   .tp-scroll{flex:1 1 auto;min-height:38vh;min-height:38dvh;max-height:none;border:0;border-radius:0}
@@ -3318,9 +3321,9 @@
 <div id="trendPage" hidden>
   <div class="tp-top">
     <button type="button" class="tp-back" id="tpBack">‹ 返回</button>
-    <span class="tp-title" id="tpTitle">走势图</span>
+    <button type="button" class="tp-title-btn" id="tpTitleBtn" aria-expanded="false" aria-controls="trendTypes"><span class="tp-title" id="tpTitle">走势图</span><span class="tp-chev" aria-hidden="true">⌄</span></button>
   </div>
-  <div class="trend-types" id="trendTypes" role="tablist" aria-label="走势图种类"></div>
+  <div class="trend-types" id="trendTypes" role="tablist" aria-label="走势图种类" hidden></div>
   <div class="tp-head" id="trendHead"></div>
   <div class="basic-scroll tp-scroll" id="trendScroll"></div>
   <div class="tp-foot" id="trendFoot">
@@ -7615,7 +7618,31 @@ qlcRenderStats(); qlcHistory(); qlcCheck();
 
 /* ================= 全屏基本走势图页 + 表内模拟选号 ================= */
 var trendTitles = {"3d":"福彩3D · 走势图","pl3":"排列三 · 走势图","ssq":"双色球 · 走势图","kl8":"快乐8 · 走势图","pl5":"排列五 · 走势图","dlt":"大乐透 · 走势图","qxc":"七星彩 · 走势图","qlc":"七乐彩 · 走势图"};
+var trendGameNames = {"3d":"福彩3D","pl3":"排列三","ssq":"双色球","kl8":"快乐8","pl5":"排列五","dlt":"大乐透","qxc":"七星彩","qlc":"七乐彩"};
+var trendTypeNames = {"basic":"基本走势","rule":"规律走势","type":"类型走势","size":"大小形态","odd":"奇偶形态","span":"跨度走势","sum":"和值走势","road":"012路走势","prime":"质合形态","wan7":"万能7码","wan6":"万能6码","omit":"遗漏表","hotcold":"冷热走势","ratio":"奇偶/大小比"};
 var trendType = "basic";
+/* 类型标签收纳在标题下拉里：默认收起不占表格，点标题展开，选完自动收起 */
+function setTrendTitle(type){
+  if(!trendGame) return;
+  $("tpTitle").textContent = trendGameNames[trendGame] + "·" + (trendTypeNames[type || trendType] || "基本走势");
+}
+function collapseTrendTypes(){
+  var bar = $("trendTypes"), btn = $("tpTitleBtn");
+  if(bar) bar.hidden = true;
+  if(btn) btn.setAttribute("aria-expanded","false");
+}
+$("tpTitleBtn").addEventListener("click", function(){
+  var bar = $("trendTypes");
+  var open = bar.hidden;
+  bar.hidden = !open;
+  this.setAttribute("aria-expanded", open ? "true" : "false");
+});
+$("trendTypes").addEventListener("click", function(e){
+  var b = e.target.closest ? e.target.closest("button[data-tt]") : null;
+  if(!b) return;
+  setTrendTitle(b.getAttribute("data-tt"));
+  collapseTrendTypes();
+});
 function renderTrendGame(){
   if(trendType!=="basic" && window.__scfyRenderTrendType && window.__scfyRenderTrendType(trendGame, trendType)) return;
   if(window.__scfyTrendBasic) window.__scfyTrendBasic();
@@ -7650,7 +7677,8 @@ function openTrend(game){
   trendGame = game;
   trendType = "basic";
   if(window.__scfyTrendTypes) window.__scfyTrendTypes(game);
-  $("tpTitle").textContent = trendTitles[game];
+  setTrendTitle("basic");
+  collapseTrendTypes();
   $("trendPage").hidden = false;
   document.body.classList.add("locked");
   renderTrendGame();
@@ -7660,6 +7688,7 @@ function openTrend(game){
 }
 function closeTrend(){
   trendType = "basic";
+  collapseTrendTypes();
   $("trendPage").hidden = true;
   document.body.classList.remove("locked");
   trendGame = null;
