@@ -237,9 +237,11 @@
   .tp-back{border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:999px;padding:7px 18px;font-size:14.5px;font-weight:700;cursor:pointer;font-family:inherit;min-height:2.4rem}
   .tp-back:active{background:var(--red-soft);color:var(--red-text)}
   .tp-title{font-size:17px;font-weight:800}
-  .tp-scroll{flex:1;min-height:0;max-height:none;border:0;border-radius:0}
+  .tp-top{flex:none}
+  /* 表格区保底高度：标签多排 + 底部选号区再高，也不许把数据行压没；底部区自己内部滚动让位 */
+  .tp-scroll{flex:1 1 auto;min-height:38vh;min-height:38dvh;max-height:none;border:0;border-radius:0}
   .tp-head{flex:none;overflow:hidden;background:var(--card2)}
-  .tp-foot{display:flex;flex-direction:column;gap:8px;padding:10px 14px;background:var(--card);border-top:1px solid var(--line);max-height:54vh;overflow-y:auto}
+  .tp-foot{flex:0 1 auto;min-height:0;display:flex;flex-direction:column;gap:8px;padding:10px 14px;background:var(--card);border-top:1px solid var(--line);max-height:30vh;max-height:30dvh;overflow-y:auto}
   .tp-foot .pick-result{margin:0;padding:0;border:0}
   .tp-actions{display:flex;gap:10px;align-items:center}
   .pick-add{flex:1;border:0;background:var(--red);color:#fff;border-radius:999px;padding:8px 16px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;min-height:2.5rem}
@@ -1190,9 +1192,9 @@
   .lucky-out{margin-top:14px;border:1px solid var(--line);border-radius:12px;background:var(--card2);padding:15px 16px}
   .lucky-out:empty{display:none}
   .lucky-balls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-  .trend-types{display:flex;flex-wrap:wrap;gap:7px;overflow:visible;padding:9px 12px;background:var(--card);border-bottom:1px solid var(--line);scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .trend-types{flex:none;display:flex;flex-wrap:wrap;gap:6px;overflow:visible;padding:7px 10px;background:var(--card);border-bottom:1px solid var(--line);scrollbar-width:none;-webkit-overflow-scrolling:touch}
   .trend-types::-webkit-scrollbar{display:none}
-  .trend-types button{flex:none;border:1px solid var(--line);background:var(--card2);color:var(--muted);border-radius:999px;padding:7px 15px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;min-height:2.35rem;-webkit-tap-highlight-color:transparent}
+  .trend-types button{flex:none;border:1px solid var(--line);background:var(--card2);color:var(--muted);border-radius:999px;padding:5px 12px;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;min-height:2rem;-webkit-tap-highlight-color:transparent}
   .trend-types button.on{background:var(--red);border-color:var(--red-text);color:#fff}
   .tool-scroll{overflow:auto;-webkit-overflow-scrolling:touch;background:var(--card)}
   .tool-table{border-collapse:collapse;width:max-content;min-width:100%;font-size:13px;font-variant-numeric:tabular-nums}
