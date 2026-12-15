@@ -3458,7 +3458,7 @@
     <div class="update-rule" aria-hidden="true">◆</div>
     <ul class="update-list">
       <li><span class="upd-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg></span><span>新增开奖快讯，每晚开奖后自动出短文和海报图</span></li>
-      <li><span class="upd-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.4 1 2.3h6c0-.9.4-1.8 1-2.3A7 7 0 0 0 12 2z"/></svg></span><span>新增每日字谜，福彩3D、排列三各一条</span></li>
+      <li><span class="upd-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.4 1 2.3h6c0-.9.4-1.8 1-2.3A7 7 0 0 0 12 2z"/></svg></span><span>新增每日推荐，福彩3D、排列三各一组推荐号</span></li>
       <li><span class="upd-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3 3.7-3.7z"/></svg></span><span>工具页新增胆拖计算、杀号、历史开奖查询、号码体检</span></li>
       <li><span class="upd-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3.4 1-4.5 2.5C10.9 4 9.3 3 7.5 3A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7 7-7z"/></svg></span><span>社区帖子可以点赞，标题能写30字</span></li>
       <li><span class="upd-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v6a5 5 0 0 1-10 0V4z"/><path d="M7 6H4a1 1 0 0 0-1 1c0 2.2 1.8 4 4 4"/><path d="M17 6h3a1 1 0 0 1 1 1c0 2.2-1.8 4-4 4"/></svg></span><span>双色球、大乐透显示奖池金额</span></li>
@@ -3506,10 +3506,10 @@
     </div>
     <div id="aboutLog" hidden>
     <ul class="about-list about-log">
-      <li><span class="about-ver-no">3.0.3</span> 开奖快讯、每日字谜、新工具
+      <li><span class="about-ver-no">3.0.3</span> 开奖快讯、每日推荐、新工具
         <ul class="about-sub">
           <li>新增开奖快讯，每晚开奖后自动出短文和海报图</li>
-          <li>新增每日字谜，福彩3D、排列三各一条</li>
+          <li>新增每日推荐，福彩3D、排列三各一组推荐号</li>
           <li>工具页新增胆拖计算、杀号、历史开奖查询、号码体检</li>
           <li>社区帖子可以点赞，标题能写30字</li>
           <li>双色球、大乐透显示奖池金额</li>
@@ -14220,7 +14220,7 @@ for(var tei=0; tei<trendEntries.length; tei++){
 </div>
 <h2 class="kx-title" id="kxTitle"></h2>
 <div class="kx-article" id="kxArticle"></div>
-<div id="kxRiddle" class="kx-riddle"></div>
+<div id="kxDailyRec" class="kx-daily-rec"></div>
 <img class="kx-poster" id="kxPoster" alt="开奖快讯海报图">
 <p class="share-tip" style="text-align:center">海报可保存转发，保存不了时长按图片存到相册</p>
 <p class="acct-msg" id="kxMsg" aria-live="polite" style="text-align:center"></p>
@@ -14651,7 +14651,7 @@ $("kxMsg").className = "acct-msg err";
 $("kxShareBtn").addEventListener("click", function(){
 posterBlobAsync().then(function(blob){
 var file = new File([blob], posterName, { type:"image/png"});
-return navigator.share({ files:[file], title:"神彩飞扬 · 开奖快讯", text:plainText + (window.__zmPlainText? "\n\n" + window.__zmPlainText: "")});
+return navigator.share({ files:[file], title:"神彩飞扬 · 开奖快讯", text:plainText + (window.__dailyRecPlainText? "\n\n" + window.__dailyRecPlainText: "")});
 }).then(function(){}, function(err){
 if(err && err.name === "AbortError") return;
 $("kxMsg").textContent = "系统分享没成功，可以点保存海报";
@@ -14659,7 +14659,7 @@ $("kxMsg").className = "acct-msg err";
 });
 });
 $("kxCopyBtn").addEventListener("click", function(){
-var copyText = plainText + (window.__zmPlainText? "\n\n" + window.__zmPlainText: "");
+var copyText = plainText + (window.__dailyRecPlainText? "\n\n" + window.__dailyRecPlainText: "");
 function done(){
 $("kxMsg").textContent = "快讯文字已复制，粘贴就能发";
 $("kxMsg").className = "acct-msg ok";
@@ -15303,265 +15303,6 @@ ta.remove();
   showPool("dlt", window.DLT);
 })();
 </script>
-<style>
-/* ===== 每日字谜：内嵌在开奖快讯弹窗里，理性购彩文字下、海报图上 ===== */
-.kx-riddle{margin-top:18px;padding-top:18px;border-top:1px solid rgba(217,164,65,.45)}
-.kx-riddle-title{font-size:18px;font-weight:900;margin:0 0 8px;line-height:1.4}
-.kx-riddle .kx-actions{margin-top:16px}
-.zm-intro{font-size:14px;color:var(--muted);line-height:1.75;margin:0}
-.zm-sec{margin-top:20px}
-.zm-sec-head{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
-.zm-game{font-size:16.5px;font-weight:900}
-.zm-chip{background:rgba(217,164,65,.16);color:var(--gold);font-size:11.5px;font-weight:900;padding:2px 9px;border-radius:999px}
-.zm-chip.done{background:var(--red-soft);color:var(--red-text)}
-.zm-riddle{margin-top:10px;padding:15px 12px;border:1px solid rgba(217,164,65,.45);border-radius:14px;background:var(--card2);text-align:center}
-.zm-line{font-family:"Songti SC","STSong","SimSun",serif;font-size:19px;letter-spacing:.14em;line-height:1.95;font-weight:700}
-.zm-note{font-size:12.5px;color:var(--muted);text-align:center;margin:9px 0 0}
-.zm-compare{margin-top:12px;display:flex;flex-direction:column;gap:8px}
-.zm-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.zm-row-label{flex:none;width:3.4em;font-size:13.5px;color:var(--muted);font-weight:700}
-.zm-balls{display:inline-flex;gap:6px}
-.zm-ball{width:34px;height:34px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:16px;background:radial-gradient(circle at 32% 28%,#d95f6e,#9c2436 72%);box-shadow:0 4px 10px rgba(156,36,54,.35);font-variant-numeric:tabular-nums}
-.zm-ball.hit{background:radial-gradient(circle at 32% 28%,#f0c75e,#b7791f 72%);box-shadow:0 0 0 2px rgba(217,164,65,.65),0 4px 10px rgba(183,121,31,.4)}
-.zm-result{font-size:14px;font-weight:900;color:var(--red-text)}
-.zm-yday{border-top:1px solid var(--line);padding-top:18px}
-.zm-yday-game{margin-top:14px}
-.zm-yday-name{font-size:15px;font-weight:900}
-.zm-yday .zm-compare{margin-top:8px}
-.zm-sign{margin:20px 0 0;text-align:center;color:var(--muted);font-size:13px}
-</style>
-<script>
-/* ===== 每日字谜：福彩3D / 排列三各一条，按日期自动生成，内嵌开奖快讯弹窗 ===== */
-(function(){
-function $(id){ return document.getElementById(id);}
-function esc(s){ return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");}
-function pad2(n){ return (n < 10? "0": "") + n;}
-
-/* ===== 每日字谜生成器：按日期+彩种种子生成，同一天所有人看到同一条 ===== */
-var ZM_HOMO = [
-  ["灵芝","铃铛","凌霄","玲珑","羚羊"],
-  ["衣服","医生","衣裳","椅子","衣柜"],
-  ["耳朵","耳环","鱼饵","耳钉","耳目"],
-  ["山峰","杉树","珊瑚","山楂","衣衫"],
-  ["寺庙","柿子","丝瓜","丝绸","饲料"],
-  ["舞蹈","武术","鹦鹉","午饭","屋檐"],
-  ["柳树","榴莲","石榴","溜冰","琉璃"],
-  ["妻子","棋盘","旗帜","汽水","骑士"],
-  ["芭蕉","喇叭","篱笆","嘴巴","下巴"],
-  ["韭菜","酒杯","久违","艾灸","石臼"]
-];
-var ZM_SHAPE = [
-  ["圆圈空心","圆环无角"],
-  ["直棍挺立","竖杆笔直"],
-  ["鸭子浮水","弯钩带座"],
-  ["弯弯耳朵","弧线相连"],
-  ["小旗迎风","尖角带杆"],
-  ["钩子圆肚","横折带弯"],
-  ["豆芽弯腰","圆肚带钩"],
-  ["拐杖斜靠","横折斜落"],
-  ["葫芦圆肚","圆圈相叠"],
-  ["勺子倒悬","圆头垂尾"]
-];
-var ZM_IDIOM = [
-  ["零落成泥碾作尘","从零开始再出发","零敲碎打也成章"],
-  ["一心一意向前行","一马当先冲在前","一帆风顺好运来"],
-  ["二话不说就出发","二龙戏珠闹新春","二泉映月夜未央"],
-  ["三人同行必有师","三羊开泰迎新春","三顾茅庐请诸葛"],
-  ["四季平安福满门","四季如春花常开","四海为家任逍遥"],
-  ["五福临门喜气盈","五谷丰登庆丰年","五彩缤纷映晚霞"],
-  ["六六大顺事事顺","六畜兴旺家业盛","六月荷花别样红"],
-  ["七星高照福临门","七月流火暑气消","七彩祥云绕天边"],
-  ["八仙过海显神通","八方来财福满堂","八月桂花香满园"],
-  ["九霄云外任逍遥","九月菊花傲霜开","九天揽月志气高"]
-];
-var ZM_HOMO_TPL = ["「{w}」字读音藏玄机","听音辨字「{w}」来","「{w}」声入耳数自明","念出「{w}」音相近","「{w}」字谐音指方向"];
-var ZM_SHAPE_TPL = ["形似{s}莫看错","{s}形在眼前","看那{s}是何数","{s}，形中藏数"];
-var ZM_OPEN = ["夜幕降临灯初上","晚风轻拂月儿明","灯火阑珊人未眠","星河璀璨夜微凉","茶香袅袅话家常","窗外月色正朦胧","人间烟火气正浓","清风明月共此时","好运悄悄在敲门","福气盈门喜气绕","夜色温柔梦正甜","华灯初上夜未央","月上柳梢人约后","灯下闲谈话桑麻","晚霞散尽星初现","小院清幽月正圆","街头巷尾灯火明","夜深人静思绪飞","夜市喧闹人潮涌","归家路上灯影长","小酌微醺话短长","江枫渔火对愁眠","月落乌啼霜满天","星垂平野阔无边","炊烟袅袅暮色浓","归鸟投林夜渐深","渔火点点映江面","茶楼酒肆人声沸","巷口老槐影婆娑","夜航船过水无声","更漏声声夜未央","月照高楼人未眠","风吹竹影月筛金"];
-
-function zmSeed(str){
-  var h = 2166136261;
-  for(var i = 0; i < str.length; i++){
-    h ^= str.charCodeAt(i);
-    h = Math.imul(h, 16777619);
-  }
-  return h >>> 0;
-}
-function zmRng(seed){
-  var a = seed;
-  return function(){
-    a |= 0; a = a + 0x6D2B79F5 | 0;
-    var t = Math.imul(a ^ a >>> 15, 1 | a);
-    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
-    return ((t ^ t >>> 14) >>> 0) / 4294967296;
-  };
-}
-/* dateStr: "YYYY-MM-DD"，gameKey: "3d" / "pl3"；返回 {digits:[a,b,c], lines:[4行谜面]} */
-function zmRiddle(dateStr, gameKey){
-  var rng = zmRng(zmSeed("zm|" + dateStr + "|" + gameKey));
-  function pick(arr){ return arr[Math.floor(rng() * arr.length)]; }
-  var digits = [Math.floor(rng() * 10), Math.floor(rng() * 10), Math.floor(rng() * 10)];
-  /* 同彩种近14天谜底不重复：撞了就末位顺延 */
-  var prev = {};
-  var base = dateStr.split("-");
-  for(var k = 1; k <= 14; k++){
-    var pd = new Date(Date.UTC(+base[0], +base[1] - 1, +base[2] - k));
-    var ps = pd.getUTCFullYear() + "-" + (pd.getUTCMonth() + 1 < 10 ? "0" : "") + (pd.getUTCMonth() + 1) + "-" + (pd.getUTCDate() < 10 ? "0" : "") + pd.getUTCDate();
-    var pr = zmRng(zmSeed("zm|" + ps + "|" + gameKey));
-    prev[[Math.floor(pr() * 10), Math.floor(pr() * 10), Math.floor(pr() * 10)].join("")] = 1;
-  }
-  var guard = 0;
-  while(prev[digits.join("")] && guard++ < 10) digits[2] = (digits[2] + 1) % 10;
-  /* 谐音 / 字形 / 藏字 三种提示各用一次，位置随机 */
-  var types = ["homo", "shape", "idiom"];
-  for(var i = types.length - 1; i > 0; i--){
-    var j = Math.floor(rng() * (i + 1));
-    var tmp = types[i]; types[i] = types[j]; types[j] = tmp;
-  }
-  /* 开场句两彩种错开：福彩3D用偶数位、排列三用奇数位，同日不重句 */
-  var openPool = [];
-  for(var oi = 0; oi < ZM_OPEN.length; oi++)
-    if(oi % 2 === (gameKey === "pl3" ? 1 : 0)) openPool.push(ZM_OPEN[oi]);
-  var lines = [pick(openPool)];
-  for(var p = 0; p < 3; p++){
-    var d = digits[p], t = types[p];
-    if(t === "homo") lines.push(pick(ZM_HOMO_TPL).replace("{w}", pick(ZM_HOMO[d])));
-    else if(t === "shape") lines.push(pick(ZM_SHAPE_TPL).replace("{s}", pick(ZM_SHAPE[d])));
-    else lines.push(pick(ZM_IDIOM[d]));
-  }
-  return { digits: digits, lines: lines };
-}
-
-var GAMES = [
-{ key: "3d", name: "福彩3D", data: function(){ return window.DRAWS;}},
-{ key: "pl3", name: "排列三", data: function(){ return window.PL3;}}
-];
-function latestDate(g){
-var d = g.data();
-return (d && d.length)? d[d.length - 1].date: "";
-}
-function drawOn(g, dateStr){
-var d = g.data();
-if(!d) return null;
-for(var i = d.length - 1; i >= 0; i--){
-if(d[i].date === dateStr) return d[i];
-if(d[i].date < dateStr) return null;
-}
-return null;
-}
-function addDays(dateStr, n){
-var p = dateStr.split("-");
-var d = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2] + n));
-return d.getUTCFullYear() + "-" + pad2(d.getUTCMonth() + 1) + "-" + pad2(d.getUTCDate());
-}
-function dateCN(dateStr){
-var p = dateStr.split("-");
-return parseInt(p[1], 10) + "月" + parseInt(p[2], 10) + "日";
-}
-var now = new Date();
-var today = now.getFullYear() + "-" + pad2(now.getMonth() + 1) + "-" + pad2(now.getDate());
-var latest = "";
-GAMES.forEach(function(g){ var d = latestDate(g); if(d > latest) latest = d;});
-/* 字谜日期：今天还没开奖就出今天的；今天已开奖（数据已更新）就出明天的 */
-var zmDate = today;
-if(latest && addDays(latest, 1) > zmDate) zmDate = addDays(latest, 1);
-var yDate = addDays(zmDate, -1);
-
-function ballsHtml(digits, hits){
-return '<span class="zm-balls">' + digits.map(function(v, i){
-return '<span class="zm-ball' + (hits && hits[i]? " hit": "") + '">' + v + "</span>";
-}).join("") + "</span>";
-}
-function compareHtml(riddle, draw){
-var hits = riddle.digits.map(function(v, i){ return v === draw.n[i];});
-var hitCount = hits.filter(Boolean).length;
-var sorted = function(a){ return a.slice().sort().join("");};
-var result = hitCount === 3? "三位全对上！"
-: sorted(riddle.digits) === sorted(draw.n)? "组选全对，顺序差一点"
-: "对上 " + hitCount + " 个";
-return '<div class="zm-compare">' +
-'<div class="zm-row"><span class="zm-row-label">谜底</span>' + ballsHtml(riddle.digits, hits) + "</div>" +
-'<div class="zm-row"><span class="zm-row-label">开奖号</span>' + ballsHtml(draw.n, hits) +
-'<span class="zm-result">' + esc(result) + "</span></div></div>";
-}
-function gameSection(g, dateStr, withRiddle){
-var riddle = zmRiddle(dateStr, g.key);
-var draw = drawOn(g, dateStr);
-var html = '<section class="zm-sec"><div class="zm-sec-head">' +
-'<span class="zm-game">' + esc(g.name) + "</span>" +
-(draw? '<span class="zm-chip done">已开奖 · 第' + esc(draw.period) + "期</span>"
-: '<span class="zm-chip">待开奖</span>') +
-"</div>";
-if(withRiddle){
-html += '<div class="zm-riddle">' + riddle.lines.map(function(line){
-return '<div class="zm-line">' + esc(line) + "</div>";
-}).join("") + "</div>";
-}
-if(draw) html += compareHtml(riddle, draw);
-else html += '<p class="zm-note">今晚开奖后公布谜底，对照开奖号</p>';
-return html + "</section>";
-}
-
-var title = "每日字谜 · " + dateCN(zmDate);
-var bodyHtml = '<p class="zm-intro">福彩3D、排列三各一条，谜面后三行各藏一个数字，顺序就是百、十、个位。谐音、字形、藏字都有，猜猜今晚开什么。仅供娱乐。</p>' +
-GAMES.map(function(g){ return gameSection(g, zmDate, true);}).join("") +
-'<section class="zm-sec zm-yday"><div class="zm-sec-head"><span class="zm-game">昨日回顾 · ' + esc(dateCN(yDate)) + "</span></div>" +
-GAMES.map(function(g){
-var riddle = zmRiddle(yDate, g.key);
-var draw = drawOn(g, yDate);
-var html = '<div class="zm-yday-game"><span class="zm-yday-name">' + esc(g.name) + "</span>";
-if(draw) html += compareHtml(riddle, draw);
-else html += '<p class="zm-note" style="text-align:left;margin-top:6px">开奖号更新后公布谜底</p>';
-return html + "</div>";
-}).join("") + "</section>" +
-'<p class="zm-sign">—— 神彩飞扬 · 仅供娱乐，理性购彩</p>';
-
-/* 复制文本 */
-var copyLines = [title];
-GAMES.forEach(function(g){
-var riddle = zmRiddle(zmDate, g.key);
-var draw = drawOn(g, zmDate);
-copyLines.push(g.name + "：");
-riddle.lines.forEach(function(line){ copyLines.push(line);});
-if(draw) copyLines.push("谜底 " + riddle.digits.join(" ") + "，开奖号 " + draw.n.join(" "));
-});
-copyLines.push("谜面后三行各藏一个数字，今晚开奖后公布谜底对照。仅供娱乐，理性购彩。");
-copyLines.push("—— 神彩飞扬");
-var plainText = copyLines.join("\n");
-window.__zmPlainText = plainText;
-
-/* ---------- 内嵌进开奖快讯：理性购彩文字下、海报图上 ---------- */
-var kxRiddle = $("kxRiddle");
-if(kxRiddle){
-kxRiddle.innerHTML = '<h3 class="kx-riddle-title">' + esc(title) + "</h3>" + bodyHtml +
-'<p class="acct-msg" id="zmMsg" aria-live="polite" style="text-align:center"></p>' +
-'<div class="kx-actions"><button type="button" class="btn ghost" id="zmCopyBtn">复制字谜</button></div>';
-}
-var zmCopyBtn = $("zmCopyBtn");
-if(zmCopyBtn) $("zmCopyBtn").addEventListener("click", function(){
-function done(){
-$("zmMsg").textContent = "字谜已复制，粘贴就能发";
-$("zmMsg").className = "acct-msg ok";
-}
-function fail(){
-$("zmMsg").textContent = "复制失败，长按文字手动复制";
-$("zmMsg").className = "acct-msg err";
-}
-if(navigator.clipboard && navigator.clipboard.writeText){
-navigator.clipboard.writeText(plainText).then(done, fail);
-} else {
-var ta = document.createElement("textarea");
-ta.value = plainText;
-ta.style.position = "fixed";
-ta.style.opacity = "0";
-document.body.appendChild(ta);
-ta.select();
-try{ document.execCommand("copy")? done(): fail();}catch(e){ fail();}
-ta.remove();
-}
-});
-})();
-</script>
-
 <!-- 自选号码体检：每期自动填推荐号（近100期热号+遗漏，仅供参考，可改） -->
 <style>
 .rec-fill-note{font-size:13px;line-height:1.6;color:var(--muted);margin:0 0 10px}
@@ -15615,6 +15356,7 @@ function ballPick(draws, valuesOf, min, max, count, seedSalt){
   var r = scfyScore(draws, valuesOf, min, max, seedOf(draws)+(seedSalt||0));
   return r.slice(0,count).map(function(x){ return x.n; }).sort(function(a,b){ return a-b; });
 }
+window.SCFY_REC = { digitPick: digitPick, nextPeriod: nextPeriod };
 function fill(ids, values){
   ids.forEach(function(id,i){ var el=$(id); if(el && values[i]!=null) el.value = values[i]; });
 }
@@ -15655,6 +15397,103 @@ try{
     note("checkCard-kl8", KL8);
   }
 }catch(e){ /* 推荐填充失败不影响体检本身，保留原默认值 */ }
+})();
+</script>
+<style>
+/* ===== 每日推荐：内嵌在开奖快讯弹窗里，理性购彩文字下、海报图上 ===== */
+.kx-daily-rec{margin-top:18px;padding-top:18px;border-top:1px solid rgba(217,164,65,.45)}
+.kx-daily-rec-title{font-size:18px;font-weight:900;margin:0 0 8px;line-height:1.4}
+.kx-daily-rec .kx-actions{margin-top:16px}
+.dr-intro{font-size:14px;color:var(--muted);line-height:1.75;margin:0}
+.dr-sec{margin-top:20px}
+.dr-sec-head{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.dr-game{font-size:16.5px;font-weight:900}
+.dr-chip{background:rgba(217,164,65,.16);color:var(--gold);font-size:11.5px;font-weight:900;padding:2px 9px;border-radius:999px}
+.dr-box{margin-top:10px;padding:18px 12px;border:1px solid rgba(217,164,65,.45);border-radius:14px;background:var(--card2);text-align:center}
+.dr-balls{display:inline-flex;gap:10px}
+.dr-ball{width:46px;height:46px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:21px;background:radial-gradient(circle at 32% 28%,#d95f6e,#9c2436 72%);box-shadow:0 4px 10px rgba(156,36,54,.35);font-variant-numeric:tabular-nums}
+.dr-meta{font-size:13px;color:var(--muted);margin:12px 0 0}
+.dr-sign{margin:20px 0 0;text-align:center;color:var(--muted);font-size:13px}
+</style>
+<script>
+/* ===== 每日推荐：福彩3D / 排列三当期推荐号，复用自选号码体检推荐算法，内嵌开奖快讯弹窗 ===== */
+(function(){
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
+function pad2(n){ return (n < 10 ? "0" : "") + n; }
+var box = $("kxDailyRec");
+if(!box || !window.SCFY_REC) return;
+var GAMES = [
+  { name: "福彩3D", data: function(){ return (typeof DRAWS !== "undefined") ? DRAWS : window.DRAWS; } },
+  { name: "排列三", data: function(){ return (typeof PL3 !== "undefined") ? PL3 : window.PL3; } }
+];
+function latestDate(g){
+  var d = g.data();
+  return (d && d.length) ? d[d.length - 1].date : "";
+}
+function addDays(dateStr, n){
+  var p = dateStr.split("-");
+  var d = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2] + n));
+  return d.getUTCFullYear() + "-" + pad2(d.getUTCMonth() + 1) + "-" + pad2(d.getUTCDate());
+}
+function dateCN(dateStr){
+  var p = dateStr.split("-");
+  return parseInt(p[1], 10) + "月" + parseInt(p[2], 10) + "日";
+}
+var now = new Date();
+var today = now.getFullYear() + "-" + pad2(now.getMonth() + 1) + "-" + pad2(now.getDate());
+var latest = "";
+GAMES.forEach(function(g){ var d = latestDate(g); if(d > latest) latest = d; });
+/* 推荐日期：今天还没开奖就出今天的；今天已开奖（数据已更新）就出明天的 */
+var recDate = today;
+if(latest && addDays(latest, 1) > recDate) recDate = addDays(latest, 1);
+
+var title = "每日推荐 · " + dateCN(recDate);
+var copyLines = [title];
+var sections = GAMES.map(function(g){
+  var draws = g.data();
+  if(!draws || !draws.length) return "";
+  var picks = window.SCFY_REC.digitPick(draws, 3);
+  var period = window.SCFY_REC.nextPeriod(draws);
+  var sum = picks[0] + picks[1] + picks[2];
+  var span = Math.max.apply(null, picks) - Math.min.apply(null, picks);
+  copyLines.push(g.name + " 第" + period + "期推荐：" + picks.join(" "));
+  return '<section class="dr-sec"><div class="dr-sec-head">' +
+    '<span class="dr-game">' + esc(g.name) + "</span>" +
+    '<span class="dr-chip">第' + esc(period) + "期推荐</span></div>" +
+    '<div class="dr-box"><span class="dr-balls">' +
+    picks.map(function(v){ return '<span class="dr-ball">' + v + "</span>"; }).join("") +
+    '</span><p class="dr-meta">和值 ' + sum + " · 跨度 " + span + "</p></div></section>";
+}).join("");
+copyLines.push("按近100期热号 + 遗漏推算，仅供参考，理性购彩。");
+copyLines.push("—— 神彩飞扬");
+var plainText = copyLines.join("\n");
+window.__dailyRecPlainText = plainText;
+
+box.innerHTML = '<h3 class="kx-daily-rec-title">' + esc(title) + "</h3>" +
+  '<p class="dr-intro">福彩3D、排列三当期推荐号，按近100期热号 + 遗漏推算。仅供参考，理性购彩。</p>' +
+  sections +
+  '<p class="dr-sign">—— 神彩飞扬 · 仅供参考，理性购彩</p>' +
+  '<p class="acct-msg" id="drMsg" aria-live="polite" style="text-align:center"></p>' +
+  '<div class="kx-actions"><button type="button" class="btn ghost" id="drCopyBtn">复制推荐号</button></div>';
+
+var btn = $("drCopyBtn");
+if(btn) btn.addEventListener("click", function(){
+  function done(){ $("drMsg").textContent = "推荐号已复制，粘贴就能发"; $("drMsg").className = "acct-msg ok"; }
+  function fail(){ $("drMsg").textContent = "复制失败，长按文字手动复制"; $("drMsg").className = "acct-msg err"; }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(plainText).then(done, fail);
+  } else {
+    var ta = document.createElement("textarea");
+    ta.value = plainText;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try{ document.execCommand("copy") ? done() : fail(); }catch(e){ fail(); }
+    ta.remove();
+  }
+});
 })();
 </script>
 </body>
