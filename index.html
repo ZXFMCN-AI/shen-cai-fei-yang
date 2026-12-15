@@ -196,33 +196,33 @@
   /* ---------- 基本走势图（经典表格） ---------- */
   .basic-scroll{overflow:auto;max-height:560px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
   .basic-inner{position:relative;width:max-content;min-width:100%}
-  table.basic-table{border-collapse:separate;border-spacing:0;width:auto;font-size:11.5px}
-  .basic-table th,.basic-table td{padding:3px 2px;min-width:24px;height:26px;text-align:center;border-bottom:1px solid var(--line);border-right:1px solid var(--line);background:var(--card);font-variant-numeric:tabular-nums}
+  table.basic-table{border-collapse:separate;border-spacing:0;width:auto;font-size:13px}
+  .basic-table th,.basic-table td{padding:4px 2px;min-width:30px;height:32px;text-align:center;border-bottom:1px solid var(--line);border-right:1px solid var(--line);background:var(--card);font-variant-numeric:tabular-nums}
   .basic-table tbody tr:nth-child(even) td{background:var(--card2)}
-  .basic-table thead th{position:sticky;z-index:3;background:var(--card2);color:var(--muted);font-weight:600;font-size:11.5px;height:26px;line-height:1.4}
+  .basic-table thead th{position:sticky;z-index:3;background:var(--card2);color:var(--muted);font-weight:600;font-size:13px;height:32px;line-height:1.4}
   .basic-table thead tr:first-child th{top:0}
-  .basic-table thead tr:nth-child(2) th{top:26px}
+  .basic-table thead tr:nth-child(2) th{top:32px}
   .basic-table .grp{border-left:2px solid var(--line)}
   .basic-table td.miss{color:var(--red-text)}
-  .basic-table td.hit span{position:relative;z-index:2;display:inline-flex;align-items:center;justify-content:center;width:21px;height:21px;border-radius:50%;background:radial-gradient(circle at 32% 28%,var(--ball2),var(--ball) 68%);color:#fff;font-weight:700;font-size:11.5px;box-shadow:inset 0 -2px 4px rgba(0,0,0,.22)}
+  .basic-table td.hit span{position:relative;z-index:2;display:inline-flex;align-items:center;justify-content:center;width:25px;height:25px;border-radius:50%;background:radial-gradient(circle at 32% 28%,var(--ball2),var(--ball) 68%);color:#fff;font-weight:700;font-size:13px;box-shadow:inset 0 -2px 4px rgba(0,0,0,.22)}
   .basic-table td.hit.blue span{background:radial-gradient(circle at 32% 28%,#5b8fd6,#1d5fae 68%)}
-  .bt-ssq td.hit span,.bt-kl8 td.hit span{width:22px;height:22px;font-size:10.5px}
-  .basic-table .c-period{width:54px;min-width:54px}
+  .bt-ssq td.hit span,.bt-kl8 td.hit span{width:26px;height:26px;font-size:11.5px}
+  .basic-table .c-period{width:62px;min-width:62px}
   .basic-table .c-num{font-weight:700;white-space:nowrap}
-  .basic-table .c-sum{width:30px;min-width:30px}
+  .basic-table .c-sum{width:36px;min-width:36px}
   .basic-table .s0{position:sticky;left:0;z-index:6}
   .basic-table .s1{position:sticky;z-index:6}
   .basic-table .s2{position:sticky;z-index:6;border-right:2px solid var(--line)}
   .basic-table thead th.s0,.basic-table thead th.s1,.basic-table thead th.s2{z-index:8}
-  .bt-3d .c-num{width:34px;min-width:34px}
-  .bt-3d .s1{left:54px}
-  .bt-3d .s2{left:88px}
-  .bt-ssq .c-num{width:132px;min-width:132px;font-size:10.5px}
-  .bt-ssq .s1{left:54px}
-  .bt-ssq .s2{left:186px}
-  .bt-kl8 .c-num{width:158px;min-width:158px;font-size:10px;line-height:1.5}
-  .bt-kl8 .s1{left:54px}
-  .bt-kl8 .s2{left:212px}
+  .bt-3d .c-num{width:40px;min-width:40px}
+  .bt-3d .s1{left:62px}
+  .bt-3d .s2{left:102px}
+  .bt-ssq .c-num{width:150px;min-width:150px;font-size:11.5px}
+  .bt-ssq .s1{left:62px}
+  .bt-ssq .s2{left:212px}
+  .bt-kl8 .c-num{width:180px;min-width:180px;font-size:11px;line-height:1.5}
+  .bt-kl8 .s1{left:62px}
+  .bt-kl8 .s2{left:242px}
   .basic-lines{position:absolute;top:0;left:0;z-index:1;pointer-events:none}
   /* ---------- 基本走势图入口 ---------- */
   .trend-entry{display:flex;align-items:center;gap:12px;width:100%;margin-top:14px;border:1px solid var(--line);background:var(--card2);border-radius:12px;padding:14px 16px;cursor:pointer;font-family:inherit;text-align:left;color:var(--ink);-webkit-tap-highlight-color:transparent}
@@ -274,12 +274,12 @@
   @media (prefers-color-scheme: dark){.basic-table tbody tr.pickrow td{background:#2e2225}}
   .basic-table td.picklab{color:var(--red-text);font-weight:700;white-space:nowrap}
   .basic-table td.pcell{cursor:pointer;-webkit-tap-highlight-color:transparent}
-  .basic-table td.pcell span{display:inline-flex;align-items:center;justify-content:center;width:21px;height:21px;border-radius:50%;color:var(--red-text);font-weight:600}
+  .basic-table td.pcell span{display:inline-flex;align-items:center;justify-content:center;width:25px;height:25px;border-radius:50%;color:var(--red-text);font-weight:600}
   .basic-table td.pcell.blue span{color:rgba(29,95,174,.6)}
   @media (prefers-color-scheme: dark){.basic-table td.pcell.blue span{color:rgba(106,165,224,.7)}}
   .basic-table td.pcell.on span{background:radial-gradient(circle at 32% 28%,var(--ball2),var(--ball) 68%);color:#fff;font-weight:800;box-shadow:inset 0 -2px 4px rgba(0,0,0,.22)}
   .basic-table td.pcell.blue.on span{background:radial-gradient(circle at 32% 28%,#5b8fd6,#1d5fae 68%)}
-  .bt-ssq td.pcell span,.bt-kl8 td.pcell span{width:22px;height:22px;font-size:10.5px}
+  .bt-ssq td.pcell span,.bt-kl8 td.pcell span{width:26px;height:26px;font-size:11.5px}
   /* ---------- game tabs ---------- */
   .tabs{display:flex;gap:8px;margin:16px 0 2px;flex-wrap:wrap}
   .tabs button{flex:1;min-width:100px;border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:11px;padding:11px 8px;font-size:16px;font-weight:700;cursor:pointer;font-family:inherit;box-shadow:var(--shadow)}
@@ -1129,20 +1129,20 @@
     .tabs button small{font-size:10px;line-height:1.35}
   }
   /* ===== 新彩种走势表列宽 / 特别号金色小球 ===== */
-  .bt-pl5 .c-num{width:46px;min-width:46px}
-  .bt-pl5 .s1{left:54px}
-  .bt-pl5 .s2{left:100px}
-  .bt-qxc .c-num{width:66px;min-width:66px}
-  .bt-qxc .s1{left:54px}
-  .bt-qxc .s2{left:120px}
-  .bt-dlt .c-num{width:132px;min-width:132px;font-size:10.5px}
-  .bt-dlt .s1{left:54px}
-  .bt-dlt .s2{left:186px}
-  .bt-qlc .c-num{width:150px;min-width:150px;font-size:10.5px}
-  .bt-qlc .s1{left:54px}
-  .bt-qlc .s2{left:204px}
-  .bt-dlt td.hit span,.bt-qlc td.hit span,.bt-qxc td.hit span{width:22px;height:22px;font-size:10.5px}
-  .bt-dlt td.pcell span,.bt-qlc td.pcell span,.bt-qxc td.pcell span{width:22px;height:22px;font-size:10.5px}
+  .bt-pl5 .c-num{width:54px;min-width:54px}
+  .bt-pl5 .s1{left:62px}
+  .bt-pl5 .s2{left:116px}
+  .bt-qxc .c-num{width:76px;min-width:76px}
+  .bt-qxc .s1{left:62px}
+  .bt-qxc .s2{left:138px}
+  .bt-dlt .c-num{width:150px;min-width:150px;font-size:11.5px}
+  .bt-dlt .s1{left:62px}
+  .bt-dlt .s2{left:212px}
+  .bt-qlc .c-num{width:170px;min-width:170px;font-size:11.5px}
+  .bt-qlc .s1{left:62px}
+  .bt-qlc .s2{left:232px}
+  .bt-dlt td.hit span,.bt-qlc td.hit span,.bt-qxc td.hit span{width:26px;height:26px;font-size:11.5px}
+  .bt-dlt td.pcell span,.bt-qlc td.pcell span,.bt-qxc td.pcell span{width:26px;height:26px;font-size:11.5px}
   .mini-balls span.gold-mini{background:radial-gradient(circle at 32% 28%,#e3ac3f,#b7791f 68%)}
   /* 排列五 5 个大球 / 七乐彩 8 个球在手机上一行排下 */
   #pl5LatestBalls .ball{width:48px;height:48px;font-size:22px}
