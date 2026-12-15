@@ -948,7 +948,7 @@
 
   /* ---------- 手机 ---------- */
   @media (max-width:760px){
-    .wrap{padding:0 13px 118px}
+    .wrap{padding:env(safe-area-inset-top,0px) 13px 118px}
     .brand-zone{margin-top:13px;padding:25px 13px 13px;border-radius:21px}
     .brand-zone::before{inset:6px;border-radius:16px}
     .byline::before,.byline::after{flex-basis:26px}
@@ -1383,7 +1383,7 @@
      ============================================================ */
   :root{--hair:rgba(150,95,55,.20)}
   @media (prefers-color-scheme: dark){:root{--hair:rgba(255,217,122,.15)}}
-  .wrap{max-width:920px;padding:0 18px 118px}
+  .wrap{max-width:920px;padding:env(safe-area-inset-top,0px) 18px 118px}
 
   /* ---------- 品牌区：logo 直接落在背景光晕上 ---------- */
   .brand-zone{margin:4px 0 0;padding:20px 0 6px;border:0;border-radius:0;background:transparent;box-shadow:none;overflow:visible}
