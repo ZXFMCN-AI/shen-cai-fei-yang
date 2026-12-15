@@ -15356,7 +15356,7 @@ function ballPick(draws, valuesOf, min, max, count, seedSalt){
   var r = scfyScore(draws, valuesOf, min, max, seedOf(draws)+(seedSalt||0));
   return r.slice(0,count).map(function(x){ return x.n; }).sort(function(a,b){ return a-b; });
 }
-window.SCFY_REC = { digitPick: digitPick, nextPeriod: nextPeriod };
+window.SCFY_REC = { digitPick: digitPick, nextPeriod: nextPeriod, score: scfyScore };
 function fill(ids, values){
   ids.forEach(function(id,i){ var el=$(id); if(el && values[i]!=null) el.value = values[i]; });
 }
@@ -15465,13 +15465,17 @@ var sections = GAMES.map(function(g){
     : (picks[0] === picks[1] || picks[1] === picks[2] || picks[0] === picks[2]) ? "组三" : "组六";
   var meta = "和值 " + sum + "（尾" + (sum % 10) + "）· 跨度 " + span + " · " + type;
   var meta2 = "大小 " + bigSmall + " · 奇偶 " + oddEven + " · 012路 " + road + " · 质合 " + prime;
-  copyLines.push(g.name + " 第" + period + "期推荐：" + picks.join(" ") + "（" + meta + "；" + meta2 + "）");
+  /* 胆码：三位合并打分排序前三；杀号：最低分两个 */
+  var ranked = window.SCFY_REC.score(draws, function(d){ return d.n; }, 0, 9, parseInt(period, 10) || 0);
+  var meta3 = "金胆 " + ranked[0].n + " · 银胆 " + ranked[1].n + " · 铜胆 " + ranked[2].n
+    + " · 杀号 " + ranked[9].n + " " + ranked[8].n;
+  copyLines.push(g.name + " 第" + period + "期推荐：" + picks.join(" ") + "（" + meta + "；" + meta2 + "；" + meta3 + "）");
   return '<section class="dr-sec"><div class="dr-sec-head">' +
     '<span class="dr-game">' + esc(g.name) + "</span>" +
     '<span class="dr-chip">第' + esc(period) + "期推荐</span></div>" +
     '<div class="dr-box"><span class="dr-balls">' +
     picks.map(function(v){ return '<span class="dr-ball">' + v + "</span>"; }).join("") +
-    '</span><p class="dr-meta">' + esc(meta) + '</p><p class="dr-meta" style="margin-top:4px">' + esc(meta2) + "</p></div></section>";
+    '</span><p class="dr-meta">' + esc(meta) + '</p><p class="dr-meta" style="margin-top:4px">' + esc(meta2) + '</p><p class="dr-meta" style="margin-top:4px">' + esc(meta3) + "</p></div></section>";
 }).join("");
 copyLines.push("按近100期热号 + 遗漏推算，仅供参考，理性购彩。");
 copyLines.push("—— 神彩飞扬");
