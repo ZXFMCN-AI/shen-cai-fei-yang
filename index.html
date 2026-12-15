@@ -246,6 +246,36 @@
   .tp-head{flex:none;overflow:hidden;background:var(--card2)}
   .tp-foot{flex:0 1 auto;min-height:0;display:flex;flex-direction:column;gap:8px;padding:10px 14px;background:var(--card);border-top:1px solid var(--line);max-height:30vh;max-height:30dvh;overflow-y:auto}
   .tp-foot .pick-result{margin:0;padding:0;border:0}
+  /* ===== 走势图缩放（双指捏合 / +/- 按钮，--tz 控制格子大小） ===== */
+  #trendPage{--tz:1}
+  .tp-zoom{margin-left:auto;display:flex;align-items:center;gap:6px;flex:none}
+  .tp-zoom button{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--card2);color:var(--ink);font:inherit;font-size:20px;font-weight:800;line-height:1;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .tp-zoom button:active{background:var(--red-soft)}
+  .tp-zoom .tz-val{font-size:12px;font-weight:700;color:var(--muted);min-width:38px;text-align:center;font-variant-numeric:tabular-nums}
+  #trendPage .basic-table{font-size:calc(14px * var(--tz))}
+  #trendPage .basic-table th,#trendPage .basic-table td{min-width:calc(34px * var(--tz));height:calc(36px * var(--tz));padding:calc(4px * var(--tz)) calc(2px * var(--tz))}
+  #trendPage .basic-table thead th{font-size:calc(14px * var(--tz));height:calc(36px * var(--tz))}
+  #trendPage .basic-table td.hit span,#trendPage .basic-table td.pcell span{width:calc(28px * var(--tz));height:calc(28px * var(--tz));font-size:calc(14px * var(--tz))}
+  #trendPage .bt-dlt td.hit span,#trendPage .bt-qlc td.hit span,#trendPage .bt-qxc td.hit span,
+  #trendPage .bt-dlt td.pcell span,#trendPage .bt-qlc td.pcell span,#trendPage .bt-qxc td.pcell span{width:calc(29px * var(--tz));height:calc(29px * var(--tz));font-size:calc(12.5px * var(--tz))}
+  #trendPage .basic-table .c-period{width:calc(70px * var(--tz));min-width:calc(70px * var(--tz))}
+  #trendPage .basic-table .c-sum{width:calc(42px * var(--tz));min-width:calc(42px * var(--tz))}
+  #trendPage .bt-3d .c-num{width:calc(46px * var(--tz));min-width:calc(46px * var(--tz))}
+  #trendPage .bt-3d .s1{left:calc(70px * var(--tz))} #trendPage .bt-3d .s2{left:calc(116px * var(--tz))}
+  #trendPage .bt-ssq .c-num{width:calc(164px * var(--tz));min-width:calc(164px * var(--tz));font-size:calc(12.5px * var(--tz))}
+  #trendPage .bt-ssq .s1{left:calc(70px * var(--tz))} #trendPage .bt-ssq .s2{left:calc(234px * var(--tz))}
+  #trendPage .bt-kl8 .c-num{width:calc(196px * var(--tz));min-width:calc(196px * var(--tz));font-size:calc(12px * var(--tz))}
+  #trendPage .bt-kl8 .s1{left:calc(70px * var(--tz))} #trendPage .bt-kl8 .s2{left:calc(266px * var(--tz))}
+  #trendPage .bt-pl5 .c-num{width:calc(62px * var(--tz));min-width:calc(62px * var(--tz))}
+  #trendPage .bt-pl5 .s1{left:calc(70px * var(--tz))} #trendPage .bt-pl5 .s2{left:calc(132px * var(--tz))}
+  #trendPage .bt-qxc .c-num{width:calc(86px * var(--tz));min-width:calc(86px * var(--tz))}
+  #trendPage .bt-qxc .s1{left:calc(70px * var(--tz))} #trendPage .bt-qxc .s2{left:calc(156px * var(--tz))}
+  #trendPage .bt-dlt .c-num{width:calc(164px * var(--tz));min-width:calc(164px * var(--tz));font-size:calc(12.5px * var(--tz))}
+  #trendPage .bt-dlt .s1{left:calc(70px * var(--tz))} #trendPage .bt-dlt .s2{left:calc(234px * var(--tz))}
+  #trendPage .bt-qlc .c-num{width:calc(186px * var(--tz));min-width:calc(186px * var(--tz));font-size:calc(12.5px * var(--tz))}
+  #trendPage .bt-qlc .s1{left:calc(70px * var(--tz))} #trendPage .bt-qlc .s2{left:calc(256px * var(--tz))}
+  #trendScroll{touch-action:pan-x pan-y}
+
   .tp-actions{display:flex;gap:10px;align-items:center}
   .pick-add{flex:1;border:0;background:var(--red);color:#fff;border-radius:999px;padding:8px 16px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;min-height:2.5rem}
   .pick-add:active{background:var(--red-dark)}
@@ -3322,6 +3352,7 @@
   <div class="tp-top">
     <button type="button" class="tp-back" id="tpBack">‹ 返回</button>
     <button type="button" class="tp-title-btn" id="tpTitleBtn" aria-expanded="false" aria-controls="trendTypes"><span class="tp-title" id="tpTitle">走势图</span><span class="tp-chev" aria-hidden="true">⌄</span></button>
+    <div class="tp-zoom"><button type="button" id="tzOut" aria-label="缩小走势图">−</button><span class="tz-val" id="tzVal">100%</span><button type="button" id="tzIn" aria-label="放大走势图">+</button></div>
   </div>
   <div class="trend-types" id="trendTypes" role="tablist" aria-label="走势图种类" hidden></div>
   <div class="tp-head" id="trendHead"></div>
@@ -4219,6 +4250,63 @@ function drawBasicLines(scrollId){
   });
   svg.innerHTML = out;
 }
+
+/* ===== 走势图缩放：双指捏合 + 顶栏 +/-，倍率存本机 ===== */
+var trendZoom = 1;
+try{ var _tz = parseFloat(localStorage.getItem("scfy_trend_zoom")); if(_tz>=0.55 && _tz<=2.2) trendZoom = _tz; }catch(e){}
+function applyTrendZoom(redraw){
+  var page = $("trendPage"); if(!page) return;
+  page.style.setProperty("--tz", trendZoom.toFixed(3));
+  var v = $("tzVal"); if(v) v.textContent = Math.round(trendZoom*100)+"%";
+  if(redraw){ syncTrendHeadWidths(); syncTrendHead(); drawBasicLines("trendScroll"); }
+}
+function setTrendZoom(z, anchorX, anchorY){
+  z = Math.max(0.55, Math.min(2.2, z));
+  var sc = $("trendScroll");
+  var ratio = z / trendZoom;
+  trendZoom = z;
+  applyTrendZoom(false);
+  if(sc && anchorX!=null){
+    /* 以捏合中心为锚点缩放，中心下的格子尽量不动 */
+    sc.scrollLeft = (sc.scrollLeft + anchorX) * ratio - anchorX;
+    sc.scrollTop = (sc.scrollTop + anchorY) * ratio - anchorY;
+    syncTrendHead();
+  }
+  try{ localStorage.setItem("scfy_trend_zoom", String(trendZoom)); }catch(e){}
+}
+(function(){
+  var pinch = null, raf = 0;
+  function dist(t){ var dx=t[0].clientX-t[1].clientX, dy=t[0].clientY-t[1].clientY; return Math.sqrt(dx*dx+dy*dy); }
+  function onStart(e){
+    if(e.touches.length===2){
+      var sc = $("trendScroll"), r = sc.getBoundingClientRect();
+      pinch = { d0: dist(e.touches), z0: trendZoom,
+        cx: (e.touches[0].clientX+e.touches[1].clientX)/2 - r.left,
+        cy: (e.touches[0].clientY+e.touches[1].clientY)/2 - r.top };
+    }
+  }
+  function onMove(e){
+    if(pinch && e.touches.length===2){
+      e.preventDefault();
+      setTrendZoom(pinch.z0 * dist(e.touches)/pinch.d0, pinch.cx, pinch.cy);
+      if(!raf) raf = requestAnimationFrame(function(){ raf=0; syncTrendHeadWidths(); syncTrendHead(); drawBasicLines("trendScroll"); });
+    }
+  }
+  function onEnd(e){ if(pinch && e.touches.length<2){ pinch=null; applyTrendZoom(true); } }
+  ["trendScroll","trendHead"].forEach(function(id){
+    var el = $(id); if(!el) return;
+    el.addEventListener("touchstart", onStart, {passive:true});
+    el.addEventListener("touchmove", onMove, {passive:false});
+    el.addEventListener("touchend", onEnd, {passive:true});
+    el.addEventListener("touchcancel", onEnd, {passive:true});
+  });
+  var zin = $("tzIn"), zout = $("tzOut"), zval = $("tzVal");
+  if(zin) zin.addEventListener("click", function(){ setTrendZoom(trendZoom*1.18); applyTrendZoom(true); });
+  if(zout) zout.addEventListener("click", function(){ setTrendZoom(trendZoom/1.18); applyTrendZoom(true); });
+  if(zval) zval.addEventListener("click", function(){ setTrendZoom(1); applyTrendZoom(true); });
+  applyTrendZoom(false);
+})();
+
 function drawAllBasicLines(){ if(trendGame){ drawBasicLines("trendScroll"); syncTrendHeadWidths(); syncTrendHead(); } }
 var basicResizeT = null;
 window.addEventListener("resize", function(){ clearTimeout(basicResizeT); basicResizeT = setTimeout(drawAllBasicLines, 150); });
