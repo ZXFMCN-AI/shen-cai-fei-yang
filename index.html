@@ -4,6 +4,45 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+<meta http-equiv="Pragma" content="no-cache" />
+<meta http-equiv="Expires" content="0" />
+<meta name="scfy-cache-guard" content="v1" />
+<script>
+/* 神彩飞扬防缓存：桌面版打开时检测线上是否有新版，有就自动刷新一次（防死循环） */
+(function(){
+  var ETAG_KEY="scfy_page_etag", RELOAD_KEY="scfy_auto_reload_at", lastCheck=0, checking=false;
+  function check(){
+    var now=Date.now();
+    if(checking || now-lastCheck<60000) return;
+    lastCheck=now; checking=true;
+    fetch(location.pathname+"?_vcheck="+now,{method:"HEAD",cache:"no-store"}).then(function(r){
+      checking=false;
+      if(!r.ok) return;
+      var tag=r.headers.get("etag")||r.headers.get("last-modified");
+      if(!tag) return;
+      var saved=null;
+      try{ saved=localStorage.getItem(ETAG_KEY); }catch(e){}
+      if(!saved){ try{ localStorage.setItem(ETAG_KEY,tag); }catch(e){} return; }
+      if(tag===saved) return;
+      var lastReload=0;
+      try{ lastReload=+sessionStorage.getItem(RELOAD_KEY)||0; }catch(e){}
+      try{ localStorage.setItem(ETAG_KEY,tag); }catch(e){}
+      if(now-lastReload<300000) return; /* 5分钟内只自动刷新一次，防死循环 */
+      try{ sessionStorage.setItem(RELOAD_KEY,String(now)); }catch(e){}
+      location.replace(location.pathname+"?_r="+now);
+    }).catch(function(){ checking=false; });
+  }
+  /* 清掉自动刷新留下的参数，保持地址干净 */
+  try{
+    if(/[?&]_r=/.test(location.search)) history.replaceState(null,"",location.pathname);
+  }catch(e){}
+  check();
+  document.addEventListener("visibilitychange",function(){ if(!document.hidden) check(); });
+  window.addEventListener("pageshow",function(e){ if(e.persisted) check(); });
+  setInterval(check,600000);
+})();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&display=swap" rel="stylesheet" />
