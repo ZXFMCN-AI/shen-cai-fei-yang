@@ -233,7 +233,7 @@
   .te-arrow{font-size:26px;line-height:1;color:var(--red-text);font-weight:700;flex:none}
   /* ---------- 全屏走势图页 ---------- */
   #trendPage{position:fixed;inset:0;z-index:900;background:var(--bg);display:flex;flex-direction:column}
-  .tp-top{display:flex;align-items:center;gap:12px;padding:10px 14px;background:var(--card);border-bottom:1px solid var(--line)}
+  .tp-top{display:flex;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top,0px) + 10px) 14px 10px;background:var(--card);border-bottom:1px solid var(--line)}
   .tp-back{border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:999px;padding:7px 18px;font-size:14.5px;font-weight:700;cursor:pointer;font-family:inherit;min-height:2.4rem}
   .tp-back:active{background:var(--red-soft);color:var(--red-text)}
   .tp-title{font-size:17px;font-weight:800}
@@ -1692,7 +1692,7 @@
   #simPage,#simPickPage{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column}
   #simPage{z-index:900}
   #simPickPage{z-index:920}
-  .sim-top{display:flex;align-items:center;gap:12px;padding:10px 14px;background:var(--card);border-bottom:1px solid var(--line);box-shadow:0 6px 18px rgba(90,40,20,.10);position:relative;z-index:2}
+  .sim-top{display:flex;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top,0px) + 10px) 14px 10px;background:var(--card);border-bottom:1px solid var(--line);box-shadow:0 6px 18px rgba(90,40,20,.10);position:relative;z-index:2}
   .sim-back{border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:999px;padding:7px 18px;font-size:14.5px;font-weight:700;cursor:pointer;font-family:inherit;min-height:2.4rem;transition:transform .15s ease,background .15s ease}
   .sim-back:active{transform:scale(.94);background:var(--red-soft);color:var(--red-text)}
   .sim-title{flex:1;text-align:center;font-size:17px;font-weight:800;margin-right:76px}
