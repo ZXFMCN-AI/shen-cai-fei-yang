@@ -15530,6 +15530,102 @@ ta.remove();
 });
 })();
 </script>
+
+<!-- 自选号码体检：每期自动填推荐号（近100期热号+遗漏，仅供参考，可改） -->
+<style>
+.rec-fill-note{font-size:13px;line-height:1.6;color:var(--muted);margin:0 0 10px}
+.rec-fill-note b{color:var(--red-text)}
+</style>
+<script>
+(function(){
+"use strict";
+function $(id){ return document.getElementById(id); }
+/* 给一组候选号打分：近100期出现次数(热号) + 近20期热度 + 遗漏回补，另加与期号绑定的微小扰动保证每期不重样 */
+function scfyScore(draws, valuesOf, min, max, seed){
+  var recent = draws.slice(-100), last20 = draws.slice(-20);
+  var freq = {}, hot = {}, omit = {}, v, i, j;
+  for(v=min; v<=max; v++){ freq[v]=0; hot[v]=0; omit[v]=recent.length; }
+  recent.forEach(function(d, idx){
+    valuesOf(d).forEach(function(n){
+      if(n>=min && n<=max){ freq[n]++; omit[n]=recent.length-1-idx; }
+    });
+  });
+  last20.forEach(function(d){
+    valuesOf(d).forEach(function(n){ if(n>=min && n<=max) hot[n]++; });
+  });
+  var out = [];
+  for(v=min; v<=max; v++){
+    var jitter = (((seed*31 + v*17) % 97) / 97) * 0.6;
+    out.push({ n:v, score: freq[v] + hot[v]*1.6 + Math.min(omit[v],30)*0.35 + jitter, freq:freq[v] });
+  }
+  out.sort(function(a,b){ return b.score-a.score || b.freq-a.freq || a.n-b.n; });
+  return out;
+}
+function nextPeriod(draws){
+  if(!draws || !draws.length) return "";
+  return String(parseInt(draws[draws.length-1].period,10)+1);
+}
+function seedOf(draws){ return draws && draws.length ? parseInt(draws[draws.length-1].period,10) : 0; }
+/* 数字彩：逐位取最高分，避免豹子号和与上期完全相同 */
+function digitPick(draws, positions){
+  var seed = seedOf(draws), picks = [], ranked = [];
+  for(var pos=0; pos<positions; pos++){
+    var r = scfyScore(draws, function(d){ return [d.n[pos]]; }, 0, 9, seed+pos*101);
+    ranked.push(r); picks.push(r[0].n);
+  }
+  var last = draws[draws.length-1].n;
+  var allSame = picks.every(function(n){ return n===picks[0]; });
+  var sameAsLast = picks.every(function(n,i){ return n===last[i]; });
+  if(allSame || sameAsLast) picks[picks.length-1] = ranked[picks.length-1][1].n;
+  return picks;
+}
+/* 球类：整池取最高分的 count 个不重复号，升序 */
+function ballPick(draws, valuesOf, min, max, count, seedSalt){
+  var r = scfyScore(draws, valuesOf, min, max, seedOf(draws)+(seedSalt||0));
+  return r.slice(0,count).map(function(x){ return x.n; }).sort(function(a,b){ return a-b; });
+}
+function fill(ids, values){
+  ids.forEach(function(id,i){ var el=$(id); if(el && values[i]!=null) el.value = values[i]; });
+}
+function note(cardId, draws){
+  var card = $(cardId); if(!card) return;
+  var box = card.querySelector(".check-input"); if(!box) return;
+  var p = document.createElement("p");
+  p.className = "rec-fill-note";
+  p.innerHTML = "已为你填好第 <b>" + nextPeriod(draws) + "</b> 期推荐号（按近100期热号 + 遗漏推算），仅供参考，可直接改成你的号再体检。";
+  box.parentNode.insertBefore(p, box);
+}
+try{
+  if(typeof DRAWS!=="undefined" && DRAWS.length){ fill(["d0","d1","d2"], digitPick(DRAWS,3)); note("checkCard-3d", DRAWS); }
+  if(typeof PL3!=="undefined" && PL3.length){ fill(["q0","q1","q2"], digitPick(PL3,3)); note("checkCard-pl3", PL3); }
+  if(typeof PL5!=="undefined" && PL5.length){ fill(["pl5d0","pl5d1","pl5d2","pl5d3","pl5d4"], digitPick(PL5,5)); note("checkCard-pl5", PL5); }
+  if(typeof QXC!=="undefined" && QXC.length){
+    fill(["qxcd0","qxcd1","qxcd2","qxcd3","qxcd4","qxcd5"], digitPick(QXC,6));
+    fill(["qxcs"], ballPick(QXC, function(d){ return [d.special]; }, 0, 14, 1, 707));
+    note("checkCard-qxc", QXC);
+  }
+  if(typeof SSQ!=="undefined" && SSQ.length){
+    fill(["sr0","sr1","sr2","sr3","sr4","sr5"], ballPick(SSQ, function(d){ return d.red; }, 1, 33, 6, 0));
+    fill(["sb0"], ballPick(SSQ, function(d){ return [d.blue]; }, 1, 16, 1, 303));
+    note("checkCard-ssq", SSQ);
+  }
+  if(typeof DLT!=="undefined" && DLT.length){
+    fill(["dltf0","dltf1","dltf2","dltf3","dltf4"], ballPick(DLT, function(d){ return d.front; }, 1, 35, 5, 0));
+    fill(["dltb0","dltb1"], ballPick(DLT, function(d){ return d.back; }, 1, 12, 2, 404));
+    note("checkCard-dlt", DLT);
+  }
+  if(typeof QLC!=="undefined" && QLC.length){
+    fill(["qlcn0","qlcn1","qlcn2","qlcn3","qlcn4","qlcn5","qlcn6"], ballPick(QLC, function(d){ return d.n; }, 1, 30, 7, 0));
+    note("checkCard-qlc", QLC);
+  }
+  if(typeof KL8!=="undefined" && KL8.length){
+    var kl = ballPick(KL8, function(d){ return d.n; }, 1, 80, 5, 0);
+    var inp = $("kl8PickInput"); if(inp) inp.value = kl.join(" ");
+    note("checkCard-kl8", KL8);
+  }
+}catch(e){ /* 推荐填充失败不影响体检本身，保留原默认值 */ }
+})();
+</script>
 </body>
 
 </html>
