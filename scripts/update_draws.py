@@ -11,8 +11,10 @@
 - 把新行追加进 index.html 对应的 JS 数据数组，并同步更新该彩种
   “更新至”文案、数据范围期号、数据注释里的期数范围 / 总期数 / 截至日期
   （文案更新失败只警告，不回滚已追加的数据行）；
-- 福彩3D / 排列三另外从 81888 open 列表页同步试机号到 SD_TEST / PL3_TEST
-  （只保留最近 30 期；试机号各站不一致、无官方源，页面已标注仅供参考）；
+- 福彩3D / 排列三另外从乐彩网 17500 试机号工具页同步试机号到 SD_TEST / PL3_TEST
+  （只保留最近 30 期；试机号各站不一致、无官方源，页面已标注「试机号（乐彩网）仅供参考」；
+  傍晚时段（北京时间 16:30-19:00）Actions 也会跑本脚本，试机号一出即同步，
+  未开奖期数不会被误加——开奖号码为 -- 的行一律跳过）；
 - 双色球 / 大乐透另外从 datachart.500.com 历史页“奖池奖金”列同步奖池
   到页面 POOL 标记段；抓不到或期号与页面最新开奖对不上就 amount 写 null
   （页面自动不显示），绝不编数；
@@ -44,7 +46,8 @@ UA_MOBILE = {'User-Agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS 
 
 # draw: (hour, minute) 北京时间；weekdays: Python weekday，Mon=0；None 表示每天
 # anchor: 页面里该彩种 desc 文案之前最近的唯一 id，用来定位“更新至”文案
-# test_array / test_url: 试机号对象名与 81888 open 列表页（仅福彩3D / 排列三）
+# test_array / test_urls: 试机号对象名与乐彩网 17500 试机号工具页候选地址（仅福彩3D / 排列三，
+# 按序尝试，第一个能解析出试机号行的为准；工具页命名规律见 qlc-allm / kl8-allm）
 TYPES = {
     'sd': {
         'name': '福彩3D', 'array': 'RAW', 'anchor': 'id="history"',
@@ -52,7 +55,9 @@ TYPES = {
         'primary': 'https://kjh.81888.cn/kjih/fcsd/300.html',
         'check': 'https://m.500.com/info/kaijiang/sd/',
         'test_array': 'SD_TEST',
-        'test_url': 'https://kjh.81888.cn/open/fcsd/list_30.html',
+        'test_urls': ['https://www.17500.cn/tool/three-allm.html',
+                      'https://www.17500.cn/tool/3d-allm.html',
+                      'https://www.17500.cn/tool/sd-allm.html'],
     },
     'ssq': {
         'name': '双色球', 'array': 'SSQ_RAW', 'anchor': 'id="ssqCheckOut"',
@@ -75,7 +80,9 @@ TYPES = {
         'primary': 'https://kjh.81888.cn/kjih/tcp3/300.html',
         'check': 'https://m.500.com/info/kaijiang/pls/',
         'test_array': 'PL3_TEST',
-        'test_url': 'https://kjh.81888.cn/open/tcp3/list_30.html',
+        'test_urls': ['https://www.17500.cn/tool/pl3-allm.html',
+                      'https://www.17500.cn/tool/pls-allm.html',
+                      'https://www.17500.cn/tool/p3-allm.html'],
     },
     'plw': {
         'name': '排列五', 'array': 'PL5_RAW', 'anchor': 'id="pl5CheckOut"',
@@ -182,26 +189,25 @@ def parse_81888(html):
     return rows
 
 
-def parse_81888_test(html):
-    """解析 81888 open 列表页的试机号，返回 [(短号, [d,d,d])]（页面顺序，最新在前）。
+def parse_17500_test(html):
+    """解析乐彩网 17500 试机号工具页，返回 [(7位期号, [d,d,d])]（页面顺序，最新在前）。
 
-    列：期数 | 星期 | 开机号 | 试机号 | 开奖号码 | …，试机号是索引 3；
-    试机号为 -- 的行跳过（还没公布）。
+    工具页每期一块：期号 日期 开奖号（或待开奖） 开 开机号 试 试机号 金 金码
+    关 关注码 对 对应码。只取「试」后面紧跟的 3 位数字，绝不取开机号/金码/关注码；
+    试机号还没公布（试 后无 3 位数字）的期跳过。
     """
+    text = re.sub(r'\s+', ' ', _strip_tags(html))
     rows = []
-    for cells in _table_rows(html):
-        if len(cells) < 5:
+    seen = set()
+    for m in re.finditer(r'(20\d{5})\b(.{0,160}?)(?=20\d{5}\b|$)', text):
+        period, block = m.group(1), m.group(2)
+        if period in seen:
             continue
-        period = cells[0].replace(' ', '')
-        if not period.isdigit():
+        tm = re.search(r'试\s*(?:机号)?\s*[:：]?\s*(\d)\s*(\d)\s*(\d)(?!\d)', block)
+        if not tm:
             continue
-        test = cells[3]
-        if '--' in test or not test.strip():
-            continue
-        nums = [int(x) for x in re.findall(r'\d+', test)]
-        if len(nums) != 3 or any(n < 0 or n > 9 for n in nums):
-            continue
-        rows.append((period, nums))
+        seen.add(period)
+        rows.append((period, [int(tm.group(1)), int(tm.group(2)), int(tm.group(3))]))
     return rows
 
 
@@ -374,11 +380,17 @@ def update_html(html, cfg, period, date_str, numbers):
 def sync_test_numbers(html, cfg, now):
     """同步试机号到 SD_TEST / PL3_TEST 对象（最近 30 期）；返回 (html, 是否改动)。"""
     name = cfg['name']
-    try:
-        rows = parse_81888_test(fetch(cfg['test_url'], UA_DESKTOP, timeout=30))
-    except Exception as e:  # noqa: BLE001
-        print('%s试机号: skip (fetch failed: %s)' % (name, e))
-        return html, False
+    rows = []
+    for url in cfg['test_urls']:
+        try:
+            rows = parse_17500_test(fetch(url, UA_DESKTOP, timeout=30))
+        except Exception as e:  # noqa: BLE001
+            print('%s试机号: %s fetch failed (%s)' % (name, url, e))
+            continue
+        if rows:
+            print('%s试机号: source %s' % (name, url))
+            break
+        print('%s试机号: %s no test rows parsed' % (name, url))
     if not rows:
         print('%s试机号: skip (no test rows)' % name)
         return html, False
@@ -390,9 +402,8 @@ def sync_test_numbers(html, cfg, now):
     for em in re.finditer(r'"(\d{7})":\[([0-9,]*)\]', m.group(1)):
         existing[em.group(1)] = [int(x) for x in em.group(2).split(',') if x != '']
     merged = dict(existing)
-    for short, nums in rows:
-        period = full_period(short, now)
-        if period:
+    for period, nums in rows:
+        if re.fullmatch(r'\d{7}', period):
             merged[period] = nums
     # 只保留最近 30 期（期号升序输出，与页面存量格式一致）
     keys = sorted(merged)[-30:]
