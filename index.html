@@ -196,33 +196,33 @@
   /* ---------- 基本走势图（经典表格） ---------- */
   .basic-scroll{overflow:auto;max-height:560px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
   .basic-inner{position:relative;width:max-content;min-width:100%}
-  table.basic-table{border-collapse:separate;border-spacing:0;width:auto;font-size:13px}
-  .basic-table th,.basic-table td{padding:4px 2px;min-width:30px;height:32px;text-align:center;border-bottom:1px solid var(--line);border-right:1px solid var(--line);background:var(--card);font-variant-numeric:tabular-nums}
+  table.basic-table{border-collapse:separate;border-spacing:0;width:auto;font-size:14px}
+  .basic-table th,.basic-table td{padding:4px 2px;min-width:34px;height:36px;text-align:center;border-bottom:1px solid var(--line);border-right:1px solid var(--line);background:var(--card);font-variant-numeric:tabular-nums}
   .basic-table tbody tr:nth-child(even) td{background:var(--card2)}
-  .basic-table thead th{position:sticky;z-index:3;background:var(--card2);color:var(--muted);font-weight:600;font-size:13px;height:32px;line-height:1.4}
+  .basic-table thead th{position:sticky;z-index:3;background:var(--card2);color:var(--muted);font-weight:600;font-size:14px;height:36px;line-height:1.4}
   .basic-table thead tr:first-child th{top:0}
-  .basic-table thead tr:nth-child(2) th{top:32px}
+  .basic-table thead tr:nth-child(2) th{top:36px}
   .basic-table .grp{border-left:2px solid var(--line)}
   .basic-table td.miss{color:var(--red-text)}
-  .basic-table td.hit span{position:relative;z-index:2;display:inline-flex;align-items:center;justify-content:center;width:25px;height:25px;border-radius:50%;background:radial-gradient(circle at 32% 28%,var(--ball2),var(--ball) 68%);color:#fff;font-weight:700;font-size:13px;box-shadow:inset 0 -2px 4px rgba(0,0,0,.22)}
+  .basic-table td.hit span{position:relative;z-index:2;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 32% 28%,var(--ball2),var(--ball) 68%);color:#fff;font-weight:700;font-size:14px;box-shadow:inset 0 -2px 4px rgba(0,0,0,.22)}
   .basic-table td.hit.blue span{background:radial-gradient(circle at 32% 28%,#5b8fd6,#1d5fae 68%)}
-  .bt-ssq td.hit span,.bt-kl8 td.hit span{width:26px;height:26px;font-size:11.5px}
-  .basic-table .c-period{width:62px;min-width:62px}
+  .bt-ssq td.hit span,.bt-kl8 td.hit span{width:29px;height:29px;font-size:12.5px}
+  .basic-table .c-period{width:70px;min-width:70px}
   .basic-table .c-num{font-weight:700;white-space:nowrap}
-  .basic-table .c-sum{width:36px;min-width:36px}
+  .basic-table .c-sum{width:42px;min-width:42px}
   .basic-table .s0{position:sticky;left:0;z-index:6}
   .basic-table .s1{position:sticky;z-index:6}
   .basic-table .s2{position:sticky;z-index:6;border-right:2px solid var(--line)}
   .basic-table thead th.s0,.basic-table thead th.s1,.basic-table thead th.s2{z-index:8}
-  .bt-3d .c-num{width:40px;min-width:40px}
-  .bt-3d .s1{left:62px}
-  .bt-3d .s2{left:102px}
-  .bt-ssq .c-num{width:150px;min-width:150px;font-size:11.5px}
-  .bt-ssq .s1{left:62px}
-  .bt-ssq .s2{left:212px}
-  .bt-kl8 .c-num{width:180px;min-width:180px;font-size:11px;line-height:1.5}
-  .bt-kl8 .s1{left:62px}
-  .bt-kl8 .s2{left:242px}
+  .bt-3d .c-num{width:46px;min-width:46px}
+  .bt-3d .s1{left:70px}
+  .bt-3d .s2{left:116px}
+  .bt-ssq .c-num{width:164px;min-width:164px;font-size:12.5px}
+  .bt-ssq .s1{left:70px}
+  .bt-ssq .s2{left:234px}
+  .bt-kl8 .c-num{width:196px;min-width:196px;font-size:12px;line-height:1.5}
+  .bt-kl8 .s1{left:70px}
+  .bt-kl8 .s2{left:266px}
   .basic-lines{position:absolute;top:0;left:0;z-index:1;pointer-events:none}
   /* ---------- 基本走势图入口 ---------- */
   .trend-entry{display:flex;align-items:center;gap:12px;width:100%;margin-top:14px;border:1px solid var(--line);background:var(--card2);border-radius:12px;padding:14px 16px;cursor:pointer;font-family:inherit;text-align:left;color:var(--ink);-webkit-tap-highlight-color:transparent}
@@ -274,12 +274,12 @@
   @media (prefers-color-scheme: dark){.basic-table tbody tr.pickrow td{background:#2e2225}}
   .basic-table td.picklab{color:var(--red-text);font-weight:700;white-space:nowrap}
   .basic-table td.pcell{cursor:pointer;-webkit-tap-highlight-color:transparent}
-  .basic-table td.pcell span{display:inline-flex;align-items:center;justify-content:center;width:25px;height:25px;border-radius:50%;color:var(--red-text);font-weight:600}
+  .basic-table td.pcell span{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;color:var(--red-text);font-weight:600}
   .basic-table td.pcell.blue span{color:rgba(29,95,174,.6)}
   @media (prefers-color-scheme: dark){.basic-table td.pcell.blue span{color:rgba(106,165,224,.7)}}
   .basic-table td.pcell.on span{background:radial-gradient(circle at 32% 28%,var(--ball2),var(--ball) 68%);color:#fff;font-weight:800;box-shadow:inset 0 -2px 4px rgba(0,0,0,.22)}
   .basic-table td.pcell.blue.on span{background:radial-gradient(circle at 32% 28%,#5b8fd6,#1d5fae 68%)}
-  .bt-ssq td.pcell span,.bt-kl8 td.pcell span{width:26px;height:26px;font-size:11.5px}
+  .bt-ssq td.pcell span,.bt-kl8 td.pcell span{width:29px;height:29px;font-size:12.5px}
   /* ---------- game tabs ---------- */
   .tabs{display:flex;gap:8px;margin:16px 0 2px;flex-wrap:wrap}
   .tabs button{flex:1;min-width:100px;border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:11px;padding:11px 8px;font-size:16px;font-weight:700;cursor:pointer;font-family:inherit;box-shadow:var(--shadow)}
@@ -1129,20 +1129,20 @@
     .tabs button small{font-size:10px;line-height:1.35}
   }
   /* ===== 新彩种走势表列宽 / 特别号金色小球 ===== */
-  .bt-pl5 .c-num{width:54px;min-width:54px}
-  .bt-pl5 .s1{left:62px}
-  .bt-pl5 .s2{left:116px}
-  .bt-qxc .c-num{width:76px;min-width:76px}
-  .bt-qxc .s1{left:62px}
-  .bt-qxc .s2{left:138px}
-  .bt-dlt .c-num{width:150px;min-width:150px;font-size:11.5px}
-  .bt-dlt .s1{left:62px}
-  .bt-dlt .s2{left:212px}
-  .bt-qlc .c-num{width:170px;min-width:170px;font-size:11.5px}
-  .bt-qlc .s1{left:62px}
-  .bt-qlc .s2{left:232px}
-  .bt-dlt td.hit span,.bt-qlc td.hit span,.bt-qxc td.hit span{width:26px;height:26px;font-size:11.5px}
-  .bt-dlt td.pcell span,.bt-qlc td.pcell span,.bt-qxc td.pcell span{width:26px;height:26px;font-size:11.5px}
+  .bt-pl5 .c-num{width:62px;min-width:62px}
+  .bt-pl5 .s1{left:70px}
+  .bt-pl5 .s2{left:132px}
+  .bt-qxc .c-num{width:86px;min-width:86px}
+  .bt-qxc .s1{left:70px}
+  .bt-qxc .s2{left:156px}
+  .bt-dlt .c-num{width:164px;min-width:164px;font-size:12.5px}
+  .bt-dlt .s1{left:70px}
+  .bt-dlt .s2{left:234px}
+  .bt-qlc .c-num{width:186px;min-width:186px;font-size:12.5px}
+  .bt-qlc .s1{left:70px}
+  .bt-qlc .s2{left:256px}
+  .bt-dlt td.hit span,.bt-qlc td.hit span,.bt-qxc td.hit span{width:29px;height:29px;font-size:12.5px}
+  .bt-dlt td.pcell span,.bt-qlc td.pcell span,.bt-qxc td.pcell span{width:29px;height:29px;font-size:12.5px}
   .mini-balls span.gold-mini{background:radial-gradient(circle at 32% 28%,#e3ac3f,#b7791f 68%)}
   /* 排列五 5 个大球 / 七乐彩 8 个球在手机上一行排下 */
   #pl5LatestBalls .ball{width:48px;height:48px;font-size:22px}
@@ -1190,7 +1190,7 @@
   .lucky-out{margin-top:14px;border:1px solid var(--line);border-radius:12px;background:var(--card2);padding:15px 16px}
   .lucky-out:empty{display:none}
   .lucky-balls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-  .trend-types{display:flex;gap:7px;overflow-x:auto;padding:9px 12px;background:var(--card);border-bottom:1px solid var(--line);scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .trend-types{display:flex;flex-wrap:wrap;gap:7px;overflow:visible;padding:9px 12px;background:var(--card);border-bottom:1px solid var(--line);scrollbar-width:none;-webkit-overflow-scrolling:touch}
   .trend-types::-webkit-scrollbar{display:none}
   .trend-types button{flex:none;border:1px solid var(--line);background:var(--card2);color:var(--muted);border-radius:999px;padding:7px 15px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;min-height:2.35rem;-webkit-tap-highlight-color:transparent}
   .trend-types button.on{background:var(--red);border-color:var(--red-text);color:#fff}
@@ -9203,8 +9203,9 @@ for(var tei=0; tei<trendEntries.length; tei++){
   }
   function trendTypesFor(g){
     if(DIGIT_GAMES.indexOf(g)>=0) return [
-      ["basic","基本走势"],["sum","和值走势"],["span","跨度走势"],["size","大小形态"],
-      ["odd","奇偶形态"],["road","012路"],["omit","遗漏表"]];
+      ["basic","基本"],["rule","规律"],["type","类型"],["size","大小"],["odd","奇偶"],
+      ["span","跨度"],["sum","和值"],["road","012路"],["prime","质合"],
+      ["wan7","万能7码"],["wan6","万能6码"],["omit","遗漏表"]];
     return [["basic","基本走势"],["hotcold","冷热"],["omit","遗漏表"],["sum","和值走势"],["ratio","奇偶/大小比"]];
   }
   function omissionStats(data,nums,getNums){
@@ -9267,10 +9268,40 @@ for(var tei=0; tei<trendEntries.length; tei++){
             +range(0,maxV).map(function(x){ return x===v ? '<td class="hit"><span>'+x+'</span></td>' : '<td></td>'; }).join("")+'</tr>';
         }).join("")+'</tbody></table></div>';
     }
+    if(type==="rule" || type==="type"){
+      var formName=function(n){
+        var c={}; n.forEach(function(x){c[x]=(c[x]||0)+1;});
+        var mx=Math.max.apply(null,Object.keys(c).map(function(k){return c[k];}));
+        return mx===n.length ? "豹子" : mx>=2 ? "组三" : "组六";
+      };
+      var counts={"组六":0,"组三":0,"豹子":0};
+      recent.forEach(function(d){ counts[formName(d.n)]++; });
+      var head2=type==="rule"
+        ? '<div class="trend-note"><b>规律</b>（近 '+rng+' 期）每期形态、和值尾、跨度一并看。组六 '+counts["组六"]+' 期 · 组三 '+counts["组三"]+' 期 · 豹子 '+counts["豹子"]+' 期。</div>'
+        : '<div class="trend-note"><b>类型</b>（近 '+rng+' 期）组六 '+counts["组六"]+' 期 · 组三 '+counts["组三"]+' 期 · 豹子 '+counts["豹子"]+' 期。三个全不同是组六，有一对是组三，三个相同是豹子。</div>';
+      return head2
+        +'<div class="tool-scroll"><table class="tool-table"><thead><tr><th class="sticky">期号</th><th>开奖号</th><th>类型</th><th>和值</th><th>和值尾</th><th>跨度</th></tr></thead><tbody>'
+        +recent.map(function(d){
+          var sm=sum(d.n);
+          return '<tr><td class="sticky">'+d.period.slice(-3)+'</td><td>'+esc(drawText(g,d))+'</td><td><b>'+formName(d.n)+'</b></td><td>'+sm+'</td><td>'+(sm%10)+'</td><td>'+(Math.max.apply(null,d.n)-Math.min.apply(null,d.n))+'</td></tr>';
+        }).join("")+'</tbody></table></div>';
+    }
+    if(type==="wan7" || type==="wan6"){
+      var k=type==="wan7"?7:6, freq2=range(0,9).map(function(n){return {n:n,c:0};});
+      recent.forEach(function(d){ d.n.forEach(function(x){ freq2[x].c++; }); });
+      var sorted=freq2.slice().sort(function(a,b){return b.c-a.c || a.n-b.n;});
+      var picks=sorted.slice(0,k).map(function(r){return r.n;}).sort(function(a,b){return a-b;});
+      return '<div class="trend-note"><b>万能'+k+'码</b>（近 '+rng+' 期出现最多的 '+k+' 个数字）仅供参考，开奖完全随机，不承诺命中。</div>'
+        +'<div class="tool-scroll"><table class="tool-table"><thead><tr><th class="sticky">万能'+k+'码</th><th>数字</th><th>近'+rng+'期出现</th></tr></thead><tbody>'
+        +picks.map(function(n){ return '<tr><td class="sticky"><b>'+n+'</b></td><td>'+n+'</td><td>'+freq2[n].c+' 次</td></tr>'; }).join("")
+        +'</tbody></table></div>'
+        +'<div class="trend-note">全部数字出现次数：'+freq2.map(function(r){return r.n+"→"+r.c;}).join(" · ")+'</div>';
+    }
     /* size / odd / road */
-    var title=type==="size"?"大小形态":type==="odd"?"奇偶形态":"012路形态";
+    var title=type==="size"?"大小形态":type==="odd"?"奇偶形态":type==="prime"?"质合形态":"012路形态";
     var note2=type==="size" ? "5–9 算大，0–4 算小，按位置顺序排。"
       : type==="odd" ? "按位置顺序排奇偶。"
+      : type==="prime" ? "2、3、5、7 是质数，其余算合数，按位置顺序排。"
       : "数字除以 3 的余数：0、3、6、9 是 0 路，1、4、7 是 1 路，2、5、8 是 2 路。";
     return '<div class="trend-note"><b>'+title+'</b>（近 '+rng+' 期）'+note2+'</div>'
       +'<div class="tool-scroll"><table class="tool-table"><thead><tr><th class="sticky">期号</th><th>开奖号</th><th>'+title+'</th><th>构成</th></tr></thead><tbody>'
@@ -9284,6 +9315,11 @@ for(var tei=0; tei<trendEntries.length; tei++){
           pat=d.n.map(function(x){return x%2?"奇":"偶";}).join("");
           var odd=d.n.filter(function(x){return x%2;}).length;
           comp=odd+"奇"+(d.n.length-odd)+"偶";
+        }else if(type==="prime"){
+          var isP=function(x){return x===2||x===3||x===5||x===7;};
+          pat=d.n.map(function(x){return isP(x)?"质":"合";}).join("");
+          var pc=d.n.filter(isP).length;
+          comp=pc+"质"+(d.n.length-pc)+"合";
         }else{
           pat=d.n.map(function(x){return String(x%3);}).join("");
           var c=[0,0,0]; d.n.forEach(function(x){c[x%3]++;});
