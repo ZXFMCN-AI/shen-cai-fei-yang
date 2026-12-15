@@ -15501,6 +15501,7 @@ try{
 .dr-balls{display:inline-flex;gap:10px}
 .dr-ball{width:46px;height:46px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:21px;background:radial-gradient(circle at 32% 28%,#d95f6e,#9c2436 72%);box-shadow:0 4px 10px rgba(156,36,54,.35);font-variant-numeric:tabular-nums}
 .dr-meta{font-size:13px;color:var(--muted);margin:12px 0 0}
+.dr-dan{color:var(--gold);font-weight:900;font-size:14px;letter-spacing:.02em}
 .dr-sign{margin:20px 0 0;text-align:center;color:var(--muted);font-size:13px}
 </style>
 <script>
@@ -15563,7 +15564,7 @@ var sections = GAMES.map(function(g){
     '<span class="dr-chip">第' + esc(period) + "期推荐</span></div>" +
     '<div class="dr-box"><span class="dr-balls">' +
     picks.map(function(v){ return '<span class="dr-ball">' + v + "</span>"; }).join("") +
-    '</span><p class="dr-meta">' + esc(meta) + '</p><p class="dr-meta" style="margin-top:4px">' + esc(meta2) + '</p><p class="dr-meta" style="margin-top:4px">' + esc(meta3) + "</p></div></section>";
+    '</span><p class="dr-meta">' + esc(meta) + '</p><p class="dr-meta" style="margin-top:4px">' + esc(meta2) + '</p><p class="dr-meta dr-dan" style="margin-top:6px">' + esc(meta3) + "</p></div></section>";
 }).join("");
 copyLines.push("按近100期热号 + 遗漏推算，仅供参考，理性购彩。");
 copyLines.push("—— 神彩飞扬");
