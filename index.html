@@ -15457,13 +15457,21 @@ var sections = GAMES.map(function(g){
   var period = window.SCFY_REC.nextPeriod(draws);
   var sum = picks[0] + picks[1] + picks[2];
   var span = Math.max.apply(null, picks) - Math.min.apply(null, picks);
-  copyLines.push(g.name + " 第" + period + "期推荐：" + picks.join(" "));
+  var bigSmall = picks.map(function(v){ return v >= 5 ? "大" : "小"; }).join("");
+  var oddEven = picks.map(function(v){ return v % 2 ? "奇" : "偶"; }).join("");
+  var road = picks.map(function(v){ return v % 3; }).join("");
+  var prime = picks.map(function(v){ return (v === 2 || v === 3 || v === 5 || v === 7) ? "质" : "合"; }).join("");
+  var type = (picks[0] === picks[1] && picks[1] === picks[2]) ? "豹子"
+    : (picks[0] === picks[1] || picks[1] === picks[2] || picks[0] === picks[2]) ? "组三" : "组六";
+  var meta = "和值 " + sum + "（尾" + (sum % 10) + "）· 跨度 " + span + " · " + type;
+  var meta2 = "大小 " + bigSmall + " · 奇偶 " + oddEven + " · 012路 " + road + " · 质合 " + prime;
+  copyLines.push(g.name + " 第" + period + "期推荐：" + picks.join(" ") + "（" + meta + "；" + meta2 + "）");
   return '<section class="dr-sec"><div class="dr-sec-head">' +
     '<span class="dr-game">' + esc(g.name) + "</span>" +
     '<span class="dr-chip">第' + esc(period) + "期推荐</span></div>" +
     '<div class="dr-box"><span class="dr-balls">' +
     picks.map(function(v){ return '<span class="dr-ball">' + v + "</span>"; }).join("") +
-    '</span><p class="dr-meta">和值 ' + sum + " · 跨度 " + span + "</p></div></section>";
+    '</span><p class="dr-meta">' + esc(meta) + '</p><p class="dr-meta" style="margin-top:4px">' + esc(meta2) + "</p></div></section>";
 }).join("");
 copyLines.push("按近100期热号 + 遗漏推算，仅供参考，理性购彩。");
 copyLines.push("—— 神彩飞扬");
