@@ -9,8 +9,10 @@
 <meta http-equiv="Expires" content="0" />
 <meta name="scfy-cache-guard" content="v1" />
 <script>
-/* 神彩飞扬防缓存：桌面版打开时检测线上是否有新版，有就自动刷新一次（防死循环） */
+/* 神彩飞扬防缓存：桌面版打开时检测线上是否有新版，有就自动刷新一次（防死循环）。
+   只在线上站跑；空间预览由外壳直接给新版，不需要也不该在这里发检测请求。 */
 (function(){
+  if(location.hostname.indexOf("github.io")===-1) return;
   var ETAG_KEY="scfy_page_etag", RELOAD_KEY="scfy_auto_reload_at", lastCheck=0, checking=false;
   function check(){
     var now=Date.now();
@@ -275,7 +277,6 @@
   #trendPage .bt-qlc .c-num{width:calc(186px * var(--tz));min-width:calc(186px * var(--tz));font-size:calc(12.5px * var(--tz))}
   #trendPage .bt-qlc .s1{left:calc(70px * var(--tz))} #trendPage .bt-qlc .s2{left:calc(256px * var(--tz))}
   #trendScroll{touch-action:pan-x pan-y}
-
   .tp-actions{display:flex;gap:10px;align-items:center}
   .pick-add{flex:1;border:0;background:var(--red);color:#fff;border-radius:999px;padding:8px 16px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;min-height:2.5rem}
   .pick-add:active{background:var(--red-dark)}
@@ -1309,6 +1310,35 @@
   /* 工具页：全宽卡片，和社区一致 */
   #view-tools{padding-top:14px}
   #view-tools:not([hidden]){animation:viewIn .34s ease both}
+
+  /* 开奖页：全国彩列表，沿用深色酒红卡片质感 */
+  #view-kaijiang{padding-top:calc(14px + env(safe-area-inset-top,0px))}
+  #view-kaijiang:not([hidden]){animation:viewIn .34s ease both}
+  .kj-tabs{display:flex;align-items:center;gap:34px;padding:2px 6px 12px}
+  .kj-tab{font-size:21px;font-weight:800;color:var(--muted);position:relative;padding-bottom:6px}
+  .kj-tab.on{color:var(--red-text)}
+  .kj-tab.on::after{content:"";position:absolute;left:50%;transform:translateX(-50%);bottom:0;width:26px;height:4px;border-radius:2px;background:var(--red-text)}
+  .kj-note{font-size:12px;color:var(--muted);margin:0 4px 12px;line-height:1.6}
+  .kj-card{background:linear-gradient(160deg,var(--card) 0%,var(--card2) 165%);border:1px solid var(--glass-line);border-radius:18px;padding:16px 16px 12px;margin:0 0 14px;box-shadow:var(--shadow),inset 0 1px 0 var(--glass-hi)}
+  .kj-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .kj-name{font-size:21px;font-weight:900;letter-spacing:.02em;color:var(--ink)}
+  .kj-period{font-size:15px;color:var(--ink);opacity:.9}
+  .kj-date{font-size:14px;color:var(--muted)}
+  .kj-balls{display:flex;flex-wrap:wrap;gap:9px;margin:14px 0 6px}
+  .kj-ball{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:800;color:#fff;background:radial-gradient(circle at 32% 28%,#ff8a8a,#e0232e 55%,#9c1220);box-shadow:0 6px 14px rgba(224,35,46,.35),inset 0 -4px 8px rgba(0,0,0,.25)}
+  .kj-ball.blue{background:radial-gradient(circle at 32% 28%,#8ab8ff,#2563eb 55%,#173f92);box-shadow:0 6px 14px rgba(37,99,235,.35),inset 0 -4px 8px rgba(0,0,0,.25)}
+  .kj-ball.gold{background:radial-gradient(circle at 32% 28%,#ffe29a,#e8a91c 55%,#9a6a0a);box-shadow:0 6px 14px rgba(232,169,28,.35),inset 0 -4px 8px rgba(0,0,0,.25)}
+  .kj-ball.sm{width:36px;height:36px;font-size:15px}
+  .kj-tools{margin-top:12px;background:var(--red-soft);border-radius:12px;padding:12px 6px 6px;display:grid;grid-template-columns:repeat(4,1fr);gap:4px 0}
+  .kj-tool{background:none;border:0;color:var(--red-text);font-size:15px;font-weight:600;padding:7px 2px;cursor:pointer;white-space:nowrap;font-family:inherit;-webkit-tap-highlight-color:transparent}
+  .kj-tool:active{opacity:.6}
+  @media (max-width:430px){
+    .kj-card{padding:14px 13px 10px}
+    .kj-ball{width:40px;height:40px;font-size:17px}
+    .kj-ball.sm{width:33px;height:33px;font-size:14px}
+    .kj-tool{font-size:13.5px;padding:7px 0}
+  }
+  @media (prefers-reduced-motion:reduce){#view-kaijiang:not([hidden]){animation:none}}
   .tools-head{padding:0 2px}
   .tools-head h2{font-size:19px;letter-spacing:.02em;margin:0 0 4px;display:flex;align-items:center;gap:9px}
   .tools-head h2 .no{width:28px;height:28px;border-radius:9px;background:var(--red-grad);color:#fff;font-size:14px;display:inline-flex;align-items:center;justify-content:center;flex:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 5px 11px rgba(95,25,38,.32)}
@@ -2034,8 +2064,8 @@
 
   <!-- 5 历史 -->
   <section class="card" id="history">
-    <h2><span class="no c-pink">5</span>历史开奖（2024–2026 · 共1035期）</h2>
-    <p class="desc">数据来源：新浪彩票福彩3D走势图（与中国福利彩票官网公告一致），最新一期据 500彩票网与81888两处交叉核对一致。数据范围：2024–2025 全年 + 2026 年第001–336期，更新至 2026-12-16 第2026336期。试机号（神彩飞扬）仅供参考，近30期有记录。</p>
+    <h2><span class="no c-pink">5</span>历史开奖（2024–2026 · 共1039期）</h2>
+    <p class="desc">数据来源：新浪彩票福彩3D走势图（与中国福利彩票官网公告一致），最新一期据彩虹多多与500彩票网两处交叉核对一致。数据范围：2024–2025 全年 + 2026 年第001–336期，更新至 2026-12-16 第2026336期。试机号（神彩飞扬）仅供参考，近30期有记录。</p>
     <div class="hist-tools">
       <input type="text" id="histSearch" placeholder="搜期号，如 202630" style="flex:1;min-width:160px">
       <div class="seg" id="formSeg">
@@ -2233,7 +2263,7 @@
 
   <!-- 5 历史 -->
   <section class="card">
-    <h2><span class="no c-pink">5</span>历史开奖（2024–2026 · 共1035期）</h2>
+    <h2><span class="no c-pink">5</span>历史开奖（2024–2026 · 共1039期）</h2>
     <p class="desc">数据来源：500彩票网与开奖助手排列三开奖记录，两处逐期交叉核对一致；最新一期据 500彩票网与新浪彩票两处交叉核对一致。数据范围：2024–2025 全年 + 2026 年第001–336期，更新至 2026-12-16 第2026336期。试机号（神彩飞扬）仅供参考，近30期有记录。</p>
     <div class="hist-tools">
       <input type="text" id="pl3HistSearch" placeholder="搜期号，如 202630" style="flex:1;min-width:160px">
@@ -2409,7 +2439,7 @@
     </section>
 
     <section class="card">
-      <h2><span class="no c-pink">5</span>历史开奖（2024–2026 · 共444期）</h2>
+      <h2><span class="no c-pink">5</span>历史开奖（2024–2026 · 共446期）</h2>
       <p class="desc">数据来源：东方财富彩票双色球开奖历史（与中国福利彩票官网公告一致），最新一期据 500彩票网与新浪彩票交叉核对。数据范围：2024–2025 全年 + 2026 年第001–144期，更新至 2026-12-15 第2026144期。</p>
       <div class="hist-tools">
         <input type="text" id="ssqHistSearch" placeholder="搜期号，如 202613" style="flex:1;min-width:160px">
@@ -2564,7 +2594,7 @@
     </section>
 
     <section class="card">
-      <h2><span class="no c-orange">4</span>历史开奖（2024–2026 · 共1035期）</h2>
+      <h2><span class="no c-orange">4</span>历史开奖（2024–2026 · 共1039期）</h2>
       <p class="desc">数据来源：铭煌网快乐8开奖列表（与中国福利彩票官网公告一致）。数据范围：2024–2025 全年 + 2026 年第001–336期，更新至 2026-12-16 第2026336期。</p>
       <div class="hist-tools">
         <input type="text" id="kl8HistSearch" placeholder="搜期号，如 202631" style="flex:1;min-width:160px">
@@ -2707,7 +2737,7 @@
     </section>
 
     <section class="card">
-      <h2><span class="no c-pink">5</span>历史开奖（2024–2026 · 共1034期）</h2>
+      <h2><span class="no c-pink">5</span>历史开奖（2024–2026 · 共1039期）</h2>
       <p class="desc">数据范围：2024–2026 年开奖记录，更新至 2026-12-16 第2026336期。</p>
       <div class="hist-tools">
         <input type="text" id="pl5HistSearch" placeholder="搜期号，如 202633" style="flex:1;min-width:160px">
@@ -2854,7 +2884,7 @@
     </section>
 
     <section class="card">
-      <h2><span class="no c-pink">5</span>历史开奖（2024–2026 · 共443期）</h2>
+      <h2><span class="no c-pink">5</span>历史开奖（2024–2026 · 共446期）</h2>
       <p class="desc">数据范围：2024–2026 年开奖记录，更新至 2026-12-16 第2026144期。</p>
       <div class="hist-tools">
         <input type="text" id="dltHistSearch" placeholder="搜期号，如 202614" style="flex:1;min-width:160px">
@@ -3000,7 +3030,7 @@
     </section>
 
     <section class="card">
-      <h2><span class="no c-pink">5</span>历史开奖（2024–2026 · 共444期）</h2>
+      <h2><span class="no c-pink">5</span>历史开奖（2024–2026 · 共446期）</h2>
       <p class="desc">数据范围：2024–2026 年开奖记录，更新至 2026-12-15 第2026144期。</p>
       <div class="hist-tools">
         <input type="text" id="qxcHistSearch" placeholder="搜期号，如 202614" style="flex:1;min-width:160px">
@@ -3145,7 +3175,7 @@
     </section>
 
     <section class="card">
-      <h2><span class="no c-pink">5</span>历史开奖（2024–2026 · 共444期）</h2>
+      <h2><span class="no c-pink">5</span>历史开奖（2024–2026 · 共446期）</h2>
       <p class="desc">数据范围：2024–2026 年开奖记录，更新至 2026-12-16 第2026145期。</p>
       <div class="hist-tools">
         <input type="text" id="qlcHistSearch" placeholder="搜期号，如 202614" style="flex:1;min-width:160px">
@@ -3232,18 +3262,22 @@
       <button type="button" data-tg="qlc">七乐彩</button>
     </div>
     <div class="tool-grid" id="toolGrid">
-      <button type="button" class="tool-cell" data-tool="filter"><span class="tool-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16l-6.2 7.2V19l-3.6 2v-8.8z"/></svg></span><span class="tool-name">缩水过滤</span><span class="tool-sub">按条件一层层筛号，算清剩余注数和金额</span></button>
-      <button type="button" class="tool-cell" data-tool="calc"><span class="tool-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M9 7.5h6"/><path d="M9 12h.01M12 12h.01M15 12h.01M9 15.5h.01M12 15.5h.01M15 15.5h.01"/></svg></span><span class="tool-name">奖金计算器</span><span class="tool-sub">选号算注数、金额和中奖奖金</span></button>
-      <button type="button" class="tool-cell" data-tool="win"><span class="tool-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 5.5H4.5a2.8 2.8 0 0 0 2.9 3.9M17 5.5h2.5a2.8 2.8 0 0 1-2.9 3.9"/></svg></span><span class="tool-name">中奖查询</span><span class="tool-sub">选一期输自己的号码，查中了几等奖</span></button>
-      <button type="button" class="tool-cell" data-tool="lucky"><span class="tool-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.9-5.2 2.9 1-5.9L3.5 9.4l5.9-.8z"/></svg></span><span class="tool-name">幸运选号</span><span class="tool-sub">按星座、生肖或生日生成一组幸运号</span></button>
       <button type="button" class="tool-cell" data-tool="trend"><span class="tool-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v15.5h16"/><path d="M7.5 14.5l3.8-3.8 3 3 4.7-5.7"/></svg></span><span class="tool-name">走势图</span><span class="tool-sub">基本、和值、形态、遗漏等走势，可模拟选号</span></button>
-      <button type="button" class="tool-cell" data-tool="tongqi"><span class="tool-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5.5" width="16" height="15" rx="2"/><path d="M4 10.5h16M8.5 3.5v4M15.5 3.5v4"/></svg></span><span class="tool-name">历史同期</span><span class="tool-sub">历年同一期号的开奖排在一起对比</span></button>
+      <button type="button" class="tool-cell" data-tool="airec"><span class="tool-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="8.5" width="14" height="10" rx="3"/><path d="M12 8.5V5"/><circle cx="12" cy="3.8" r="1.3"/><path d="M9.5 13h.01M14.5 13h.01M9.8 16.2h4.4"/></svg></span><span class="tool-name">AI推荐</span><span class="tool-sub">按热号遗漏综合评分荐号</span></button>
       <button type="button" class="tool-cell wide" id="toolSim"><span class="tool-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="7.5" r="3.2"/><circle cx="16.5" cy="7.5" r="3.2"/><circle cx="7.5" cy="16.5" r="3.2"/><circle cx="16.5" cy="16.5" r="3.2"/></svg></span><span class="tool-main"><span class="tool-name">模拟选号</span><span class="tool-sub">复式选号存记录，开奖自动对奖</span></span><span class="tool-arrow" aria-hidden="true">›</span></button>
       <button type="button" class="tool-cell wide" data-tool="picks"><span class="tool-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 6.5h10M10 12h10M10 17.5h10"/><path d="M4 6.2l1.1 1.1L7.2 5.2M4 11.7l1.1 1.1 2.1-2.1M4 17.2l1.1 1.1 2.1-2.1"/></svg></span><span class="tool-main"><span class="tool-name">选号单</span><span class="tool-sub">走势图里存好的预选号码，在这里查看和管理</span></span><span class="tool-arrow" aria-hidden="true">›</span></button>
+      <button type="button" class="tool-cell" data-tool="filter"><span class="tool-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16l-6.2 7.2V19l-3.6 2v-8.8z"/></svg></span><span class="tool-name">缩水过滤</span><span class="tool-sub">按条件一层层筛号，算清剩余注数和金额</span></button>
+      <button type="button" class="tool-cell" data-tool="check"><span class="tool-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2.5-6 4 12 2.5-6h5"/></svg></span><span class="tool-name">号码体检</span><span class="tool-sub">输入自选号，看和值遗漏和综合评分</span></button>
+      <button type="button" class="tool-cell" data-tool="win"><span class="tool-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 5.5H4.5a2.8 2.8 0 0 0 2.9 3.9M17 5.5h2.5a2.8 2.8 0 0 1-2.9 3.9"/></svg></span><span class="tool-name">中奖查询</span><span class="tool-sub">选一期输自己的号码，查中了几等奖</span></button>
+      <button type="button" class="tool-cell" data-tool="history"><span class="tool-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5.5" width="16" height="15" rx="2"/><path d="M4 10.5h16M8.5 3.5v4M15.5 3.5v4"/><circle cx="12" cy="15.5" r="2.6"/><path d="M14 17.5l1.8 1.8"/></svg></span><span class="tool-name">历史开奖查询</span><span class="tool-sub">按日期查八个彩种当天的开奖号码</span></button>
+      <button type="button" class="tool-cell" data-tool="stats"><span class="tool-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v15.5h16"/><path d="M8.5 16v-5M12.5 16V8M16.5 16v-7.5"/></svg></span><span class="tool-name">数据统计</span><span class="tool-sub">冷热、遗漏、和值一屏看清</span></button>
+      <button type="button" class="tool-cell" data-tool="pattern"><span class="tool-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.4"/><circle cx="18" cy="7" r="2.4"/><circle cx="9" cy="17.5" r="2.4"/><circle cx="17.5" cy="16.5" r="2.4"/><path d="M8.2 7l7.4-.6M7.2 8.2l1.2 6.9M11.3 17.2l3.8-.4M17.8 9.4l-.2 4.7M15.9 8.8l-5 6.4"/></svg></span><span class="tool-name">智能规律</span><span class="tool-sub">重号、邻号、跟随规律分析</span></button>
+      <button type="button" class="tool-cell" data-tool="raodan"><span class="tool-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="12" rx="9" ry="4.2" transform="rotate(-24 12 12)"/><circle cx="12" cy="12" r="3.2"/><circle cx="19.8" cy="8.2" r="1.5" fill="currentColor" stroke="none"/></svg></span><span class="tool-name">绕胆图</span><span class="tool-sub">选胆码看伴随分布，绕胆组号</span></button>
       <button type="button" class="tool-cell" data-tool="dantuo"><span class="tool-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg></span><span class="tool-name">胆拖计算</span><span class="tool-sub">选胆码拖码，算注数、金额和全部号码</span></button>
       <button type="button" class="tool-cell" data-tool="shahao"><span class="tool-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/></svg></span><span class="tool-name">杀号工具</span><span class="tool-sub">按冷热遗漏荐杀，手动杀号留剩余池</span></button>
-      <button type="button" class="tool-cell" data-tool="history"><span class="tool-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5.5" width="16" height="15" rx="2"/><path d="M4 10.5h16M8.5 3.5v4M15.5 3.5v4"/><circle cx="12" cy="15.5" r="2.6"/><path d="M14 17.5l1.8 1.8"/></svg></span><span class="tool-name">历史开奖查询</span><span class="tool-sub">按日期查八个彩种当天的开奖号码</span></button>
-      <button type="button" class="tool-cell" data-tool="check"><span class="tool-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2.5-6 4 12 2.5-6h5"/></svg></span><span class="tool-name">号码体检</span><span class="tool-sub">输入自选号，看和值遗漏和综合评分</span></button>
+      <button type="button" class="tool-cell" data-tool="calc"><span class="tool-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M9 7.5h6"/><path d="M9 12h.01M12 12h.01M15 12h.01M9 15.5h.01M12 15.5h.01M15 15.5h.01"/></svg></span><span class="tool-name">奖金计算器</span><span class="tool-sub">选号算注数、金额和中奖奖金</span></button>
+      <button type="button" class="tool-cell" data-tool="tongqi"><span class="tool-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5.5" width="16" height="15" rx="2"/><path d="M4 10.5h16M8.5 3.5v4M15.5 3.5v4"/></svg></span><span class="tool-name">历史同期</span><span class="tool-sub">历年同一期号的开奖排在一起对比</span></button>
+      <button type="button" class="tool-cell" data-tool="lucky"><span class="tool-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.9-5.2 2.9 1-5.9L3.5 9.4l5.9-.8z"/></svg></span><span class="tool-name">幸运选号</span><span class="tool-sub">按星座、生肖或生日生成一组幸运号</span></button>
     </div>
   </div><!-- /view-tools -->
 
@@ -3331,17 +3365,25 @@
       <button type="button" class="mine-entry" id="entryShare"><span class="mine-entry-lab">分享</span><span class="mine-entry-sub">复制页面链接</span><span class="mine-entry-arrow" aria-hidden="true">›</span></button>
       <button type="button" class="mine-entry" id="entryDesktop"><span class="mine-entry-lab">添加到桌面</span><span class="mine-entry-sub">下次一键打开，不用再找链接</span><span class="mine-entry-arrow" aria-hidden="true">›</span></button>
       <button type="button" class="mine-entry" id="entryHelp"><span class="mine-entry-lab">帮助反馈</span><span class="mine-entry-sub">微信 ZXFMCN</span><span class="mine-entry-arrow" aria-hidden="true">›</span></button>
-      <button type="button" class="mine-entry" id="entryAbout"><span class="mine-entry-lab">关于</span><span class="mine-entry-sub">功能介绍 · 版本更新 3.0.3</span><span class="mine-entry-arrow" aria-hidden="true">›</span></button>
+      <button type="button" class="mine-entry" id="entryAbout"><span class="mine-entry-lab">关于</span><span class="mine-entry-sub">功能介绍 · 版本更新 3.1.0</span><span class="mine-entry-arrow" aria-hidden="true">›</span></button>
       <button type="button" class="mine-entry" id="entryLegal"><span class="mine-entry-lab">协议与隐私</span><span class="mine-entry-sub">免责声明 · 用户协议 · 隐私政策</span><span class="mine-entry-arrow" aria-hidden="true">›</span></button>
       <button type="button" class="mine-entry danger" id="acctLogoutBtn" hidden><span class="mine-entry-lab">退出登录</span><span class="mine-entry-arrow" aria-hidden="true">›</span></button>
     </div>
   </div>
   </div><!-- /view-mine -->
+
+  <!-- ===== 视图：开奖 ===== -->
+  <div id="view-kaijiang" hidden>
+    <div class="kj-tabs"><span class="kj-tab on">全国彩</span><button type="button" class="kj-scan-btn" id="kjScanBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16M4 12h16"/></svg><span>查票票</span></button></div>
+    <p class="kj-note">注：开奖结果来源于网络，仅供参考不作为兑奖依据。如有疑问，以福体彩官方数据为准。</p>
+    <div id="kjList"></div>
+  </div><!-- /view-kaijiang -->
 </div>
 
 <!-- 底部导航 -->
 <nav class="bottom-nav" aria-label="主导航">
   <button type="button" data-view="home" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.8V21h14V9.8"/><path d="M9.5 21v-6h5v6"/></svg><span>首页</span></button>
+  <button type="button" data-view="kaijiang"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a2 2 0 0 0 2 4h1M17 6h3a2 2 0 0 1-2 4h-1"/></svg><span>开奖</span></button>
   <button type="button" data-view="tools"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4.6 4.6 0 0 0-6.1 6.1L3 18l3 3 5.6-5.6a4.6 4.6 0 0 0 6.1-6.1L14 13l-3-3z"/></svg><span>工具</span></button>
   <button type="button" data-view="community"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5z"/></svg><span>社区</span></button>
   <button type="button" data-view="mine"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.4-3.9 4.8-5.5 8-5.5s6.6 1.6 8 5.5"/></svg><span>我的</span></button>
@@ -3479,20 +3521,20 @@
   </div>
 </div>
 
-<!-- 更新提醒弹窗：登录用户进来弹一次，标题带当前用户昵称，点「知道了」关闭后本机不再弹 -->
+<!-- 更新提醒弹窗：新版打开只弹一次，看过后按版本号记在本机，刷新/切回前台不再弹，升新版才再弹一次 -->
 <div id="updateModal" hidden>
   <div class="welcome-backdrop"></div>
   <div class="update-card" role="dialog" aria-modal="true" aria-labelledby="updateTitle">
     <img class="update-logo" id="updateLogo" alt="神彩飞扬" hidden>
     <p class="update-title" id="updateTitle">神彩飞扬更新啦</p>
-    <p class="update-meta"><span class="upd-ver">版本 3.0.3</span>2026年12月13日</p>
+    <p class="update-meta"><span class="upd-ver">版本 3.1.0</span>2026年12月17日</p>
     <div class="update-rule" aria-hidden="true">◆</div>
     <ul class="update-list">
-      <li><span class="upd-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg></span><span>新增开奖快讯，每晚开奖后自动出短文和海报图</span></li>
-      <li><span class="upd-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.4 1 2.3h6c0-.9.4-1.8 1-2.3A7 7 0 0 0 12 2z"/></svg></span><span>新增每日推荐，福彩3D、排列三各一组推荐号</span></li>
-      <li><span class="upd-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3 3.7-3.7z"/></svg></span><span>工具页新增胆拖计算、杀号、历史开奖查询、号码体检</span></li>
-      <li><span class="upd-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3.4 1-4.5 2.5C10.9 4 9.3 3 7.5 3A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7 7-7z"/></svg></span><span>社区帖子可以点赞，标题能写30字</span></li>
-      <li><span class="upd-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v6a5 5 0 0 1-10 0V4z"/><path d="M7 6H4a1 1 0 0 0-1 1c0 2.2 1.8 4 4 4"/><path d="M17 6h3a1 1 0 0 1 1 1c0 2.2-1.8 4-4 4"/></svg></span><span>双色球、大乐透显示奖池金额</span></li>
+      <li><span class="upd-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v6a5 5 0 0 1-10 0V4z"/><path d="M7 6H4a1 1 0 0 0-1 1c0 2.2 1.8 4 4 4"/><path d="M17 6h3a1 1 0 0 1 1 1c0 2.2-1.8 4-4 4"/></svg></span><span>底部新增「开奖」栏，八大彩种最新开奖一页看全，点卡片直达历史开奖、走势图和各工具</span></li>
+      <li><span class="upd-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5h16"/><path d="M4 12h16"/><path d="M4 18.5h10"/></svg></span><span>历史开奖换新列表：最新一期立体球，往期红蓝数字，期号和日期一眼看清</span></li>
+      <li><span class="upd-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M4 12h16"/></svg></span><span>新增查票票：拍一拍或上传彩票照片扫票查奖，也能手动填号对奖</span></li>
+      <li><span class="upd-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3 3.7-3.7z"/></svg></span><span>工具页新增绕胆图、AI推荐、数据统计、智能规律，工具位置重新排好更好找</span></li>
+      <li><span class="upd-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V9"/><path d="M10 20V4"/><path d="M16 20v-8"/><path d="M22 20H2"/></svg></span><span>走势图格子更大，双指捏合或点按钮就能缩放，看号不串列</span></li>
     </ul>
     <button class="btn update-btn" type="button" id="updateOkBtn">知道了</button>
   </div>
@@ -3509,11 +3551,11 @@
     <div id="aboutHome">
       <p class="about-name">神彩飞扬</p>
       <p class="about-by">By 战西风ZXFMCN</p>
-      <p class="about-ver"><span>当前版本 3.0.3</span></p>
+      <p class="about-ver"><span>当前版本 3.1.0</span></p>
       <div class="about-rule" aria-hidden="true"></div>
       <div class="about-entries">
         <button type="button" class="about-entry" id="aboutGoFeatures"><span>功能介绍</span><span class="about-entry-sub">八大彩种 · 走势 · 工具</span><span class="about-entry-arrow" aria-hidden="true">›</span></button>
-        <button type="button" class="about-entry" id="aboutGoLog"><span>版本更新</span><span class="about-entry-sub">当前 3.0.3</span><span class="about-entry-arrow" aria-hidden="true">›</span></button>
+        <button type="button" class="about-entry" id="aboutGoLog"><span>版本更新</span><span class="about-entry-sub">当前 3.1.0</span><span class="about-entry-arrow" aria-hidden="true">›</span></button>
       </div>
       <div class="about-soon">
         <span class="about-soon-line">持续更新中</span>
@@ -3524,9 +3566,11 @@
     <div id="aboutFeatures" hidden>
     <ul class="about-list">
       <li><b>八大彩种开奖</b>：福彩3D、排列三、双色球、快乐8、排列五、大乐透、七星彩、七乐彩，最新开奖号一目了然，每晚开奖后自动更新。</li>
+      <li><b>开奖栏与查票票</b>：底部「开奖」一页看八大彩种最新开奖，点卡片进历史开奖和各工具；开奖页点「查票票」拍彩票照片就能扫票查奖，也能手动填号对奖。</li>
       <li><b>走势图</b>：基本走势带组选号码分布，之外还有和值、跨度、形态、012路、冷热和遗漏表，开奖号红圈连线。</li>
       <li><b>缩水过滤</b>：按形态、和值、胆码杀码等条件筛号码，算清剩余注数和金额。</li>
       <li><b>中奖查询与幸运选号</b>：选期号输号码查奖级；按星座、生肖、生日生成一组幸运号，娱乐参考。</li>
+      <li><b>绕胆图 / AI推荐 / 数据统计 / 智能规律</b>：工具页新增四个分析工具，八个彩种都能用站内开奖数据算伴随分布、综合评分荐号、冷热遗漏和值统计和重号邻号跟随规律。</li>
       <li><b>模拟选号</b>：工具页点「模拟选号」，八个彩种都能复式选号，实时算注数和金额，可设倍数，登录后保存为模拟记录。</li>
       <li><b>模拟记录</b>：「我的 → 模拟记录」里看存好的复式选号，可按彩种、期次、状态筛选；开奖后自动对奖，命中的号码红圈标出，奖金一并算好。</li>
       <li><b>选号单</b>：在走势图里点选号码，点「添加预选」存进选号单，在「我的 → 选号单」里查看，刷新、重开都不丢。</li>
@@ -3537,6 +3581,16 @@
     </div>
     <div id="aboutLog" hidden>
     <ul class="about-list about-log">
+      <li><span class="about-ver-no">3.1.0</span> 开奖栏、查票票、新工具
+        <ul class="about-sub">
+          <li>底部新增「开奖」栏，八大彩种最新开奖一页看全，点卡片直达历史开奖、走势图、模拟选号和各工具</li>
+          <li>历史开奖换新列表：最新一期立体球，往期红蓝数字，期号、日期和星期一眼看清</li>
+          <li>新增查票票扫票查奖：拍一拍或上传彩票照片识别查奖，也能手动填号对奖</li>
+          <li>工具页新增绕胆图、AI推荐、数据统计、智能规律，AI推荐仅供参考</li>
+          <li>工具位置重新排好，常用工具更好找</li>
+          <li>走势图格子更大，双指捏合或点按钮缩放，看号不串列</li>
+        </ul>
+      </li>
       <li><span class="about-ver-no">3.0.3</span> 开奖快讯、每日推荐、新工具
         <ul class="about-sub">
           <li>新增开奖快讯，每晚开奖后自动出短文和海报图</li>
@@ -4013,8 +4067,7 @@ var RAW = [
 ["2026313","2026-11-23",3,4,6],["2026314","2026-11-24",5,8,4],["2026315","2026-11-25",7,6,6],["2026316","2026-11-26",1,4,5],["2026317","2026-11-27",3,0,0],
 ["2026318","2026-11-28",2,2,6],["2026319","2026-11-29",5,6,7],["2026320","2026-11-30",3,7,0],["2026321","2026-12-01",0,8,9],["2026322","2026-12-02",7,8,4],
 ["2026323","2026-12-03",6,8,3],["2026324","2026-12-04",2,2,3],["2026325","2026-12-05",9,4,3],["2026326","2026-12-06",1,3,6],["2026327","2026-12-07",7,6,8],
-["2026328","2026-12-08",8,5,3],["2026329","2026-12-09",8,2,0],["2026330","2026-12-10",1,4,4],["2026331","2026-12-11",7,0,9],["2026332","2026-12-12",9,5,7],
-["2026333","2026-12-13",8,6,3],
+["2026328","2026-12-08",8,5,3],["2026329","2026-12-09",8,2,0],["2026330","2026-12-10",1,4,4],["2026331","2026-12-11",7,0,9],["2026332","2026-12-12",9,5,7],["2026333","2026-12-13",8,6,3],
 ["2026334","2026-12-14",9,5,3],
 ["2026335","2026-12-15",9,5,5],
 ["2026336","2026-12-16",0,1,7]
@@ -4251,7 +4304,6 @@ function drawBasicLines(scrollId){
   });
   svg.innerHTML = out;
 }
-
 /* ===== 走势图缩放：双指捏合 + 顶栏 +/-，倍率存本机 ===== */
 var trendZoom = 1;
 try{ var _tz = parseFloat(localStorage.getItem("scfy_trend_zoom")); if(_tz>=0.55 && _tz<=2.2) trendZoom = _tz; }catch(e){}
@@ -6000,9 +6052,7 @@ var PL3_RAW = [
 ["2026313","2026-11-23",0,3,6],["2026314","2026-11-24",8,4,3],["2026315","2026-11-25",4,0,2],["2026316","2026-11-26",1,4,0],["2026317","2026-11-27",5,5,3],
 ["2026318","2026-11-28",5,0,4],["2026319","2026-11-29",9,7,2],["2026320","2026-11-30",9,5,7],["2026321","2026-12-01",4,9,3],["2026322","2026-12-02",9,2,5],
 ["2026323","2026-12-03",5,2,7],["2026324","2026-12-04",3,2,2],["2026325","2026-12-05",5,3,2],["2026326","2026-12-06",2,1,5],["2026327","2026-12-07",9,7,0],
-["2026328","2026-12-08",1,8,2],["2026329","2026-12-09",3,1,1],["2026330","2026-12-10",1,5,5],["2026331","2026-12-11",4,3,9],["2026332","2026-12-12",9,5,7],
-["2026333","2026-12-13",6,1,4],
-["2026334","2026-12-14",7,8,9],
+["2026328","2026-12-08",1,8,2],["2026329","2026-12-09",3,1,1],["2026330","2026-12-10",1,5,5],["2026331","2026-12-11",4,3,9],["2026332","2026-12-12",9,5,7],["2026333","2026-12-13",6,1,4],["2026334","2026-12-14",7,8,9],
 ["2026335","2026-12-15",5,0,9],
 ["2026336","2026-12-16",8,2,0]
 ];
@@ -9539,6 +9589,8 @@ for(var tei=0; tei<trendEntries.length; tei++){
   ["3d","pl3","ssq","kl8","pl5","dlt","qxc","qlc"].forEach(function(g){
     buildWinCheck(g); buildLucky(g);
   });
+  /* 扫票查奖复用同一套对奖规则 */
+  window.__scfyWin={prizeFor:prizeFor,parseTicket:parseTicket,drawText:drawText,hint:WIN_HINT};
 
   /* 供验算脚本调用的纯函数 */
   /* ---------- 选号单自动对奖（复用中奖查询 prizeFor / parseTicket，不另写奖级规则） ---------- */
@@ -10506,21 +10558,42 @@ for(var tei=0; tei<trendEntries.length; tei++){
   $("welcomeOkBtn").addEventListener("click", function(){
     $("welcomeModal").hidden = true;
     if ($("authModal").hidden) document.body.classList.remove("modal-open");
+    maybeShowUpdateNotice();
   });
-  /* 更新提醒弹窗：登录用户进来弹一次，标题带当前用户昵称；
-     点「知道了」关掉后写 localStorage 标记，同一设备不再弹。
-     欢迎弹窗正开着（刚注册）或还没设昵称时先不弹，下次登录再弹。 */
-  var UPDATE_NOTICE_KEY = "scfy_update_notice_20261213";
+  /* 更新提醒弹窗：新版打开只弹一次。弹窗一显示就把当前版本号记进 localStorage，
+     之后再打开、刷新、切回前台都不再弹；只有以后升了新版本（改 UPDATE_NOTICE_VERSION）
+     才弹新的一次。密码门还在、欢迎弹窗正开着、还没设昵称时先不弹，等过门/关欢迎/设好昵称后再弹。 */
+  var UPDATE_NOTICE_VERSION = "3.1.0";
+  var UPDATE_NOTICE_KEY = "scfy_update_notice_version";
   var updateNoticeShown = false;
+  var updateGateWatcher = null;
+  function markUpdateNoticeSeen(){
+    try { localStorage.setItem(UPDATE_NOTICE_KEY, UPDATE_NOTICE_VERSION); } catch(e){}
+  }
   function maybeShowUpdateNotice(){
-    if (updateNoticeShown || !me || me.needsNick) return;
+    if (updateNoticeShown) return;
+    if (me && me.needsNick) return;
     var welcome = $("welcomeModal");
     if (welcome && !welcome.hidden) return;
-    try { if (localStorage.getItem(UPDATE_NOTICE_KEY) === "1") return; } catch(e){}
+    try { if (localStorage.getItem(UPDATE_NOTICE_KEY) === UPDATE_NOTICE_VERSION) { updateNoticeShown = true; return; } } catch(e){}
+    if (document.getElementById("gate")){
+      /* 密码门还在：等它被移除（通过验证）后再弹，不在门外弹 */
+      if (!updateGateWatcher && window.MutationObserver){
+        updateGateWatcher = new MutationObserver(function(){
+          if (!document.getElementById("gate")){
+            updateGateWatcher.disconnect(); updateGateWatcher = null;
+            maybeShowUpdateNotice();
+          }
+        });
+        updateGateWatcher.observe(document.body, { childList: true });
+      }
+      return;
+    }
     var modal = $("updateModal");
     if (!modal) return;
     updateNoticeShown = true;
-    $("updateTitle").textContent = "亲爱的" + (me.username || "彩友") + "，神彩飞扬更新啦";
+    $("updateTitle").textContent = (me && me.username)
+      ? "亲爱的" + me.username + "，神彩飞扬更新啦" : "神彩飞扬更新啦";
     /* 弹窗顶部 logo 复用首页品牌 logo，不重复嵌一份图片 */
     var brandLogo = document.querySelector(".brand-logo");
     var updLogo = $("updateLogo");
@@ -10529,10 +10602,13 @@ for(var tei=0; tei<trendEntries.length; tei++){
       updLogo.hidden = false;
     }
     modal.hidden = false;
+    markUpdateNoticeSeen(); /* 已显示即算看过：关掉、刷新、切回前台都不再弹这一版 */
     document.body.classList.add("modal-open");
     var btn = $("updateOkBtn");
     if (btn) btn.focus();
   }
+  /* 打开页面就检查一次（已看过这一版直接跳过）；切回前台不重复检查，避免重复弹 */
+  maybeShowUpdateNotice();
   /* 点「知道了」：卡片粒子消散——金色粒子从卡片位置由下往上飘散，动画完才真正关闭。
      canvas + 预渲染发光精灵图 drawImage，粒子数按卡片面积封顶约1600，手机上也流畅；
      系统开了「减少动态效果」或拿不到卡片位置时直接关闭，不播动画。 */
@@ -10648,7 +10724,7 @@ for(var tei=0; tei<trendEntries.length; tei++){
     if (updateDissolving) return;
     updateDissolving = true;
     this.disabled = true;
-    try { localStorage.setItem(UPDATE_NOTICE_KEY, "1"); } catch(e){}
+    markUpdateNoticeSeen();
     dissolveUpdateCard();
   });
   $("acctOpenBtn").addEventListener("click", openAuthModal);
@@ -13938,10 +14014,11 @@ for(var tei=0; tei<trendEntries.length; tei++){
 })();
 </script>
 <script>
-/* ===== 底部导航：首页 / 工具 / 社区 / 我的 四视图切换 ===== */
+/* ===== 底部导航：首页 / 开奖 / 工具 / 社区 / 我的 五视图切换 ===== */
 (function(){
   var views = {
     home: document.getElementById("view-home"),
+    kaijiang: document.getElementById("view-kaijiang"),
     tools: document.getElementById("view-tools"),
     community: document.getElementById("view-community"),
     mine: document.getElementById("view-mine")
@@ -14008,6 +14085,7 @@ for(var tei=0; tei<trendEntries.length; tei++){
   if (grid) grid.addEventListener("click", function(e){
     var b = e.target.closest("[data-tool]"); if (!b) return;
     var t = b.getAttribute("data-tool");
+    if (["dantuo","shahao","history","raodan","airec","stats","pattern"].indexOf(t) >= 0) return;
     if (t === "trend" || t === "picks"){
       /* 走势图 / 选号单都在全屏走势页里（选号单在页脚），直接打开对应彩种 */
       if (typeof openTrend === "function") openTrend(toolGame);
@@ -14827,6 +14905,59 @@ ta.remove();
   .nt-hist-nums{font-size:16.5px;font-weight:900;color:var(--red-text);font-variant-numeric:tabular-nums;letter-spacing:.02em}
   .nt-hist-meta{font-size:12.5px;color:var(--muted);margin-top:2px}
   .nt-hist-none{font-size:13.5px;color:var(--muted)}
+  /* ===== 四个分析工具：绕胆图 / AI推荐 / 数据统计 / 智能规律 ===== */
+  .tool-cell[data-tool="raodan"] .tool-ico{background:linear-gradient(145deg,#f0abfc,#c026d3 55%,#86198f);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 7px 16px rgba(192,38,211,.45)}
+  .tool-cell[data-tool="airec"] .tool-ico{background:linear-gradient(145deg,#a78bfa,#7c3aed 55%,#5b21b6);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 7px 16px rgba(124,58,237,.45)}
+  .tool-cell[data-tool="stats"] .tool-ico{background:linear-gradient(145deg,#5eead4,#14b8a6 55%,#0f766e);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 7px 16px rgba(20,184,166,.45)}
+  .tool-cell[data-tool="pattern"] .tool-ico{background:linear-gradient(145deg,#7dd3fc,#0284c7 55%,#075985);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 7px 16px rgba(2,132,199,.45)}
+  .ft-sec{margin:20px 0 4px}
+  .ft-sec-head{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;margin-bottom:9px}
+  .ft-sec-title{font-size:16px;font-weight:900}
+  .ft-sec-sub{font-size:12.5px;color:var(--muted);line-height:1.55}
+  .ft-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px;margin:16px 0 4px}
+  .ft-kpi{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:11px 12px;min-width:0}
+  .ft-kpi b{display:block;font-size:17px;font-weight:900;color:var(--red-text);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ft-kpi span{display:block;font-size:12px;color:var(--muted);margin-top:3px;line-height:1.5}
+  .ft-ball{width:30px;height:30px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-size:13.5px;font-weight:900;font-variant-numeric:tabular-nums;flex:none;background:radial-gradient(circle at 32% 28%,#d95f6e,#9c2436 72%);box-shadow:inset 0 -2px 4px rgba(0,0,0,.25),0 3px 7px rgba(156,36,54,.35)}
+  .ft-ball.blue{background:radial-gradient(circle at 32% 28%,#6aa5e0,#1d5fae 72%);box-shadow:inset 0 -2px 4px rgba(0,0,0,.25),0 3px 7px rgba(29,95,174,.35)}
+  .ft-ball.gold{background:radial-gradient(circle at 32% 28%,#f0c75e,#b7791f 72%);box-shadow:inset 0 -2px 4px rgba(0,0,0,.25),0 3px 7px rgba(183,121,31,.35)}
+  .ft-ball.lg{width:40px;height:40px;font-size:16px}
+  .ft-bar-row{display:grid;grid-template-columns:minmax(64px,auto) 1fr auto;align-items:center;gap:10px;padding:5px 0;font-size:13.5px}
+  .ft-bar-lab{display:inline-flex;align-items:center;gap:6px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .ft-bar-track{height:10px;border-radius:999px;background:var(--card2);border:1px solid var(--line);overflow:hidden;min-width:40px}
+  .ft-bar-track i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--red-text),var(--gold-bright))}
+  .ft-bar-val{color:var(--muted);font-size:12.5px;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .ft-bar-btn{width:100%;border:0;background:transparent;color:var(--ink);font-family:inherit;cursor:pointer;text-align:left;border-radius:10px;padding:6px 6px;-webkit-tap-highlight-color:transparent}
+  .ft-bar-btn:active{background:var(--red-soft)}
+  .ft-bar-btn.on{background:var(--gold-soft)}
+  .ft-bar-btn.on .ft-bar-val{color:var(--gold);font-weight:800}
+  .ft-tag{display:inline-flex;align-items:center;padding:1px 8px;border-radius:999px;background:var(--gold-soft);color:var(--gold);font-size:11.5px;font-weight:900;vertical-align:middle}
+  .ft-rec-balls{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:13px 0 4px}
+  .ft-plus{font-weight:900;color:var(--muted);font-size:17px}
+  .ft-bet-list{margin-top:11px;border-top:1px dashed var(--line);padding-top:9px}
+  .ft-bet-row{display:flex;align-items:baseline;gap:11px;padding:4px 0;font-size:15px;font-variant-numeric:tabular-nums;flex-wrap:wrap}
+  .ft-bet-no{flex:none;font-size:12px;font-weight:900;color:var(--gold);background:var(--gold-soft);border-radius:999px;padding:2px 9px}
+  .ft-bet-row b{letter-spacing:.03em;word-break:break-all}
+  .ft-stat-grid{display:flex;flex-wrap:wrap;gap:7px}
+  .ft-stat-ball{width:54px;padding:7px 2px 6px;border-radius:13px;border:1.5px solid var(--line);background:var(--card);text-align:center}
+  .ft-stat-ball b{display:block;font-size:16px;font-weight:900;font-variant-numeric:tabular-nums}
+  .ft-stat-ball small{display:block;font-size:10.5px;color:var(--muted);margin-top:2px;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .ft-stat-ball.hot{border-color:var(--red-text);background:var(--red-soft)}
+  .ft-stat-ball.hot b{color:var(--red-text)}
+  .ft-stat-ball.cold{border-color:var(--blue);background:var(--blue-soft)}
+  .ft-stat-ball.cold b{color:var(--blue)}
+  .ft-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:9px 2px;border-bottom:1px solid var(--hair);font-size:14px;flex-wrap:wrap}
+  .ft-row span{color:var(--muted);display:inline-flex;align-items:center;gap:7px}
+  .ft-row b{font-variant-numeric:tabular-nums;text-align:right}
+  .ft-row span.ft-ball{color:#fff}
+  .nt-seg{max-width:100%;overflow-x:auto;scrollbar-width:none}
+  .nt-seg::-webkit-scrollbar{display:none}
+  .nt-seg button{white-space:nowrap;flex:none}
+  @media (max-width:760px){
+    .ft-kpis{grid-template-columns:repeat(auto-fit,minmax(96px,1fr))}
+    .ft-bar-row{grid-template-columns:minmax(56px,auto) 1fr auto;gap:8px}
+    .ft-stat-ball{width:50px}
+  }
 </style>
 <div id="ntPage" hidden role="dialog" aria-modal="true" aria-label="工具">
   <div class="profile-top">
@@ -14903,7 +15034,8 @@ ta.remove();
   function openTool(tool){
     curTool = tool;
     curGame = toolGameNow();
-    $("ntTitle").textContent = tool === "dantuo" ? "胆拖计算" : tool === "shahao" ? "杀号工具" : "历史开奖按日期查";
+    $("ntTitle").textContent = { dantuo:"胆拖计算", shahao:"杀号工具", history:"历史开奖按日期查",
+      raodan:"绕胆图", airec:"AI推荐", stats:"数据统计", pattern:"智能规律" }[tool] || "工具";
     $("ntPage").hidden = false;
     document.body.classList.add("modal-open");
     renderTool();
@@ -14915,6 +15047,10 @@ ta.remove();
   function renderTool(){
     if(curTool === "dantuo") renderDantuo();
     else if(curTool === "shahao") renderShahao();
+    else if(curTool === "raodan") renderRaodan();
+    else if(curTool === "airec") renderAirec();
+    else if(curTool === "stats") renderStats();
+    else if(curTool === "pattern") renderPattern();
     else renderHistory();
     $("ntScroll").scrollTop = 0;
   }
@@ -14926,7 +15062,7 @@ ta.remove();
     var b = e.target && e.target.closest ? e.target.closest("[data-tool]") : null;
     if(!b) return;
     var t = b.getAttribute("data-tool");
-    if(t === "dantuo" || t === "shahao" || t === "history") openTool(t);
+    if(["dantuo","shahao","history","raodan","airec","stats","pattern"].indexOf(t) >= 0) openTool(t);
   });
 
   /* ---------- 胆拖计算 ---------- */
@@ -15310,6 +15446,675 @@ ta.remove();
     });
   }
 
+  /* ---------- 绕胆图 / AI推荐 / 数据统计 / 智能规律（共用区位模型，站内开奖数据真实计算） ---------- */
+  var ftPeriods = { raodan:50, airec:50, stats:50, pattern:50 };
+  function areasOf(g){
+    if(g === "ssq") return [
+      {id:"red", name:"红球", pool:range(1,33), drawn:6, rec:6, pad:true, cls:"", bigFrom:17, get:function(d){ return d.red; }},
+      {id:"blue", name:"蓝球", pool:range(1,16), drawn:1, rec:1, pad:true, cls:"blue", bigFrom:9, get:function(d){ return [d.blue]; }}
+    ];
+    if(g === "dlt") return [
+      {id:"front", name:"前区", pool:range(1,35), drawn:5, rec:5, pad:true, cls:"", bigFrom:18, get:function(d){ return d.front; }},
+      {id:"back", name:"后区", pool:range(1,12), drawn:2, rec:2, pad:true, cls:"blue", bigFrom:7, get:function(d){ return d.back; }}
+    ];
+    if(g === "qlc") return [
+      {id:"main", name:"基本号", pool:range(1,30), drawn:7, rec:7, pad:true, cls:"", bigFrom:16, get:function(d){ return d.n; }},
+      {id:"special", name:"特别号", pool:range(1,30), drawn:1, rec:1, pad:true, cls:"gold", bigFrom:16, get:function(d){ return [d.special]; }}
+    ];
+    if(g === "kl8") return [
+      {id:"main", name:"号码", pool:range(1,80), drawn:20, rec:10, pad:true, cls:"", bigFrom:41, get:function(d){ return d.n; }}
+    ];
+    if(g === "qxc") return [
+      {id:"main", name:"前6位", pool:range(0,9), drawn:6, rec:6, pad:false, cls:"", bigFrom:5, positional:true,
+       posNames:["第1位","第2位","第3位","第4位","第5位","第6位"], get:function(d){ return d.n; }},
+      {id:"special", name:"特别号", pool:range(0,14), drawn:1, rec:1, pad:true, cls:"gold", bigFrom:8, get:function(d){ return [d.special]; }}
+    ];
+    if(g === "pl5") return [
+      {id:"main", name:"号码", pool:range(0,9), drawn:5, rec:5, pad:false, cls:"", bigFrom:5, positional:true,
+       posNames:["万位","千位","百位","十位","个位"], get:function(d){ return d.n; }}
+    ];
+    return [
+      {id:"main", name:"号码", pool:range(0,9), drawn:3, rec:3, pad:false, cls:"", bigFrom:5, positional:true,
+       posNames:["百位","十位","个位"], get:function(d){ return d.n; }}
+    ];
+  }
+  function fmtN(area, v){ return area.pad ? pad2(v) : String(v); }
+  function uniq(arr){
+    var seen = {}, out = [];
+    arr.forEach(function(v){ if(!seen[v]){ seen[v] = 1; out.push(v); } });
+    return out;
+  }
+  function sumOf(arr){ return arr.reduce(function(s,v){ return s+v; }, 0); }
+  function pct(a, b){ return b ? Math.round(a / b * 100) : 0; }
+  function ftSeg(opts, cur){
+    return '<div class="nt-seg" role="group" aria-label="统计期数">' + opts.map(function(n){
+      return '<button type="button" data-ft-p="' + n + '"' + (cur === n ? ' class="on"' : '') + '>'
+        + (n === 0 ? "全部" : "近" + n + "期") + '</button>';
+    }).join("") + '</div>';
+  }
+  function bindFtSeg(renderFn){
+    var btns = $("ntBody").querySelectorAll("[data-ft-p]");
+    for(var i=0;i<btns.length;i++){
+      btns[i].addEventListener("click", function(){
+        ftPeriods[curTool] = parseInt(this.getAttribute("data-ft-p"), 10);
+        renderFn();
+      });
+    }
+  }
+  /* 某区近 periods 期频次（periods=0 为全部）+ 当前遗漏（全历史推算）+ 近10期频次 + 历史最大遗漏 */
+  function areaStats(g, area, periods){
+    var data = gameData(g) || [];
+    var n = periods === 0 ? data.length : Math.min(periods, data.length);
+    var recent = data.slice(data.length - n);
+    var momN = Math.min(10, n);
+    var momDraws = data.slice(data.length - momN);
+    var freq = {}, mom = {}, omit = {}, maxOmit = {};
+    area.pool.forEach(function(v){ freq[v] = 0; mom[v] = 0; omit[v] = data.length; maxOmit[v] = 0; });
+    recent.forEach(function(d){
+      area.get(d).forEach(function(v){ if(freq[v] != null) freq[v]++; });
+    });
+    momDraws.forEach(function(d){
+      area.get(d).forEach(function(v){ if(mom[v] != null) mom[v]++; });
+    });
+    var lastSeen = {};
+    area.pool.forEach(function(v){ lastSeen[v] = -1; });
+    data.forEach(function(d, idx){
+      uniq(area.get(d)).forEach(function(v){
+        if(lastSeen[v] == null) return;
+        var gap = idx - lastSeen[v] - 1;
+        if(gap > maxOmit[v]) maxOmit[v] = gap;
+        lastSeen[v] = idx;
+      });
+    });
+    area.pool.forEach(function(v){
+      omit[v] = lastSeen[v] < 0 ? data.length : data.length - 1 - lastSeen[v];
+      if(omit[v] > maxOmit[v]) maxOmit[v] = omit[v];
+    });
+    return { data:data, recent:recent, n:n, momN:momN, freq:freq, mom:mom, omit:omit, maxOmit:maxOmit };
+  }
+  /* 综合评分：热度 50 + 遗漏 30 + 近10期走势 20，满分 100，口径在页面上明示 */
+  function scoreOf(st, area, v){
+    var expF = st.n * area.drawn / area.pool.length;
+    var hot = expF ? Math.min(st.freq[v] / expF, 2) / 2 * 50 : 0;
+    var expGap = area.pool.length / area.drawn;
+    var omitS = Math.min(st.omit[v] / (expGap * 2), 1) * 30;
+    var expM = st.momN * area.drawn / area.pool.length;
+    var momS = expM ? Math.min(st.mom[v] / expM, 2) / 2 * 20 : 0;
+    return { total:Math.round(hot + omitS + momS), hot:Math.round(hot), omit:Math.round(omitS), mom:Math.round(momS) };
+  }
+  function rankedByScore(st, area){
+    return area.pool.slice().map(function(v){
+      return { v:v, score:scoreOf(st, area, v), freq:st.freq[v], omit:st.omit[v], mom:st.mom[v] };
+    }).sort(function(a,b){
+      return (b.score.total - a.score.total) || (b.freq - a.freq) || (a.omit - b.omit) || (a.v - b.v);
+    });
+  }
+  function ballHtml(area, v, extraCls){
+    return '<span class="ft-ball ' + (area.cls || "") + (extraCls ? " " + extraCls : "") + '">' + fmtN(area, v) + '</span>';
+  }
+  function barRow(labelHtml, val, max, valText){
+    var w = max ? Math.max(3, Math.round(val / max * 100)) : 0;
+    return '<div class="ft-bar-row"><span class="ft-bar-lab">' + labelHtml + '</span>'
+      + '<span class="ft-bar-track"><i style="width:' + w + '%"></i></span>'
+      + '<span class="ft-bar-val">' + valText + '</span></div>';
+  }
+  function latestText(g){
+    var data = gameData(g) || [];
+    if(!data.length) return "";
+    var last = data[data.length - 1];
+    return "最新第 " + esc(last.period) + " 期（" + esc(last.date) + "）";
+  }
+
+  /* ---------- 绕胆图：选胆码 → 同期伴随分布 → 绕胆组号 ---------- */
+  var rdDan = null, rdDrag = {}, rdKey = "", rdGame = "";
+  function renderRaodan(){
+    var area = areasOf(curGame)[0];
+    var periods = ftPeriods.raodan;
+    var st = areaStats(curGame, area, periods);
+    if(rdGame !== curGame){ rdGame = curGame; rdDan = null; rdKey = ""; }
+    if(rdDan == null || area.pool.indexOf(rdDan) < 0){
+      rdDan = area.pool.slice().sort(function(a,b){
+        return (st.freq[b] - st.freq[a]) || (st.omit[a] - st.omit[b]) || (a - b);
+      })[0];
+    }
+    var dan = rdDan;
+    /* 伴随：近 periods 期里含胆码的开奖中，其他号码同现次数（每期每号记 1 次） */
+    var co = {}, danDraws = 0, lastDan = null;
+    area.pool.forEach(function(v){ co[v] = 0; });
+    st.recent.forEach(function(d){
+      var nums = area.get(d);
+      if(nums.indexOf(dan) < 0) return;
+      danDraws++;
+      uniq(nums).forEach(function(v){ if(v !== dan) co[v]++; });
+    });
+    for(var i=st.data.length-1;i>=0;i--){
+      if(area.get(st.data[i]).indexOf(dan) >= 0){ lastDan = st.data[i]; break; }
+    }
+    var companions = area.pool.filter(function(v){ return v !== dan; }).sort(function(a,b){
+      return (co[b] - co[a]) || (st.freq[b] - st.freq[a]) || (a - b);
+    });
+    var key = curGame + "|" + periods + "|" + dan;
+    if(rdKey !== key){
+      rdKey = key;
+      rdDrag = {};
+      var defDrag = area.rec <= 3 ? area.rec + 2 : area.rec + 1;
+      companions.slice(0, defDrag).forEach(function(v){ rdDrag[v] = true; });
+    }
+    var drag = companions.filter(function(v){ return rdDrag[v]; });
+    var need = area.rec - 1;
+    var notes = drag.length >= need ? comb(drag.length, need) : 0;
+    /* 副区参考号：同口径评分第一（七乐彩特别号避开注内号码） */
+    var subAreas = areasOf(curGame).slice(1);
+    var subRanked = subAreas.map(function(sa){
+      return { area:sa, ranked:rankedByScore(areaStats(curGame, sa, periods), sa) };
+    });
+    function comboText(mainNums){
+      var main = area.positional ? mainNums.join("") : mainNums.map(function(v){ return fmtN(area, v); }).join(" ");
+      var subs = subRanked.map(function(sr){
+        var pick = [];
+        for(var k=0;k<sr.ranked.length && pick.length<sr.area.rec;k++){
+          var cand = sr.ranked[k].v;
+          if(curGame === "qlc" && mainNums.indexOf(cand) >= 0) continue;
+          pick.push(cand);
+        }
+        return pick.sort(function(a,b){ return a-b; }).map(function(v){ return fmtN(sr.area, v); }).join(" ");
+      });
+      return subs.length ? main + " + " + subs.join(" + ") : main;
+    }
+    var lines = [];
+    if(notes > 0 && notes <= 2000){
+      lines = combos(drag.slice().sort(function(a,b){ return a-b; }), need).map(function(c){
+        return comboText([dan].concat(c).sort(function(a,b){ return a-b; }));
+      });
+    }
+    var html = gamesHtml() + ftSeg([30,50,100], periods);
+    html += '<p class="nt-note" style="margin:12px 0 0">' + GAME_NAME[curGame] + ' · ' + latestText(curGame)
+      + '。先点一个胆码（球下是近' + periods + '期出现次数），下面看它和哪些号码最常同开，再绕着胆码组号。</p>';
+    html += '<div class="ft-sec"><div class="ft-sec-head"><span class="ft-sec-title">选胆码</span>'
+      + '<span class="ft-sec-sub">默认取近' + periods + '期最热号 ' + fmtN(area, dan) + '</span></div>'
+      + '<div class="nt-balls">' + area.pool.map(function(v){
+          return '<button type="button" class="nt-ball' + (v === dan ? " on gold" : "")
+            + '" data-rd-dan="' + v + '" aria-pressed="' + (v === dan) + '" aria-label="胆码 ' + fmtN(area, v) + '">'
+            + fmtN(area, v) + '<small>' + st.freq[v] + '次</small></button>';
+        }).join("") + '</div></div>';
+    html += '<div class="ft-kpis">'
+      + '<div class="ft-kpi"><b>' + st.freq[dan] + ' 次</b><span>胆码 ' + fmtN(area, dan) + ' 近' + periods + '期出现</span></div>'
+      + '<div class="ft-kpi"><b>' + danDraws + ' 期</b><span>含胆码的开奖</span></div>'
+      + '<div class="ft-kpi"><b>' + st.omit[dan] + ' 期</b><span>当前遗漏</span></div>'
+      + '<div class="ft-kpi"><b>' + (lastDan ? esc(lastDan.period) : "—") + '</b><span>上次出现期号</span></div>'
+      + '</div>';
+    if(area.positional){
+      var posCount = area.posNames.map(function(){ return 0; });
+      st.recent.forEach(function(d){
+        area.get(d).forEach(function(v, p){ if(v === dan) posCount[p]++; });
+      });
+      var posMax = Math.max.apply(null, posCount.concat([1]));
+      html += '<div class="ft-sec"><div class="ft-sec-head"><span class="ft-sec-title">胆码位置分布</span>'
+        + '<span class="ft-sec-sub">近' + periods + '期胆码落在各位的次数</span></div>'
+        + area.posNames.map(function(name, p){
+            return barRow(name, posCount[p], posMax, posCount[p] + " 次");
+          }).join("") + '</div>';
+    }
+    var showComp = area.positional ? companions : companions.slice(0, 14);
+    var coMax = Math.max.apply(null, showComp.map(function(v){ return co[v]; }).concat([1]));
+    html += '<div class="ft-sec"><div class="ft-sec-head"><span class="ft-sec-title">伴随号分布</span>'
+      + '<span class="ft-sec-sub">与胆码同开次数，点一行选/取消拖码</span></div>'
+      + showComp.map(function(v){
+          var on = !!rdDrag[v];
+          return '<button type="button" class="ft-bar-row ft-bar-btn' + (on ? " on" : "") + '" data-rd-drag="' + v
+            + '" aria-pressed="' + on + '"><span class="ft-bar-lab">' + ballHtml(area, v) + '</span>'
+            + '<span class="ft-bar-track"><i style="width:' + Math.max(3, Math.round(co[v] / coMax * 100)) + '%"></i></span>'
+            + '<span class="ft-bar-val">同开 ' + co[v] + ' 次' + (on ? ' · 拖' : '') + '</span></button>';
+        }).join("") + '</div>';
+    html += '<div class="nt-result"><div class="nt-result-main">绕胆组号：胆 <b>' + fmtN(area, dan) + '</b> + 拖 '
+      + (drag.length ? drag.map(function(v){ return fmtN(area, v); }).join(" ") : "未选") + '</div>';
+    if(drag.length < need){
+      html += '<div class="nt-result-sub">拖码至少选 ' + need + ' 个才能组号（当前 ' + drag.length + ' 个）。</div>';
+    } else {
+      html += '<div class="nt-result-sub">共 <b>' + notes + ' 注</b> · ' + (notes * 2) + ' 元'
+        + (curGame === "kl8" ? "（按选十组号）" : "")
+        + (area.positional ? "（组选组合，不分顺序，直选请自行排位）" : "")
+        + (subRanked.length ? "，副区已按近" + periods + "期评分第一带上" : "") + '。</div>';
+      if(lines.length){
+        html += '<div class="nt-list">' + esc(lines.slice(0, 60).join("\n"))
+          + (lines.length > 60 ? "\n…共 " + lines.length + " 注，复制可拿全部" : "") + '</div>';
+      } else {
+        html += '<div class="nt-result-sub">注数太多，先减少拖码再看号码清单。</div>';
+      }
+    }
+    html += '<div class="nt-actions"><button type="button" class="btn primary" id="rdCopy">复制绕胆号码</button>'
+      + '<button type="button" class="btn ghost" id="rdReset">按伴随重置拖码</button></div>'
+      + '<p class="acct-msg" id="rdMsg" aria-live="polite" style="text-align:center"></p></div>'
+      + '<p class="nt-note">伴随次数是历史同开统计，每期开奖相互独立、完全随机，同开多不代表下期更容易一起出。理性购彩。</p>';
+    $("ntBody").innerHTML = html;
+    bindGames();
+    bindFtSeg(renderRaodan);
+    var body = $("ntBody");
+    var danBtns = body.querySelectorAll("[data-rd-dan]");
+    for(var a=0;a<danBtns.length;a++){
+      danBtns[a].addEventListener("click", function(){
+        rdDan = parseInt(this.getAttribute("data-rd-dan"), 10);
+        renderRaodan();
+      });
+    }
+    var dragBtns = body.querySelectorAll("[data-rd-drag]");
+    for(var b=0;b<dragBtns.length;b++){
+      dragBtns[b].addEventListener("click", function(){
+        var v = this.getAttribute("data-rd-drag");
+        if(rdDrag[v]) delete rdDrag[v]; else rdDrag[v] = true;
+        renderRaodan();
+      });
+    }
+    $("rdReset").addEventListener("click", function(){ rdKey = ""; renderRaodan(); });
+    $("rdCopy").addEventListener("click", function(){
+      if(!lines.length){
+        $("rdMsg").textContent = drag.length < need ? "先选够拖码再复制" : "注数太多，减少拖码后再复制";
+        $("rdMsg").className = "acct-msg err";
+        return;
+      }
+      copyText(GAME_NAME[curGame] + "绕胆图 胆" + fmtN(area, dan) + "（" + lines.length + "注，" + (lines.length * 2) + "元）\n"
+        + lines.join("\n"), $("rdMsg"));
+    });
+  }
+
+  /* ---------- AI推荐：热度+遗漏+走势综合评分荐号 ---------- */
+  var aiShift = 0, aiGame = "";
+  function renderAirec(){
+    var periods = ftPeriods.airec;
+    var areas = areasOf(curGame);
+    var main = areas[0];
+    if(aiGame !== curGame){ aiGame = curGame; aiShift = 0; }
+    var st = areaStats(curGame, main, periods);
+    var ranked = rankedByScore(st, main);
+    var scoreMap = {};
+    ranked.forEach(function(r){ scoreMap[r.v] = r; });
+    /* 副区推荐（随换一组轮换） */
+    var subRecs = areas.slice(1).map(function(sa){
+      var sr = rankedByScore(areaStats(curGame, sa, periods), sa);
+      var pick = [];
+      for(var k=0;k<sa.rec;k++) pick.push(sr[(aiShift + k) % sr.length].v);
+      return { area:sa, pick:pick.sort(function(a,b){ return a-b; }) };
+    });
+    function subText(mainNums){
+      return subRecs.map(function(sr){
+        var pick = sr.pick.slice();
+        if(curGame === "qlc"){
+          var srAll = rankedByScore(areaStats(curGame, sr.area, periods), sr.area);
+          pick = [];
+          for(var k=0;k<srAll.length && pick.length<sr.area.rec;k++){
+            var cand = srAll[(aiShift + k) % srAll.length].v;
+            if(mainNums.indexOf(cand) < 0) pick.push(cand);
+          }
+        }
+        return pick.map(function(v){ return fmtN(sr.area, v); }).join(" ");
+      }).join(" + ");
+    }
+    var bets = [], posRanked = null;
+    if(main.positional){
+      /* 按位评分：每位单独算频次/遗漏/近10期 */
+      posRanked = main.posNames.map(function(_, p){
+        var pf = {}, pm = {}, po = {};
+        main.pool.forEach(function(v){ pf[v] = 0; pm[v] = 0; po[v] = st.data.length; });
+        st.recent.forEach(function(d){ pf[main.get(d)[p]]++; });
+        st.data.slice(st.data.length - st.momN).forEach(function(d){ pm[main.get(d)[p]]++; });
+        for(var i=st.data.length-1;i>=0;i--){
+          var v = main.get(st.data[i])[p];
+          if(po[v] === st.data.length) po[v] = st.data.length - 1 - i;
+        }
+        var fakeArea = { pool:main.pool, drawn:1 };
+        return main.pool.slice().map(function(v){
+          var fakeSt = { n:st.n, momN:st.momN, freq:pf, mom:pm, omit:po };
+          return { v:v, score:scoreOf(fakeSt, fakeArea, v), freq:pf[v], omit:po[v], mom:pm[v] };
+        }).sort(function(a,b){ return (b.score.total - a.score.total) || (b.freq - a.freq) || (a.v - b.v); });
+      });
+      var patterns = [[0,0,0,0,0,0],[1,0,1,0,1,0],[0,1,0,1,0,1]];
+      bets = patterns.map(function(pat){
+        return main.posNames.map(function(_, p){
+          return posRanked[p][(pat[p] + aiShift) % 4].v;
+        });
+      });
+    } else {
+      var poolTop = ranked.slice(aiShift, aiShift + main.rec + 3).map(function(r){ return r.v; });
+      var cand = combos(poolTop, main.rec).map(function(c){
+        return { nums:c.slice().sort(function(a,b){ return a-b; }),
+                 total:sumOf(c.map(function(v){ return scoreMap[v].score.total; })) };
+      }).sort(function(a,b){ return b.total - a.total; });
+      cand.forEach(function(c){
+        if(bets.length >= 3) return;
+        var ok = bets.every(function(b){
+          var overlap = c.nums.filter(function(v){ return b.indexOf(v) >= 0; }).length;
+          return overlap <= Math.max(0, main.rec - 2);
+        });
+        if(ok) bets.push(c.nums);
+      });
+      for(var ci=0; bets.length<3 && ci<cand.length; ci++){
+        if(bets.indexOf(cand[ci].nums) < 0) bets.push(cand[ci].nums);
+      }
+    }
+    var betTexts = bets.map(function(nums){
+      var mainText = main.positional ? nums.join("") : nums.map(function(v){ return fmtN(main, v); }).join(" ");
+      var sub = subText(nums);
+      return sub ? mainText + " + " + sub : mainText;
+    });
+    var html = gamesHtml() + ftSeg([30,50,100], periods);
+    html += '<p class="nt-note" style="margin:12px 0 0">' + GAME_NAME[curGame] + ' · ' + latestText(curGame)
+      + '。按近' + periods + '期热度（50分）+ 当前遗漏（30分）+ 近10期走势（20分）综合评分荐号'
+      + (curGame === "kl8" ? "，快乐8按选十推荐" : "") + (main.positional ? "，按位评分给直选参考" : "") + '。</p>';
+    html += '<div class="nt-result"><div class="nt-result-main">AI推荐号 <span class="ft-tag">仅供参考</span></div>'
+      + '<div class="ft-rec-balls">' + bets[0].map(function(v){ return ballHtml(main, v, "lg"); }).join("")
+      + subRecs.map(function(sr){
+          var pick = sr.pick;
+          if(curGame === "qlc" && pick.some(function(v){ return bets[0].indexOf(v) >= 0; })){
+            pick = subText(bets[0]).split(" ").map(function(s){ return parseInt(s, 10); });
+          }
+          return '<span class="ft-plus">+</span>' + pick.map(function(v){ return ballHtml(sr.area, v, "lg"); }).join("");
+        }).join("") + '</div>'
+      + '<div class="nt-result-sub">共 3 注参考组合，点「换一组」按评分顺位轮换。</div>'
+      + '<div class="ft-bet-list">' + betTexts.map(function(t, i){
+          return '<div class="ft-bet-row"><span class="ft-bet-no">注' + (i+1) + '</span><b>' + esc(t) + '</b></div>';
+        }).join("") + '</div>'
+      + '<div class="nt-actions"><button type="button" class="btn primary" id="aiCopy">复制推荐号</button>'
+      + '<button type="button" class="btn ghost" id="aiNext">换一组</button></div>'
+      + '<p class="acct-msg" id="aiMsg" aria-live="polite" style="text-align:center"></p></div>';
+    /* 评分明细 */
+    html += '<div class="ft-sec"><div class="ft-sec-head"><span class="ft-sec-title">评分明细</span>'
+      + '<span class="ft-sec-sub">' + (main.positional ? "各位当前推荐数字的评分" : "主区评分前 " + Math.min(main.rec + 3, main.pool.length) + " 名") + '</span></div>';
+    if(main.positional){
+      html += main.posNames.map(function(name, p){
+        var r = posRanked[p][aiShift % 4];
+        return barRow(name + " " + ballHtml(main, r.v), r.score.total, 100,
+          r.score.total + "分 · 出" + r.freq + "次 · 漏" + r.omit + "期");
+      }).join("");
+      html += '<p class="nt-note" style="margin:10px 0 0">组选参考（不分位评分前' + main.rec + '）：'
+        + ranked.slice(0, main.rec).map(function(r){ return r.v; }).join(" ") + '</p>';
+    } else {
+      html += ranked.slice(0, Math.min(main.rec + 3, main.pool.length)).map(function(r){
+        return barRow(ballHtml(main, r.v), r.score.total, 100,
+          r.score.total + "分 · 出" + r.freq + "次 · 漏" + r.omit + "期");
+      }).join("");
+    }
+    html += '</div><p class="nt-note">评分只是把历史冷热遗漏换算成分数，每期开奖相互独立、完全随机，推荐号不提高中奖概率，仅供参考，理性购彩。</p>';
+    $("ntBody").innerHTML = html;
+    bindGames();
+    bindFtSeg(function(){ aiShift = 0; renderAirec(); });
+    $("aiNext").addEventListener("click", function(){
+      aiShift = (aiShift + 1) % 5;
+      renderAirec();
+    });
+    $("aiCopy").addEventListener("click", function(){
+      copyText(GAME_NAME[curGame] + "AI推荐（仅供参考）\n" + betTexts.join("\n"), $("aiMsg"));
+    });
+  }
+
+  /* ---------- 数据统计：冷热 / 遗漏 / 和值 / 结构 ---------- */
+  var stSort = "num";
+  function renderStats(){
+    var periods = ftPeriods.stats;
+    var areas = areasOf(curGame);
+    var main = areas[0];
+    var st = areaStats(curGame, main, periods);
+    var sums = st.recent.map(function(d){ return sumOf(main.get(d)); });
+    var spans = st.recent.map(function(d){
+      var nums = main.get(d);
+      return Math.max.apply(null, nums) - Math.min.apply(null, nums);
+    });
+    var oddTotal = 0, bigTotal = 0, ballTotal = 0, zones = [0,0,0];
+    var zoneSize = Math.ceil(main.pool.length / 3);
+    st.recent.forEach(function(d){
+      main.get(d).forEach(function(v){
+        ballTotal++;
+        if(v % 2) oddTotal++;
+        if(v >= main.bigFrom) bigTotal++;
+        zones[Math.min(2, Math.floor((v - main.pool[0]) / zoneSize))]++;
+      });
+    });
+    var html = gamesHtml() + ftSeg([10,30,50,100,0], periods);
+    html += '<p class="nt-note" style="margin:12px 0 0">' + GAME_NAME[curGame] + ' · ' + latestText(curGame)
+      + '，统计近 ' + st.n + ' 期' + (periods === 0 ? "（站内全部数据）" : "") + '。</p>';
+    html += '<div class="ft-kpis">'
+      + '<div class="ft-kpi"><b>' + st.n + ' 期</b><span>统计期数</span></div>'
+      + '<div class="ft-kpi"><b>' + (sums.length ? (sumOf(sums) / sums.length).toFixed(1) : "—") + '</b><span>' + main.name + '和值均值</span></div>'
+      + '<div class="ft-kpi"><b>' + (sums.length ? Math.min.apply(null, sums) + "–" + Math.max.apply(null, sums) : "—") + '</b><span>和值范围</span></div>'
+      + '<div class="ft-kpi"><b>' + (spans.length ? (sumOf(spans) / spans.length).toFixed(1) : "—") + '</b><span>跨度均值</span></div>'
+      + '<div class="ft-kpi"><b>' + oddTotal + ":" + (ballTotal - oddTotal) + '</b><span>奇偶总比</span></div>'
+      + '<div class="ft-kpi"><b>' + bigTotal + ":" + (ballTotal - bigTotal) + '</b><span>大小总比（≥' + main.bigFrom + '为大）</span></div>'
+      + (main.pool.length >= 30
+          ? '<div class="ft-kpi"><b>' + zones.join(":") + '</b><span>三区总比</span></div>' : "")
+      + '</div>';
+    html += '<div class="nt-seg" role="group" aria-label="冷热表排序">'
+      + [["num","按号码"],["hot","按热度"],["omit","按遗漏"]].map(function(o){
+          return '<button type="button" data-st-sort="' + o[0] + '"' + (stSort === o[0] ? ' class="on"' : '') + '>' + o[1] + '</button>';
+        }).join("") + '</div>';
+    areas.forEach(function(area){
+      var ast = area === main ? st : areaStats(curGame, area, periods);
+      var byFreq = area.pool.slice().sort(function(a,b){ return ast.freq[b] - ast.freq[a]; });
+      var hotSet = {}, coldSet = {};
+      var q = Math.max(1, Math.round(area.pool.length / 4));
+      byFreq.slice(0, q).forEach(function(v){ hotSet[v] = 1; });
+      byFreq.slice(-q).forEach(function(v){ coldSet[v] = 1; });
+      var order = area.pool.slice();
+      if(stSort === "hot") order.sort(function(a,b){ return (ast.freq[b] - ast.freq[a]) || (a - b); });
+      if(stSort === "omit") order.sort(function(a,b){ return (ast.omit[b] - ast.omit[a]) || (a - b); });
+      html += '<div class="ft-sec"><div class="ft-sec-head"><span class="ft-sec-title">' + area.name + '冷热遗漏</span>'
+        + '<span class="ft-sec-sub">小字：出现次数 / 当前遗漏，红框热号、蓝框冷号</span></div>'
+        + '<div class="ft-stat-grid">' + order.map(function(v){
+            return '<span class="ft-stat-ball' + (hotSet[v] ? " hot" : coldSet[v] ? " cold" : "") + '">'
+              + '<b>' + fmtN(area, v) + '</b><small>' + ast.freq[v] + '次·漏' + ast.omit[v] + '</small></span>';
+          }).join("") + '</div></div>';
+    });
+    /* 和值分布 */
+    if(sums.length){
+      var sMin = Math.min.apply(null, sums), sMax = Math.max.apply(null, sums);
+      var bucketW = Math.max(1, Math.ceil((sMax - sMin + 1) / 10));
+      var buckets = [];
+      for(var bs = sMin; bs <= sMax; bs += bucketW){
+        buckets.push({ lo:bs, hi:Math.min(sMax, bs + bucketW - 1), cnt:0 });
+      }
+      sums.forEach(function(s){
+        var idx = Math.min(buckets.length - 1, Math.floor((s - sMin) / bucketW));
+        buckets[idx].cnt++;
+      });
+      var bMax = Math.max.apply(null, buckets.map(function(b){ return b.cnt; }).concat([1]));
+      html += '<div class="ft-sec"><div class="ft-sec-head"><span class="ft-sec-title">' + main.name + '和值分布</span>'
+        + '<span class="ft-sec-sub">近' + st.n + '期各和值区间出现期数</span></div>'
+        + buckets.map(function(b){
+            return barRow(b.lo === b.hi ? String(b.lo) : b.lo + "–" + b.hi, b.cnt, bMax,
+              b.cnt + " 期 · " + pct(b.cnt, sums.length) + "%");
+          }).join("") + '</div>';
+      var last10 = st.recent.slice(-10);
+      var sumMax10 = Math.max.apply(null, last10.map(function(d){ return sumOf(main.get(d)); }).concat([1]));
+      html += '<div class="ft-sec"><div class="ft-sec-head"><span class="ft-sec-title">最近和值</span>'
+        + '<span class="ft-sec-sub">最近 ' + last10.length + ' 期' + main.name + '和值</span></div>'
+        + last10.slice().reverse().map(function(d){
+            var s = sumOf(main.get(d));
+            return barRow(esc(d.period) + "期", s, sumMax10, "和值 " + s);
+          }).join("") + '</div>';
+    }
+    /* 结构统计 */
+    var rows = [];
+    if(curGame === "3d" || curGame === "pl3"){
+      var form = { "豹子":0, "组三":0, "组六":0 };
+      st.recent.forEach(function(d){
+        var u = uniq(d.n).length;
+        form[u === 1 ? "豹子" : u === 2 ? "组三" : "组六"]++;
+      });
+      Object.keys(form).forEach(function(k){
+        rows.push([k, form[k] + " 期（" + pct(form[k], st.n) + "%）"]);
+      });
+      var road = [0,0,0];
+      st.recent.forEach(function(d){ d.n.forEach(function(v){ road[v % 3]++; }); });
+      rows.push(["012路总比", road.join(":")]);
+    } else if(main.positional){
+      var dup = st.recent.filter(function(d){ return uniq(main.get(d)).length < main.get(d).length; }).length;
+      rows.push(["有重号", dup + " 期（" + pct(dup, st.n) + "%）"]);
+      rows.push(["全不相同", (st.n - dup) + " 期（" + pct(st.n - dup, st.n) + "%）"]);
+    } else {
+      var consec = st.recent.filter(function(d){
+        var nums = uniq(main.get(d)).sort(function(a,b){ return a-b; });
+        return nums.some(function(v, i){ return i > 0 && v - nums[i-1] === 1; });
+      }).length;
+      rows.push(["含连号", consec + " 期（" + pct(consec, st.n) + "%）"]);
+      var repeatTotal = 0, pairs = 0;
+      for(var i=1;i<st.recent.length;i++){
+        var prev = uniq(main.get(st.recent[i-1]));
+        repeatTotal += uniq(main.get(st.recent[i])).filter(function(v){ return prev.indexOf(v) >= 0; }).length;
+        pairs++;
+      }
+      rows.push(["与上期重号", pairs ? "平均 " + (repeatTotal / pairs).toFixed(2) + " 个/期" : "—"]);
+    }
+    var tail = {};
+    st.recent.forEach(function(d){
+      uniq(main.get(d)).forEach(function(v){ tail[v % 10] = (tail[v % 10] || 0) + 1; });
+    });
+    var tailTop = Object.keys(tail).sort(function(a,b){ return tail[b] - tail[a]; }).slice(0, 3);
+    rows.push(["最热尾数", tailTop.map(function(t){ return t + "尾(" + tail[t] + "次)"; }).join("、")]);
+    html += '<div class="ft-sec"><div class="ft-sec-head"><span class="ft-sec-title">结构统计</span>'
+      + '<span class="ft-sec-sub">近' + st.n + '期</span></div>'
+      + rows.map(function(r){
+          return '<div class="ft-row"><span>' + r[0] + '</span><b>' + r[1] + '</b></div>';
+        }).join("") + '</div>'
+      + '<p class="nt-note">以上都是站内历史开奖的真实统计，冷热遗漏不改变下一期概率。理性购彩。</p>';
+    $("ntBody").innerHTML = html;
+    bindGames();
+    bindFtSeg(renderStats);
+    var sortBtns = $("ntBody").querySelectorAll("[data-st-sort]");
+    for(var s=0;s<sortBtns.length;s++){
+      sortBtns[s].addEventListener("click", function(){
+        stSort = this.getAttribute("data-st-sort");
+        renderStats();
+      });
+    }
+  }
+
+  /* ---------- 智能规律：重号 / 邻号 / 跟随 / 遗漏 / 和值与奇偶转移 ---------- */
+  function renderPattern(){
+    var periods = ftPeriods.pattern;
+    var areas = areasOf(curGame);
+    var main = areas[0];
+    var st = areaStats(curGame, main, periods);
+    var data = st.data, recent = st.recent;
+    var latest = data[data.length - 1];
+    var latestNums = uniq(main.get(latest));
+    /* 重号 / 邻号（统计窗口内相邻两期） */
+    var pairs = 0, repeatTotal = 0, neighborTotal = 0, prevTotal = 0;
+    var repeatDist = {};
+    for(var i=1;i<recent.length;i++){
+      var prev = uniq(main.get(recent[i-1]));
+      var cur = uniq(main.get(recent[i]));
+      var rep = cur.filter(function(v){ return prev.indexOf(v) >= 0; }).length;
+      var nei = cur.filter(function(v){
+        return prev.indexOf(v) < 0 && (prev.indexOf(v-1) >= 0 || prev.indexOf(v+1) >= 0);
+      }).length;
+      repeatDist[rep] = (repeatDist[rep] || 0) + 1;
+      repeatTotal += rep; neighborTotal += nei; prevTotal += prev.length; pairs++;
+    }
+    /* 跟随号：全历史中，上期开出与最新一期任一号码相同的期，下一期号码频次 */
+    var follow = {}, followPairs = 0;
+    main.pool.forEach(function(v){ follow[v] = 0; });
+    for(var j=1;j<data.length;j++){
+      var pNums = uniq(main.get(data[j-1]));
+      var hit = pNums.some(function(v){ return latestNums.indexOf(v) >= 0; });
+      if(!hit) continue;
+      followPairs++;
+      uniq(main.get(data[j])).forEach(function(v){ if(follow[v] != null) follow[v]++; });
+    }
+    var followTop = main.pool.slice().sort(function(a,b){
+      return (follow[b] - follow[a]) || (a - b);
+    }).slice(0, 10);
+    var followMax = Math.max.apply(null, followTop.map(function(v){ return follow[v]; }).concat([1]));
+    /* 遗漏规律 */
+    var omitTop = main.pool.slice().sort(function(a,b){
+      return (st.omit[b] - st.omit[a]) || (a - b);
+    }).slice(0, 5);
+    var histMaxV = main.pool.slice().sort(function(a,b){ return st.maxOmit[b] - st.maxOmit[a]; })[0];
+    /* 和值奇偶转移 + 奇偶比转移（统计窗口） */
+    var sumTrans = { odd:{n:0, nextOdd:0}, even:{n:0, nextOdd:0} };
+    var latestOdd = main.get(latest).filter(function(v){ return v % 2; }).length;
+    var oddTrans = {}, oddTransN = 0;
+    for(var k=1;k<recent.length;k++){
+      var pSum = sumOf(main.get(recent[k-1])), cSum = sumOf(main.get(recent[k]));
+      var bucket = pSum % 2 ? sumTrans.odd : sumTrans.even;
+      bucket.n++;
+      if(cSum % 2) bucket.nextOdd++;
+      var pOdd = main.get(recent[k-1]).filter(function(v){ return v % 2; }).length;
+      if(pOdd === latestOdd){
+        var cOdd = main.get(recent[k]).filter(function(v){ return v % 2; }).length;
+        oddTrans[cOdd] = (oddTrans[cOdd] || 0) + 1;
+        oddTransN++;
+      }
+    }
+    var oddTransTop = Object.keys(oddTrans).sort(function(a,b){ return oddTrans[b] - oddTrans[a]; }).slice(0, 3);
+    var html = gamesHtml() + ftSeg([30,50,100,0], periods);
+    html += '<p class="nt-note" style="margin:12px 0 0">' + GAME_NAME[curGame] + ' · ' + latestText(curGame)
+      + '，上期' + main.name + '：' + main.get(latest).map(function(v){ return fmtN(main, v); }).join(" ")
+      + '。规律按近 ' + st.n + ' 期统计（跟随号用全部历史样本）。</p>';
+    html += '<div class="ft-kpis">'
+      + '<div class="ft-kpi"><b>' + (pairs ? (repeatTotal / pairs).toFixed(2) : "—") + ' 个</b><span>平均每期重号</span></div>'
+      + '<div class="ft-kpi"><b>' + (prevTotal ? pct(repeatTotal, prevTotal) + "%" : "—") + '</b><span>上期号码再出率</span></div>'
+      + '<div class="ft-kpi"><b>' + (pairs ? (neighborTotal / pairs).toFixed(2) : "—") + ' 个</b><span>平均每期邻号（±1）</span></div>'
+      + '<div class="ft-kpi"><b>' + st.omit[omitTop[0]] + ' 期</b><span>当前最久遗漏 ' + fmtN(main, omitTop[0]) + '</span></div>'
+      + '</div>';
+    var distKeys = Object.keys(repeatDist).sort(function(a,b){ return a - b; });
+    var distMax = Math.max.apply(null, distKeys.map(function(k2){ return repeatDist[k2]; }).concat([1]));
+    html += '<div class="ft-sec"><div class="ft-sec-head"><span class="ft-sec-title">重号规律</span>'
+      + '<span class="ft-sec-sub">每期与上期重几个号的分布（共 ' + pairs + ' 组相邻期）</span></div>'
+      + distKeys.map(function(k2){
+          return barRow("重 " + k2 + " 个", repeatDist[k2], distMax,
+            repeatDist[k2] + " 期 · " + pct(repeatDist[k2], pairs) + "%");
+        }).join("") + '</div>';
+    html += '<div class="ft-sec"><div class="ft-sec-head"><span class="ft-sec-title">跟随号规律</span>'
+      + '<span class="ft-sec-sub">历史上开出与上期任一号码相同后（样本 ' + followPairs + ' 期），下一期最常出的号</span></div>'
+      + followTop.map(function(v){
+          var tag = latestNums.indexOf(v) >= 0 ? ' <span class="ft-tag">上期号</span>' : '';
+          return barRow(ballHtml(main, v) + tag, follow[v], followMax,
+            follow[v] + " 次 · " + pct(follow[v], followPairs) + "%");
+        }).join("") + '</div>';
+    if(main.positional){
+      html += '<div class="ft-sec"><div class="ft-sec-head"><span class="ft-sec-title">按位跟随</span>'
+        + '<span class="ft-sec-sub">各位上期数字之后，历史上最常跟的数字（全部历史）</span></div>'
+        + main.posNames.map(function(name, p){
+            var lv = main.get(latest)[p];
+            var cnt = {}, sample = 0;
+            main.pool.forEach(function(v){ cnt[v] = 0; });
+            for(var t=1;t<data.length;t++){
+              if(main.get(data[t-1])[p] === lv){ cnt[main.get(data[t])[p]]++; sample++; }
+            }
+            var top = main.pool.slice().sort(function(a,b){ return (cnt[b] - cnt[a]) || (a - b); }).slice(0, 3);
+            return '<div class="ft-row"><span>' + name + ' 上期 ' + lv + '（样本' + sample + '期）</span><b>'
+              + top.map(function(v){ return v + "(" + cnt[v] + "次)"; }).join("、") + '</b></div>';
+          }).join("") + '</div>';
+    }
+    html += '<div class="ft-sec"><div class="ft-sec-head"><span class="ft-sec-title">遗漏规律</span>'
+      + '<span class="ft-sec-sub">当前遗漏最久的号与历史纪录</span></div>'
+      + omitTop.map(function(v){
+          return '<div class="ft-row"><span>' + ballHtml(main, v) + ' 当前遗漏</span><b>' + st.omit[v]
+            + ' 期（历史最久 ' + st.maxOmit[v] + ' 期）</b></div>';
+        }).join("")
+      + '<div class="ft-row"><span>历史最久遗漏纪录</span><b>' + fmtN(main, histMaxV) + ' 曾遗漏 '
+      + st.maxOmit[histMaxV] + ' 期</b></div></div>';
+    var latestSum = sumOf(main.get(latest));
+    html += '<div class="ft-sec"><div class="ft-sec-head"><span class="ft-sec-title">和值与奇偶转移</span>'
+      + '<span class="ft-sec-sub">上期和值 ' + latestSum + '（' + (latestSum % 2 ? "单" : "双") + '），奇偶比 '
+      + latestOdd + ":" + (main.get(latest).length - latestOdd) + '</span></div>'
+      + '<div class="ft-row"><span>上期和值单 → 本期和值单</span><b>'
+      + (sumTrans.odd.n ? pct(sumTrans.odd.nextOdd, sumTrans.odd.n) + "%（" + sumTrans.odd.nextOdd + "/" + sumTrans.odd.n + "期）" : "—") + '</b></div>'
+      + '<div class="ft-row"><span>上期和值双 → 本期和值单</span><b>'
+      + (sumTrans.even.n ? pct(sumTrans.even.nextOdd, sumTrans.even.n) + "%（" + sumTrans.even.nextOdd + "/" + sumTrans.even.n + "期）" : "—") + '</b></div>'
+      + '<div class="ft-row"><span>上期同奇偶比后，本期最常见奇数个数</span><b>'
+      + (oddTransTop.length
+          ? oddTransTop.map(function(c){ return c + "个(" + oddTrans[c] + "期)"; }).join("、") + "，样本" + oddTransN + "期"
+          : "样本不足") + '</b></div></div>';
+    html += '<div class="nt-result"><div class="nt-result-main">规律小结</div>'
+      + '<div class="nt-result-sub">近' + st.n + '期平均每期重号 ' + (pairs ? (repeatTotal / pairs).toFixed(2) : "—")
+      + ' 个、邻号 ' + (pairs ? (neighborTotal / pairs).toFixed(2) : "—") + ' 个；跟随最强的是 '
+      + followTop.slice(0, 3).map(function(v){ return fmtN(main, v); }).join(" ")
+      + '；当前遗漏最久 ' + fmtN(main, omitTop[0]) + '（' + st.omit[omitTop[0]] + '期）。</div></div>'
+      + '<p class="nt-note">规律是历史统计的呈现，每期开奖相互独立、完全随机，过去的跟随和遗漏不改变下一期概率，仅供参考。理性购彩。</p>';
+    $("ntBody").innerHTML = html;
+    bindGames();
+    bindFtSeg(renderPattern);
+  }
+
   /* ---------- 历史开奖按日期查 ---------- */
   var histDate = "";
   function numText(g, d){
@@ -15490,6 +16295,10 @@ try{
     var inp = $("kl8PickInput"); if(inp) inp.value = kl.join(" ");
     note("checkCard-kl8", KL8);
   }
+  /* 预填后按新号码重新体检，输入框和下方结果保持一致 */
+  ["checkBtn","pl3CheckBtn","pl5CheckBtn","qxcCheckBtn","ssqCheckBtn","dltCheckBtn","qlcCheckBtn","kl8CheckBtn"].forEach(function(id){
+    var b=$(id); if(b) b.click();
+  });
 }catch(e){ /* 推荐填充失败不影响体检本身，保留原默认值 */ }
 })();
 </script>
@@ -15601,6 +16410,689 @@ if(btn) btn.addEventListener("click", function(){
     ta.remove();
   }
 });
+})();
+</script>
+
+<style>
+  /* ===== 历史开奖列表页（照截图：标题 + 历史开奖/历史期次页签 + 每期一卡，沿用深色酒红） ===== */
+  #histPage{position:fixed;inset:0;z-index:910;background:var(--bg);background:var(--ambient);display:flex;flex-direction:column}
+  .hp-top{flex:none;display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 10px) 12px 8px}
+  .hp-back{flex:none;width:38px;height:38px;border:0;background:transparent;color:var(--ink);font-size:30px;line-height:1;cursor:pointer;font-family:inherit;-webkit-tap-highlight-color:transparent}
+  .hp-back:active{opacity:.55}
+  .hp-title{flex:1;min-width:0;text-align:center;font-size:19px;font-weight:800;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hp-spacer{flex:none;width:38px}
+  .hp-tabs{flex:none;display:flex;border-bottom:1px solid var(--hair,rgba(150,95,55,.2))}
+  .hp-tab{flex:1;border:0;background:transparent;color:var(--ink);font-family:inherit;font-size:17px;font-weight:700;padding:12px 0 11px;cursor:pointer;position:relative;-webkit-tap-highlight-color:transparent}
+  .hp-tab.on{color:var(--red-text)}
+  .hp-tab.on::after{content:"";position:absolute;left:50%;transform:translateX(-50%);bottom:-1px;width:34px;height:3px;border-radius:2px;background:var(--red-text)}
+  .hp-note{flex:none;margin:0;padding:9px 16px 2px;font-size:12px;color:var(--muted);line-height:1.6}
+  .hp-scroll{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 14px calc(26px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .hp-list{max-width:720px;margin:0 auto}
+  .hp-card{background:linear-gradient(160deg,var(--card) 0%,var(--card2) 165%);border:1px solid var(--glass-line,var(--line));border-radius:18px;padding:16px 16px 15px;margin:0 0 13px;box-shadow:var(--shadow),inset 0 1px 0 var(--glass-hi,transparent);cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .hp-card.latest{border-color:rgba(217,164,65,.55)}
+  .hp-card.flash{animation:toolFlashFlat 1.7s ease}
+  .hp-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+  .hp-period{font-size:16px;font-weight:800;color:var(--ink);white-space:nowrap}
+  .hp-date{font-size:14px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+  .hp-date .sep{opacity:.55;margin:0 7px}
+  .hp-nums{display:flex;align-items:center;gap:10px;margin-top:13px}
+  .hp-balls{display:flex;flex-wrap:wrap;gap:7px;flex:1;min-width:0}
+  .hp-balls .kj-ball:not(.sm){width:min(42px,calc((100vw - 128px)/7));height:min(42px,calc((100vw - 128px)/7));font-size:min(18px,4.6vw)}
+  .hp-plain{display:flex;flex-wrap:wrap;gap:8px 19px;flex:1;min-width:0;font-size:22px;font-weight:800;line-height:1.25;font-variant-numeric:tabular-nums}
+  .hp-plain.dense{gap:6px 13px;font-size:19px}
+  .hp-plain .r{color:var(--red-text)}
+  .hp-plain .b{color:var(--blue)}
+  .hp-plain .g{color:var(--gold)}
+  .hp-arrow{flex:none;font-size:24px;line-height:1;color:var(--muted);opacity:.65;font-weight:600}
+  .hp-prize{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:15px;font-size:15px;color:var(--muted)}
+  .hp-prize b{color:var(--red-text);font-weight:800;font-variant-numeric:tabular-nums}
+  .hp-detail{margin-top:13px;padding-top:12px;border-top:1px dashed var(--line);font-size:13.5px;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px 20px}
+  .hp-detail b{color:var(--ink);font-variant-numeric:tabular-nums}
+  .hp-more{display:block;width:100%;max-width:720px;margin:2px auto 0;padding:13px;border:1px solid var(--glass-line,var(--line));border-radius:14px;background:linear-gradient(160deg,var(--card),var(--card2) 165%);color:var(--red-text);font-family:inherit;font-size:15px;font-weight:800;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .hp-more:active{opacity:.65}
+  .hp-search{max-width:720px;margin:0 auto 12px}
+  .hp-search input{width:100%;box-sizing:border-box;padding:11px 14px;font-size:16px}
+  .hp-row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:linear-gradient(160deg,var(--card) 0%,var(--card2) 165%);border:1px solid var(--glass-line,var(--line));border-radius:14px;padding:13px 15px;margin:0 0 9px;box-shadow:var(--shadow);cursor:pointer;font-family:inherit;color:var(--ink);-webkit-tap-highlight-color:transparent}
+  .hp-row:active{opacity:.7}
+  .hp-row .hp-period{font-size:15px}
+  .hp-row-nums{flex:1;min-width:0;font-size:14.5px;font-weight:800;color:var(--red-text);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hp-row-nums .b{color:var(--blue)}
+  .hp-row-nums .g{color:var(--gold)}
+  .hp-empty{text-align:center;color:var(--muted);padding:34px 0;font-size:14px}
+  .hist-list-btn{flex:none;border:1px solid rgba(217,164,65,.6);background:var(--gold-soft);color:var(--gold);border-radius:999px;padding:7px 15px;font-family:inherit;font-size:13.5px;font-weight:800;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .hist-list-btn:active{opacity:.65}
+  @media (max-width:430px){
+    .hp-card{padding:15px 14px 14px}
+    .hp-plain{gap:7px 15px;font-size:20px}
+    .hp-plain.dense{gap:5px 11px;font-size:17.5px}
+    .hp-date{font-size:13px}
+    .hp-period{font-size:15px}
+  }
+  @media (prefers-reduced-motion:reduce){.hp-card.flash{animation:none}}
+</style>
+<script>
+/* ===== 历史开奖列表页：八彩种通用，数据取站内已有全局，不改开奖数据 ===== */
+(function(){
+  var GAMES={
+    "3d":{name:"福彩3D",data:function(){return window.DRAWS;}},
+    "pl3":{name:"排列三",data:function(){return window.PL3;}},
+    "ssq":{name:"双色球",data:function(){return window.SSQ;}},
+    "kl8":{name:"快乐8",data:function(){return window.KL8;}},
+    "pl5":{name:"排列五",data:function(){return window.PL5;}},
+    "dlt":{name:"大乐透",data:function(){return window.DLT;}},
+    "qxc":{name:"七星彩",data:function(){return window.QXC;}},
+    "qlc":{name:"七乐彩",data:function(){return window.QLC;}}
+  };
+  var WEEK=["星期日","星期一","星期二","星期三","星期四","星期五","星期六"];
+  var PAGE=60;
+  var cur=null, tab="draws", shown=PAGE, query="";
+  function pad2(n){return (n<10?"0":"")+n;}
+  function $(id){return document.getElementById(id);}
+  /* 每期号码拆成 [{text,kind:red|blue|gold}]，与开奖页同一套红蓝规则 */
+  function numsOf(g,d){
+    var red=function(v){return{text:v,kind:"red"};};
+    if(g==="3d"||g==="pl3"||g==="pl5")return d.n.map(function(v){return red(String(v));});
+    if(g==="qxc")return d.n.map(function(v){return red(String(v));}).concat([{text:pad2(d.special),kind:"gold"}]);
+    if(g==="ssq")return d.red.map(function(v){return red(pad2(v));}).concat([{text:pad2(d.blue),kind:"blue"}]);
+    if(g==="dlt")return d.front.map(function(v){return red(pad2(v));}).concat(d.back.map(function(v){return{text:pad2(v),kind:"blue"};}));
+    if(g==="qlc")return d.n.map(function(v){return red(pad2(v));}).concat([{text:pad2(d.special),kind:"gold"}]);
+    return d.n.map(function(v){return red(pad2(v));});
+  }
+  function dateWeek(ds){
+    if(!ds)return "";
+    var p=ds.split("-"); if(p.length<3)return ds;
+    var dt=new Date(+p[0],+p[1]-1,+p[2]);
+    return ds+'<span class="sep">|</span>'+WEEK[dt.getDay()];
+  }
+  function sum(a){return a.reduce(function(x,y){return x+y;},0);}
+  function oddRatio(a){var o=a.filter(function(x){return x%2===1;}).length;return o+":"+(a.length-o);}
+  function zones(a,cuts){
+    var z=cuts.map(function(){return 0;}); z.push(0);
+    a.forEach(function(x){var i=0;while(i<cuts.length&&x>cuts[i])i++;z[i]++;});
+    return z.join(":");
+  }
+  function detailHTML(g,d){
+    var items=[];
+    function add(lab,val){items.push("<span>"+lab+" <b>"+val+"</b></span>");}
+    if(g==="3d"||g==="pl3"){
+      var c={}; d.n.forEach(function(x){c[x]=(c[x]||0)+1;});
+      var mx=Math.max.apply(null,Object.keys(c).map(function(k){return c[k];}));
+      add("和值",sum(d.n)); add("跨度",Math.max.apply(null,d.n)-Math.min.apply(null,d.n));
+      add("形态",mx===3?"豹子":mx===2?"组三":"组六"); add("奇偶比",oddRatio(d.n));
+      add("大小比",d.n.filter(function(x){return x>=5;}).length+":"+d.n.filter(function(x){return x<5;}).length);
+      var test=g==="3d"?window.SD_TEST:window.PL3_TEST;
+      if(test&&test[d.period]&&test[d.period].length)add("试机号（仅供参考）",test[d.period].join(""));
+    }else if(g==="pl5"){
+      add("和值",sum(d.n)); add("奇偶比",oddRatio(d.n));
+      add("大小比",d.n.filter(function(x){return x>=5;}).length+":"+d.n.filter(function(x){return x<5;}).length);
+    }else if(g==="qxc"){
+      add("前6位和值",sum(d.n)); add("奇偶比",oddRatio(d.n)); add("特别号",pad2(d.special));
+    }else if(g==="ssq"){
+      add("红球和值",sum(d.red)); add("跨度",d.red[5]-d.red[0]);
+      add("三区比",zones(d.red,[11,22])); add("奇偶比",oddRatio(d.red));
+    }else if(g==="dlt"){
+      add("前区和值",sum(d.front)); add("三区比",zones(d.front,[12,24])); add("奇偶比",oddRatio(d.front));
+    }else if(g==="qlc"){
+      add("基本号和值",sum(d.n)); add("三区比",zones(d.n,[10,20]));
+      add("奇偶比",oddRatio(d.n)); add("特别号",pad2(d.special));
+    }else{
+      add("和值",sum(d.n)); add("奇偶比",oddRatio(d.n)); add("四区比",zones(d.n,[20,40,60]));
+    }
+    return items.join("");
+  }
+  /* 一等奖注数 / 奖池：站内已有且期号对得上才显示，没有不编造 */
+  function prizeHTML(g,d){
+    var pool=window.POOL&&window.POOL[g];
+    if(!pool||String(pool.period)!==String(d.period))return "";
+    var left="",right="";
+    if(pool.firstPrize!=null&&pool.firstPrize!=="")left='<span>一等奖：<b>'+pool.firstPrize+'注</b></span>';
+    if(pool.amount)right='<span>奖池：<b>'+(pool.amount/100000000).toFixed(2)+'亿</b></span>';
+    if(!left&&!right)return "";
+    return '<div class="hp-prize">'+(left||"<span></span>")+right+"</div>";
+  }
+  function cardHTML(g,d,isLatest){
+    var nums=numsOf(g,d), body;
+    if(isLatest){
+      var sm=nums.length>10?" sm":"";
+      body='<div class="hp-balls">'+nums.map(function(b){
+        return '<span class="kj-ball'+sm+(b.kind==="red"?"":" "+b.kind)+'">'+b.text+"</span>";
+      }).join("")+"</div>";
+    }else{
+      body='<div class="hp-plain'+(nums.length>10?" dense":"")+'">'+nums.map(function(b){
+        return '<span class="'+(b.kind==="red"?"r":b.kind==="blue"?"b":"g")+'">'+b.text+"</span>";
+      }).join("")+"</div>";
+    }
+    return '<section class="hp-card'+(isLatest?" latest":"")+'" data-hp-period="'+d.period+'" role="button" tabindex="0" aria-expanded="false">'
+      +'<div class="hp-head"><span class="hp-period">第'+d.period+'期</span>'
+      +'<span class="hp-date">'+dateWeek(d.date)+"</span></div>"
+      +'<div class="hp-nums">'+body+'<span class="hp-arrow" aria-hidden="true">›</span></div>'
+      +(isLatest?prizeHTML(g,d):"")
+      +'<div class="hp-detail" hidden>'+detailHTML(g,d)+"</div></section>";
+  }
+  function rows(){
+    var data=GAMES[cur].data()||[];
+    return data.slice().reverse();
+  }
+  function render(){
+    var box=$("hpList"); if(!box||!cur)return;
+    var all=rows();
+    if(tab==="periods"){
+      var list=query?all.filter(function(d){return d.period.indexOf(query)>=0;}):all;
+      var part=list.slice(0,shown);
+      box.innerHTML=part.map(function(d){
+        var nums=numsOf(cur,d);
+        return '<button type="button" class="hp-row" data-hp-jump="'+d.period+'">'
+          +'<span class="hp-period">第'+d.period+'期</span>'
+          +'<span class="hp-row-nums">'+nums.map(function(b){
+              return b.kind==="red"?b.text:'<span class="'+(b.kind==="blue"?"b":"g")+'">'+b.text+"</span>";
+            }).join(" ")+"</span>"
+          +'<span class="hp-date">'+dateWeek(d.date)+"</span>"
+          +'<span class="hp-arrow" aria-hidden="true">›</span></button>';
+      }).join("")||'<p class="hp-empty">没有符合条件的期次</p>';
+      $("hpMore").hidden=list.length<=shown;
+      $("hpMore").textContent="加载更多期次（还剩 "+(list.length-shown)+" 期）";
+      return;
+    }
+    var part2=all.slice(0,shown);
+    box.innerHTML=part2.map(function(d,i){return cardHTML(cur,d,i===0);}).join("")
+      ||'<p class="hp-empty">暂无开奖数据</p>';
+    $("hpMore").hidden=all.length<=shown;
+    $("hpMore").textContent="加载更多（还剩 "+(all.length-shown)+" 期）";
+  }
+  function setTab(t){
+    tab=t; shown=PAGE;
+    $("hpTabDraws").classList.toggle("on",t==="draws");
+    $("hpTabPeriods").classList.toggle("on",t==="periods");
+    $("hpSearchWrap").hidden=t!=="periods";
+    render();
+    $("hpScroll").scrollTop=0;
+  }
+  function jumpTo(period){
+    var all=rows(), idx=-1;
+    for(var i=0;i<all.length;i++){if(all[i].period===period){idx=i;break;}}
+    if(idx<0)return;
+    tab="draws";
+    $("hpTabDraws").classList.add("on");
+    $("hpTabPeriods").classList.remove("on");
+    $("hpSearchWrap").hidden=true;
+    shown=Math.max(PAGE,Math.ceil((idx+1)/PAGE)*PAGE);
+    render();
+    var el=document.querySelector('[data-hp-period="'+period+'"]');
+    if(el){
+      el.scrollIntoView({block:"center"});
+      el.classList.add("flash");
+      setTimeout(function(){el.classList.remove("flash");},1800);
+    }
+  }
+  function build(){
+    if($("histPage"))return;
+    var page=document.createElement("div");
+    page.id="histPage"; page.hidden=true;
+    page.innerHTML=
+      '<div class="hp-top"><button type="button" class="hp-back" id="hpBack" aria-label="返回">‹</button>'
+      +'<span class="hp-title" id="hpTitle">开奖列表</span><span class="hp-spacer"></span></div>'
+      +'<div class="hp-tabs" role="tablist" aria-label="历史开奖">'
+      +'<button type="button" class="hp-tab on" id="hpTabDraws" role="tab">历史开奖</button>'
+      +'<button type="button" class="hp-tab" id="hpTabPeriods" role="tab">历史期次</button></div>'
+      +'<p class="hp-note">注：开奖结果来源于网络，仅供参考不作为兑奖依据。如有疑问，以福体彩官方数据为准。</p>'
+      +'<div class="hp-scroll" id="hpScroll">'
+      +'<div class="hp-search" id="hpSearchWrap" hidden><input type="text" id="hpSearch" inputmode="numeric" placeholder="搜期号，如 202614" aria-label="搜期号"></div>'
+      +'<div class="hp-list" id="hpList"></div>'
+      +'<button type="button" class="hp-more" id="hpMore" hidden>加载更多</button>'
+      +"</div>";
+    document.body.appendChild(page);
+    $("hpBack").addEventListener("click",closeHistList);
+    $("hpTabDraws").addEventListener("click",function(){setTab("draws");});
+    $("hpTabPeriods").addEventListener("click",function(){setTab("periods");});
+    $("hpMore").addEventListener("click",function(){shown+=PAGE;render();});
+    $("hpSearch").addEventListener("input",function(){query=this.value.trim();shown=PAGE;render();});
+    $("hpList").addEventListener("click",function(e){
+      var row=e.target.closest?e.target.closest("[data-hp-jump]"):null;
+      if(row){jumpTo(row.getAttribute("data-hp-jump"));return;}
+      var card=e.target.closest?e.target.closest(".hp-card"):null;
+      if(!card)return;
+      var det=card.querySelector(".hp-detail");
+      if(det){det.hidden=!det.hidden;card.setAttribute("aria-expanded",det.hidden?"false":"true");}
+    });
+    $("hpList").addEventListener("keydown",function(e){
+      if(e.key!=="Enter"&&e.key!==" ")return;
+      var card=e.target.closest?e.target.closest(".hp-card"):null;
+      if(card){e.preventDefault();card.click();}
+    });
+  }
+  function openHistList(g){
+    if(!GAMES[g])return;
+    build();
+    cur=g; tab="draws"; shown=PAGE; query="";
+    var s=$("hpSearch"); if(s)s.value="";
+    $("hpTitle").textContent=GAMES[g].name+"开奖列表";
+    $("hpTabDraws").classList.add("on");
+    $("hpTabPeriods").classList.remove("on");
+    $("hpSearchWrap").hidden=true;
+    render();
+    $("histPage").hidden=false;
+    document.body.classList.add("locked");
+    $("hpScroll").scrollTop=0;
+  }
+  function closeHistList(){
+    var p=$("histPage"); if(p)p.hidden=true;
+    document.body.classList.remove("locked");
+  }
+  window.openHistList=openHistList;
+  window.closeHistList=closeHistList;
+  /* 首页各彩种「历史开奖」区加一个开奖列表入口（原表格和搜索保留） */
+  var ORDER=["3d","pl3","ssq","kl8","pl5","dlt","qxc","qlc"];
+  var tools=document.querySelectorAll(".hist-tools");
+  for(var i=0;i<tools.length&&i<ORDER.length;i++){
+    (function(g,box){
+      var b=document.createElement("button");
+      b.type="button"; b.className="hist-list-btn"; b.textContent="开奖列表 ›";
+      b.addEventListener("click",function(){openHistList(g);});
+      box.appendChild(b);
+    })(ORDER[i],tools[i]);
+  }
+})();
+</script>
+
+<style>
+  /* ===== 查票票：开奖页顶部红色胶囊 + 扫票查奖页 ===== */
+  .kj-scan-btn{margin-left:auto;display:inline-flex;align-items:center;gap:6px;border:0;border-radius:999px;padding:8px 17px;background:linear-gradient(160deg,#f0443a,#c4001d 70%);color:#fff;font-family:inherit;font-size:15.5px;font-weight:900;letter-spacing:.04em;cursor:pointer;box-shadow:0 7px 16px rgba(196,0,29,.38),inset 0 1px 0 rgba(255,255,255,.4);-webkit-tap-highlight-color:transparent}
+  .kj-scan-btn svg{width:18px;height:18px;flex:none}
+  .kj-scan-btn:active{transform:scale(.96)}
+  #scanPage{position:fixed;inset:0;z-index:920;background:var(--bg);background:var(--ambient);display:flex;flex-direction:column}
+  .sp-scroll{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:6px 14px calc(28px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .sp-wrap{max-width:720px;margin:0 auto}
+  .sp-hero{border-radius:20px;padding:22px 18px 18px;margin:6px 0 14px;text-align:center;color:#fff;background:radial-gradient(ellipse 90% 130% at 50% -20%,rgba(255,190,90,.45),transparent 60%),linear-gradient(160deg,#a11220,#6d0a18 75%);box-shadow:var(--shadow-lg,var(--shadow)),inset 0 1px 0 rgba(255,255,255,.25)}
+  .sp-hero h2{margin:0;font-size:30px;font-weight:900;letter-spacing:.14em;text-shadow:0 2px 10px rgba(60,0,0,.45)}
+  .sp-hero p{margin:8px 0 0;font-size:13.5px;color:rgba(255,232,200,.92);line-height:1.65}
+  .sp-tips{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;margin:14px 2px 2px;text-align:left;font-size:13px;color:rgba(255,238,220,.95);line-height:1.55}
+  .sp-tips b{color:#ffd97a;margin-right:5px}
+  .sp-card{background:linear-gradient(160deg,var(--card) 0%,var(--card2) 165%);border:1px solid var(--glass-line,var(--line));border-radius:18px;padding:17px 16px;margin:0 0 13px;box-shadow:var(--shadow),inset 0 1px 0 var(--glass-hi,transparent)}
+  .sp-card h3{margin:0 0 6px;font-size:16.5px;font-weight:900}
+  .sp-sub{margin:0 0 13px;font-size:13px;color:var(--muted);line-height:1.65}
+  .sp-actions{display:flex;gap:10px;flex-wrap:wrap}
+  .sp-actions .btn{flex:1;min-width:140px}
+  .sp-status{margin:12px 0 0;font-size:13.5px;line-height:1.65;color:var(--muted)}
+  .sp-status.ok{color:var(--green);font-weight:700}
+  .sp-status.err{color:var(--red-text);font-weight:700}
+  .sp-cam{position:relative;margin-top:13px;border-radius:16px;overflow:hidden;background:#000;aspect-ratio:4/3}
+  .sp-cam video{width:100%;height:100%;object-fit:cover;display:block}
+  .sp-frame{position:absolute;inset:16% 9%;border:2px solid rgba(255,217,122,.9);border-radius:14px;box-shadow:0 0 0 999px rgba(0,0,0,.35);pointer-events:none}
+  .sp-preview{display:block;max-width:100%;max-height:300px;margin:13px auto 0;border-radius:14px}
+  .sp-raw{width:100%;box-sizing:border-box;margin-top:10px;padding:11px 13px;font-size:14px;line-height:1.6;word-break:break-all}
+  .sp-form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .sp-form .wide{grid-column:1/-1}
+  .sp-form label{display:block;font-size:13px;font-weight:700;color:var(--muted);margin:0 0 6px}
+  .sp-form select,.sp-form input[type="text"],.sp-form input[type="number"]{width:100%;box-sizing:border-box;padding:11px 12px;font-size:16px}
+  .sp-seg{display:flex;gap:2px;padding:3px;border-radius:12px;background:var(--card2)}
+  .sp-seg button{flex:1;border:0;background:transparent;color:var(--muted);border-radius:9px;padding:8px 4px;font-family:inherit;font-size:14.5px;font-weight:700;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .sp-seg button.on{background:var(--red-grad,linear-gradient(160deg,#a11220,#6d0a18));color:#fff}
+  .sp-check{width:100%;margin-top:15px;padding:13px;font-size:16.5px}
+  .sp-result{margin-top:15px;padding-top:14px;border-top:1px dashed var(--line)}
+  .sp-result:empty{display:none}
+  .sp-prize{font-size:21px;font-weight:900;color:var(--red-text)}
+  .sp-prize.none{color:var(--muted)}
+  .sp-amt{font-size:16px;font-weight:900;color:var(--gold);margin-left:10px}
+  .sp-detail{margin:9px 0 0;font-size:14px;line-height:1.85;color:var(--muted)}
+  .sp-detail b{color:var(--ink);font-variant-numeric:tabular-nums}
+  .sp-note{margin:14px 2px 0;font-size:12.5px;color:var(--muted);line-height:1.7;text-align:center}
+  @media (max-width:430px){.sp-hero h2{font-size:26px}.sp-form{grid-template-columns:1fr 1fr;gap:10px}}
+</style>
+<script>
+/* ===== 查票票 · 扫票查奖：相机/上传识别条码（本机处理不上传）+ 手动确认兜底 + 站内数据对奖 ===== */
+(function(){
+  var GAMES=[
+    {key:"3d",name:"福彩3D",data:function(){return window.DRAWS;}},
+    {key:"pl3",name:"排列三",data:function(){return window.PL3;}},
+    {key:"ssq",name:"双色球",data:function(){return window.SSQ;}},
+    {key:"kl8",name:"快乐8",data:function(){return window.KL8;}},
+    {key:"pl5",name:"排列五",data:function(){return window.PL5;}},
+    {key:"dlt",name:"大乐透",data:function(){return window.DLT;}},
+    {key:"qxc",name:"七星彩",data:function(){return window.QXC;}},
+    {key:"qlc",name:"七乐彩",data:function(){return window.QLC;}}
+  ];
+  function $(id){return document.getElementById(id);}
+  function pad2(n){return (n<10?"0":"")+n;}
+  function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");}
+  function fmt(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,",");}
+  var stream=null, scanTimer=0, detector=null, detectorTried=false;
+  function gameOf(k){for(var i=0;i<GAMES.length;i++)if(GAMES[i].key===k)return GAMES[i];return GAMES[0];}
+  function setStatus(text,kind){
+    var el=$("spStatus"); if(!el)return;
+    el.textContent=text||"";
+    el.className="sp-status"+(kind?" "+kind:"");
+  }
+  function getDetector(){
+    if(detectorTried)return Promise.resolve(detector);
+    detectorTried=true;
+    if(!("BarcodeDetector" in window))return Promise.resolve(null);
+    var make=function(formats){
+      try{detector=formats?new window.BarcodeDetector({formats:formats}):new window.BarcodeDetector();}
+      catch(e){detector=null;}
+      return detector;
+    };
+    if(window.BarcodeDetector.getSupportedFormats){
+      return window.BarcodeDetector.getSupportedFormats().then(function(f){
+        var want=["qr_code","code_128","code_39","ean_13","ean_8","upc_a","upc_e","itf","codabar","data_matrix","pdf417","aztec"];
+        var use=want.filter(function(x){return f.indexOf(x)>=0;});
+        return make(use.length?use:null);
+      }).catch(function(){return make(null);});
+    }
+    return Promise.resolve(make(null));
+  }
+  function onFound(raw,from){
+    stopCamera();
+    var box=$("spRawWrap"); box.hidden=false;
+    $("spRaw").value=raw;
+    setStatus("识别到票面条码内容（"+from+"），已填到下面待确认区。条码内容不等于投注号码，请对照票面核对彩种、期号和号码，确认无误再点查奖。","ok");
+    $("spManual").scrollIntoView({behavior:"smooth",block:"start"});
+  }
+  function stopCamera(){
+    if(scanTimer){clearInterval(scanTimer);scanTimer=0;}
+    if(stream){stream.getTracks().forEach(function(t){t.stop();});stream=null;}
+    var cam=$("spCam"); if(cam)cam.hidden=true;
+    var v=$("spVideo"); if(v)v.srcObject=null;
+    var b=$("spCamBtn"); if(b)b.textContent="打开相机扫票";
+  }
+  function startCamera(){
+    if(stream){stopCamera();setStatus("相机已关闭。可以上传票面照片，或在下面手动填写查奖。");return;}
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+      setStatus("当前浏览器不支持调用相机。请用「上传票面照片」，或在下面手动填写查奖。","err");
+      return;
+    }
+    setStatus("正在打开相机，请允许使用相机…");
+    navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"},audio:false}).then(function(s){
+      stream=s;
+      var cam=$("spCam"),v=$("spVideo");
+      cam.hidden=false; v.srcObject=s;
+      $("spCamBtn").textContent="关闭相机";
+      return v.play().catch(function(){});
+    }).then(function(){
+      if(!stream)return;
+      return getDetector().then(function(det){
+        if(!det){
+          setStatus("相机已打开，但当前浏览器不支持条码识别（BarcodeDetector），扫不出来不会假装成功。请拍下票面用「上传票面照片」，或在下面手动填写查奖。","err");
+          return;
+        }
+        setStatus("把票面条码/二维码完整放进框内，保持平整、光线充足，正在识别…");
+        var busy=false;
+        scanTimer=setInterval(function(){
+          if(busy||!stream)return;
+          busy=true;
+          det.detect($("spVideo")).then(function(codes){
+            busy=false;
+            if(codes&&codes.length&&codes[0].rawValue)onFound(codes[0].rawValue,"相机");
+          }).catch(function(){busy=false;});
+        },350);
+      });
+    }).catch(function(err){
+      stopCamera();
+      var denied=err&&(err.name==="NotAllowedError"||err.name==="SecurityError");
+      setStatus(denied
+        ?"相机被拒绝或当前环境不允许用相机。请在浏览器设置里允许相机后重试，或用「上传票面照片」/手动填写查奖。"
+        :"相机打不开（"+(err&&err.name?err.name:"未知原因")+"）。请用「上传票面照片」，或在下面手动填写查奖。","err");
+    });
+  }
+  function onPhoto(file){
+    if(!file)return;
+    stopCamera();
+    var url=URL.createObjectURL(file);
+    var img=$("spPreview");
+    img.src=url; img.hidden=false;
+    setStatus("照片只在本机处理，不会上传。正在识别票面条码…");
+    getDetector().then(function(det){
+      if(!det){
+        setStatus("当前浏览器不支持条码识别（BarcodeDetector），这张照片扫不出来。请对照票面在下面手动填写查奖。","err");
+        return;
+      }
+      var done=function(source){
+        det.detect(source).then(function(codes){
+          if(codes&&codes.length&&codes[0].rawValue)onFound(codes[0].rawValue,"照片");
+          else setStatus("没扫出来：照片里没识别到条码/二维码。请把票面拍平整、条码完整入框、光线充足再试，或在下面手动填写查奖。","err");
+        }).catch(function(){
+          setStatus("没扫出来：识别失败。请换一张更清晰的票面照片，或在下面手动填写查奖。","err");
+        });
+      };
+      if(window.createImageBitmap){
+        createImageBitmap(file).then(done).catch(function(){done(img);});
+      }else{
+        if(img.complete&&img.naturalWidth)done(img);
+        else img.onload=function(){done(img);};
+      }
+    });
+  }
+  function fillPeriods(){
+    var g=$("spGame").value, data=gameOf(g).data()||[];
+    $("spPeriod").innerHTML=data.slice().reverse().map(function(d){
+      return '<option value="'+d.period+'">第 '+d.period+' 期（'+d.date+'）</option>';
+    }).join("");
+    $("spPlayWrap").hidden=!(g==="3d"||g==="pl3");
+    $("spKl8Wrap").hidden=g!=="kl8";
+    var hint=window.__scfyWin&&window.__scfyWin.hint?window.__scfyWin.hint[g]:"";
+    $("spNums").placeholder=hint||"填票面号码";
+    $("spResult").innerHTML="";
+    $("spMsg").textContent="";
+  }
+  function ticketText(g,t){
+    if(g==="ssq")return t.red.slice().sort(function(a,b){return a-b;}).map(pad2).join(" ")+" + "+pad2(t.blue);
+    if(g==="dlt")return t.front.slice().sort(function(a,b){return a-b;}).map(pad2).join(" ")+" + "+t.back.slice().sort(function(a,b){return a-b;}).map(pad2).join(" ");
+    if(g==="qxc")return t.n.join("")+" + "+pad2(t.special);
+    if(g==="qlc"||g==="kl8")return t.n.slice().sort(function(a,b){return a-b;}).map(pad2).join(" ");
+    return t.n.join("");
+  }
+  function check(){
+    var msg=$("spMsg"),out=$("spResult");
+    msg.textContent="";msg.className="sp-status";
+    try{
+      var win=window.__scfyWin;
+      if(!win)throw new Error("对奖功能还没加载好，请刷新页面再试。");
+      var g=$("spGame").value, game=gameOf(g), data=game.data()||[];
+      var period=$("spPeriod").value;
+      var draw=null;
+      for(var i=0;i<data.length;i++)if(data[i].period===period){draw=data[i];break;}
+      if(!draw)throw new Error("站内数据里没有第 "+period+" 期，请换一期。");
+      var play=null;
+      if(g==="3d"||g==="pl3"){
+        var on=document.querySelector("#spPlay button.on");
+        play=on?on.getAttribute("data-v"):"直选";
+      }
+      if(g==="kl8")play=parseInt($("spKl8Play").value,10);
+      var mult=parseInt($("spMult").value,10);
+      if(!(mult>=1&&mult<=99))throw new Error("倍数填 1–99 的整数。");
+      var ticket=win.parseTicket(g,$("spNums").value,play);
+      var r=win.prizeFor(g,draw,ticket);
+      var amt="";
+      if(r.level&&r.amount==="浮动"){
+        amt="浮动奖，单注金额以官方公告为准";
+        var pool=window.POOL&&window.POOL[g];
+        if(pool&&String(pool.period)===String(draw.period)&&pool.amount)
+          amt+="（当期奖池约 "+(pool.amount/100000000).toFixed(2)+" 亿元，仅供参考）";
+      }else if(r.level&&r.amount!=null){
+        amt="奖金 "+fmt(Math.round(r.amount*mult*100)/100)+" 元"
+          +(mult>1?"（单注 "+fmt(r.amount)+" 元 × "+mult+" 倍）":"");
+      }
+      out.innerHTML='<div><span class="sp-prize'+(r.level?"":" none")+'">'
+        +(r.level?"恭喜，中了"+esc(r.level):"未中奖")+"</span>"
+        +(amt?'<span class="sp-amt">'+esc(amt)+"</span>":"")+"</div>"
+        +'<p class="sp-detail">'+esc(game.name)+" 第 "+draw.period+" 期（"+draw.date+"）"
+        +(play?" · "+esc(g==="kl8"?"选"+["一","二","三","四","五","六","七","八","九","十"][play-1]:play):"")
+        +(mult>1?" · "+mult+" 倍":"")+"<br>开奖号：<b>"+esc(win.drawText(g,draw))+"</b>"
+        +"<br>票面号：<b>"+esc(ticketText(g,ticket))+"</b>"
+        +"<br>"+esc(r.detail)
+        +(g==="dlt"&&r.level?"<br>按基本投注算，追加投注奖金另计。":"")
+        +"</p>";
+      out.scrollIntoView({behavior:"smooth",block:"nearest"});
+    }catch(err){
+      out.innerHTML="";
+      msg.textContent=err.message;msg.className="sp-status err";
+    }
+  }
+  function build(){
+    if($("scanPage"))return;
+    var page=document.createElement("div");
+    page.id="scanPage";page.hidden=true;
+    page.innerHTML=
+      '<div class="hp-top"><button type="button" class="hp-back" id="spBack" aria-label="返回">‹</button>'
+      +'<span class="hp-title">扫票查奖</span><span class="hp-spacer"></span></div>'
+      +'<div class="sp-scroll"><div class="sp-wrap">'
+      +'<div class="sp-hero"><h2>拍一拍 查中奖</h2>'
+      +"<p>照片只在本机处理，不会上传，请放心使用</p>"
+      +'<div class="sp-tips">'
+      +"<span><b>01</b>将彩票完整放入框内</span>"
+      +"<span><b>02</b>平整摆放，彩种、期次、号码完整无遮挡</span>"
+      +"<span><b>03</b>请勿使用涂改过的彩票</span>"
+      +"<span><b>04</b>保持合适的光线亮度</span>"
+      +"</div>"
+      +"<p>支持福彩3D / 排列三 / 双色球 / 快乐8 / 排列五 / 大乐透 / 七星彩 / 七乐彩</p></div>"
+      +'<section class="sp-card"><h3>扫票</h3>'
+      +'<p class="sp-sub">用相机对准票面条码/二维码，或上传票面照片。能识别时内容会填到待确认区；扫不出来会明确告诉你，不会假装识别成功。</p>'
+      +'<div class="sp-actions"><button type="button" class="btn primary" id="spCamBtn">打开相机扫票</button>'
+      +'<button type="button" class="btn ghost" id="spPhotoBtn">上传票面照片</button></div>'
+      +'<input type="file" id="spFile" accept="image/*" hidden>'
+      +'<div class="sp-cam" id="spCam" hidden><video id="spVideo" playsinline muted></video><div class="sp-frame"></div></div>'
+      +'<img class="sp-preview" id="spPreview" alt="票面照片预览" hidden>'
+      +'<p class="sp-status" id="spStatus" aria-live="polite"></p>'
+      +'<div id="spRawWrap" hidden><label for="spRaw" style="display:block;margin-top:13px;font-size:13px;font-weight:700;color:var(--muted)">待确认区（识别到的条码内容）</label>'
+      +'<textarea class="sp-raw" id="spRaw" rows="3" readonly></textarea></div>'
+      +"</section>"
+      +'<section class="sp-card" id="spManual"><h3>确认票面信息</h3>'
+      +'<p class="sp-sub">对照票面核对彩种、期号和号码再查奖；扫不出来时直接在这里手动填写。</p>'
+      +'<div class="sp-form">'
+      +'<div><label for="spGame">彩种</label><select id="spGame">'
+      +GAMES.map(function(g){return '<option value="'+g.key+'">'+g.name+"</option>";}).join("")
+      +"</select></div>"
+      +'<div><label for="spPeriod">期号</label><select id="spPeriod"></select></div>'
+      +'<div id="spPlayWrap"><label>玩法</label><div class="sp-seg" id="spPlay">'
+      +["直选","组三","组六"].map(function(p,i){return '<button type="button" data-v="'+p+'"'+(i===0?' class="on"':"")+">"+p+"</button>";}).join("")
+      +"</div></div>"
+      +'<div id="spKl8Wrap" hidden><label for="spKl8Play">玩法</label><select id="spKl8Play">'
+      +[1,2,3,4,5,6,7,8,9,10].map(function(p){return '<option value="'+p+'"'+(p===5?" selected":"")+">选"+["一","二","三","四","五","六","七","八","九","十"][p-1]+"</option>";}).join("")
+      +"</select></div>"
+      +'<div><label for="spMult">倍数</label><input type="number" id="spMult" value="1" min="1" max="99" inputmode="numeric"></div>'
+      +'<div class="wide"><label for="spNums">票面号码</label><input type="text" id="spNums" inputmode="numeric" autocomplete="off"></div>'
+      +"</div>"
+      +'<button type="button" class="btn primary sp-check" id="spCheck">查奖</button>'
+      +'<p class="sp-status" id="spMsg" aria-live="polite"></p>'
+      +'<div class="sp-result" id="spResult"></div>'
+      +"</section>"
+      +'<p class="sp-note">本工具仅为辅助工具，对验奖准确性不做保证。开奖结果仅供参考、不作兑奖依据，中奖情况以福体彩官方公告及兑奖结果为准。</p>'
+      +"</div></div>";
+    document.body.appendChild(page);
+    $("spBack").addEventListener("click",closeScan);
+    $("spCamBtn").addEventListener("click",startCamera);
+    $("spPhotoBtn").addEventListener("click",function(){$("spFile").click();});
+    $("spFile").addEventListener("change",function(){onPhoto(this.files&&this.files[0]);this.value="";});
+    $("spGame").addEventListener("change",fillPeriods);
+    $("spPlay").addEventListener("click",function(e){
+      var b=e.target.closest?e.target.closest("button"):null;if(!b)return;
+      Array.prototype.forEach.call(this.querySelectorAll("button"),function(x){x.classList.remove("on");});
+      b.classList.add("on");
+    });
+    $("spCheck").addEventListener("click",check);
+    $("spNums").addEventListener("keydown",function(e){if(e.key==="Enter")check();});
+    document.addEventListener("visibilitychange",function(){if(document.hidden)stopCamera();});
+  }
+  function openScan(){
+    build();
+    fillPeriods();
+    $("scanPage").hidden=false;
+    document.body.classList.add("locked");
+    var sc=document.querySelector("#scanPage .sp-scroll");if(sc)sc.scrollTop=0;
+  }
+  function closeScan(){
+    stopCamera();
+    var p=$("scanPage");if(p)p.hidden=true;
+    document.body.classList.remove("locked");
+  }
+  window.openScanTicket=openScan;
+  var btn=$("kjScanBtn");
+  if(btn)btn.addEventListener("click",openScan);
+})();
+</script>
+
+<script>
+/* ===== 开奖页：八彩种最新开奖 + 工具入口，数据取站内已有全局 ===== */
+(function(){
+  var GAMES=[
+    {key:"3d",name:"福彩3D",data:function(){return window.DRAWS;}},
+    {key:"pl3",name:"排列三",data:function(){return window.PL3;}},
+    {key:"ssq",name:"双色球",data:function(){return window.SSQ;}},
+    {key:"kl8",name:"快乐8",data:function(){return window.KL8;}},
+    {key:"pl5",name:"排列五",data:function(){return window.PL5;}},
+    {key:"dlt",name:"大乐透",data:function(){return window.DLT;}},
+    {key:"qxc",name:"七星彩",data:function(){return window.QXC;}},
+    {key:"qlc",name:"七乐彩",data:function(){return window.QLC;}}
+  ];
+  function pad2(n){return (n<10?"0":"")+n;}
+  function ballsOf(g,d){
+    var red=function(v){return{text:v,kind:"red"};};
+    if(g.key==="3d"||g.key==="pl3"||g.key==="pl5")return d.n.map(function(v){return red(String(v));});
+    if(g.key==="qxc")return d.n.map(function(v){return red(String(v));}).concat([{text:pad2(d.special),kind:"gold"}]);
+    if(g.key==="ssq")return d.red.map(function(v){return red(pad2(v));}).concat([{text:pad2(d.blue),kind:"blue"}]);
+    if(g.key==="dlt")return d.front.map(function(v){return red(pad2(v));}).concat(d.back.map(function(v){return{text:pad2(v),kind:"blue"};}));
+    if(g.key==="qlc")return d.n.map(function(v){return red(pad2(v));}).concat([{text:pad2(d.special),kind:"gold"}]);
+    return d.n.map(function(v){return red(pad2(v));});
+  }
+  var WEEK=["周日","周一","周二","周三","周四","周五","周六"];
+  function dateText(ds){
+    if(!ds)return "";
+    var p=ds.split("-"); if(p.length<3)return ds;
+    var dt=new Date(+p[0],+p[1]-1,+p[2]);
+    return p[0].slice(2)+"-"+p[1]+"-"+p[2]+" "+WEEK[dt.getDay()];
+  }
+  var TOOLS=[["历史开奖","history"],["走势图","trend"],["模拟选号","sim"],["奖金计算器","calc"],
+             ["号码体检","check"],["中奖查询","win"],["幸运选号","lucky"],["更多工具","more"]];
+  function render(){
+    var box=document.getElementById("kjList"); if(!box)return;
+    var html="";
+    GAMES.forEach(function(g){
+      var d=g.data(); if(!d||!d.length)return;
+      var last=d[d.length-1];
+      var balls=ballsOf(g,last);
+      var sm=balls.length>10?" sm":"";
+      html+='<section class="kj-card" data-kj="'+g.key+'">'
+        +'<div class="kj-head"><span class="kj-name">'+g.name+'</span>'
+        +'<span class="kj-period">'+last.period+'期</span>'
+        +'<span class="kj-date">· '+dateText(last.date)+'</span></div>'
+        +'<div class="kj-balls">'+balls.map(function(b){
+            return '<span class="kj-ball'+sm+(b.kind==="red"?"":" "+b.kind)+'">'+b.text+'</span>';
+          }).join("")+'</div>'
+        +'<div class="kj-tools">'+TOOLS.map(function(t){
+            return '<button type="button" class="kj-tool" data-kj-tool="'+t[1]+'" data-kj-game="'+g.key+'">'+t[0]+' ›</button>';
+          }).join("")+'</div></section>';
+    });
+    box.innerHTML=html;
+  }
+  function goHomeSection(g,sectionId){
+    if(typeof showMainView==="function")showMainView("home");
+    var tab=document.querySelector('#gameTabs button[data-g="'+g+'"]');
+    if(tab)tab.click();
+    if(sectionId)setTimeout(function(){
+      var el=document.getElementById(sectionId);
+      if(el)el.scrollIntoView({behavior:"smooth",block:"start"});
+    },120);
+  }
+  function goTools(g,openSim){
+    if(typeof showMainView==="function")showMainView("tools");
+    var chip=document.querySelector('#toolGames button[data-tg="'+g+'"]');
+    if(chip)chip.click();
+    if(openSim){
+      var sim=document.getElementById("toolSim");
+      if(sim)sim.click();
+    }
+  }
+  document.addEventListener("click",function(e){
+    var b=e.target.closest?e.target.closest("[data-kj-tool]"):null;
+    if(!b)return;
+    var t=b.getAttribute("data-kj-tool"), g=b.getAttribute("data-kj-game");
+    if(t==="history"){ if(typeof openHistList==="function")openHistList(g); return; }
+    if(t==="trend"){ if(typeof openTrend==="function")openTrend(g); return; }
+    if(t==="more"){ goTools(g,false); return; }
+    if(t==="sim"){ goTools(g,true); return; }
+    var map={calc:"calcCard-",check:"checkCard-",win:"winCard-",lucky:"luckyCard-"};
+    goHomeSection(g,map[t]?map[t]+g:null);
+  });
+  render();
 })();
 </script>
 </body>
