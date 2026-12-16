@@ -11,7 +11,8 @@
 - 把新行追加进 index.html 对应的 JS 数据数组，并同步更新该彩种
   “更新至”文案、数据范围期号、数据注释里的期数范围 / 总期数 / 截至日期
   （文案更新失败只警告，不回滚已追加的数据行）；
-- 福彩3D / 排列三另外从乐彩网 17500 试机号工具页同步试机号到 SD_TEST / PL3_TEST
+- 福彩3D / 排列三另外从乐彩网 17500 试机号页（/chart/3d-sjh.html、/chart/pl3-sjh.html）
+  同步试机号到 SD_TEST / PL3_TEST
   （只保留最近 30 期；试机号各站不一致、无官方源，页面已标注「试机号（神彩飞扬）仅供参考」；
   傍晚时段（北京时间 16:30-19:00）Actions 也会跑本脚本，试机号一出即同步，
   未开奖期数不会被误加——开奖号码为 -- 的行一律跳过）；
@@ -46,8 +47,8 @@ UA_MOBILE = {'User-Agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS 
 
 # draw: (hour, minute) 北京时间；weekdays: Python weekday，Mon=0；None 表示每天
 # anchor: 页面里该彩种 desc 文案之前最近的唯一 id，用来定位“更新至”文案
-# test_array / test_urls: 试机号对象名与乐彩网 17500 试机号工具页候选地址（仅福彩3D / 排列三，
-# 按序尝试，第一个能解析出试机号行的为准；工具页命名规律见 qlc-allm / kl8-allm）
+# test_array / test_urls: 试机号对象名与乐彩网 17500 试机号页地址（仅福彩3D / 排列三，
+# 2026-12-16 站内导航实测的真实地址；此前猜的 /tool/*-allm.html 全是 404）
 TYPES = {
     'sd': {
         'name': '福彩3D', 'array': 'RAW', 'anchor': 'id="history"',
@@ -55,9 +56,7 @@ TYPES = {
         'primary': 'https://kjh.81888.cn/kjih/fcsd/300.html',
         'check': 'https://m.500.com/info/kaijiang/sd/',
         'test_array': 'SD_TEST',
-        'test_urls': ['https://www.17500.cn/tool/three-allm.html',
-                      'https://www.17500.cn/tool/3d-allm.html',
-                      'https://www.17500.cn/tool/sd-allm.html'],
+        'test_urls': ['https://www.17500.cn/chart/3d-sjh.html'],
     },
     'ssq': {
         'name': '双色球', 'array': 'SSQ_RAW', 'anchor': 'id="ssqCheckOut"',
@@ -80,9 +79,7 @@ TYPES = {
         'primary': 'https://kjh.81888.cn/kjih/tcp3/300.html',
         'check': 'https://m.500.com/info/kaijiang/pls/',
         'test_array': 'PL3_TEST',
-        'test_urls': ['https://www.17500.cn/tool/pl3-allm.html',
-                      'https://www.17500.cn/tool/pls-allm.html',
-                      'https://www.17500.cn/tool/p3-allm.html'],
+        'test_urls': ['https://www.17500.cn/chart/pl3-sjh.html'],
     },
     'plw': {
         'name': '排列五', 'array': 'PL5_RAW', 'anchor': 'id="pl5CheckOut"',
@@ -190,15 +187,32 @@ def parse_81888(html):
 
 
 def parse_17500_test(html):
-    """解析乐彩网 17500 试机号工具页，返回 [(7位期号, [d,d,d])]（页面顺序，最新在前）。
+    """解析乐彩网 17500 试机号页，返回 [(7位期号, [d,d,d])]（页面顺序）。
 
-    工具页每期一块：期号 日期 开奖号（或待开奖） 开 开机号 试 试机号 金 金码
-    关 关注码 对 对应码。只取「试」后面紧跟的 3 位数字，绝不取开机号/金码/关注码；
-    试机号还没公布（试 后无 3 位数字）的期跳过。
+    真实地址（2026-12-16 站内导航实测）：福彩3D /chart/3d-sjh.html、
+    排列三 /chart/pl3-sjh.html。表格每行：期号 开奖日期 星期几
+    试机号码（3位，数字间可能有空格） 和 跨 奖号号码 和 跨 …，
+    试机号约开奖日 17:00 公布，未开奖期奖号列为空。
+    只取日期+星期后紧跟的试机号码，并用其后的和/跨校验，校验不过就跳过，
+    绝不把奖号当试机号。旧的「试」标记格式保留作兜底。
     """
     text = re.sub(r'\s+', ' ', _strip_tags(html))
     rows = []
     seen = set()
+    chart = re.compile(
+        r'(20\d{5})\s+\d{4}-\d{2}-\d{2}\s+周[一二三四五六日天]\s+'
+        r'(\d)\s*(\d)\s*(\d)(?!\d)\s+(\d{1,2})\s+(\d)(?!\d)')
+    for m in chart.finditer(text):
+        period = m.group(1)
+        if period in seen:
+            continue
+        nums = [int(m.group(2)), int(m.group(3)), int(m.group(4))]
+        if sum(nums) != int(m.group(5)) or max(nums) - min(nums) != int(m.group(6)):
+            continue
+        seen.add(period)
+        rows.append((period, nums))
+    if rows:
+        return rows
     for m in re.finditer(r'(20\d{5})\b(.{0,160}?)(?=20\d{5}\b|$)', text):
         period, block = m.group(1), m.group(2)
         if period in seen:
