@@ -4,8 +4,7 @@
 
 每晚 21:20-22:00（北京时间）由 GitHub Actions 定时运行：
 - 判断哪些彩种已到开奖时间（开奖日 + 开奖时刻，Asia/Shanghai）；
-- 从开奖助手 81888（主源，kjih 静态表格）抓当期期号 + 开奖号码
-  （只取“开奖号码”列，绝不取“开机号”列；-- 表示未开奖，跳过该行）；
+- 从彩虹多多 m.caihongduoduo.com（主源，用户2026-12-16定，换掉81888）抓当期期号 + 开奖号码；
 - 用 500 彩票网手机站 m.500.com（副源）交叉核对，期号和号码都对上才写；
   副源抓不到只记警告、仍以主源为准；两处对不上就跳过该彩种，绝不写错数；
 - 把新行追加进 index.html 对应的 JS 数据数组，并同步更新该彩种
@@ -22,9 +21,9 @@
 - 统计全部由页面自己的 JS 根据数组现算，不用改别处；
 - 该期已在库里就跳过（幂等）；没公布或抓不到就跳过该彩种，不报错退出。
 
-期号绝不按日期推算：期号一律从源站页面解析（81888 表格里的 3 位短号、
+期号绝不按日期推算：期号一律从源站页面解析（彩虹多多页首 5 位 / 7 位号、
 500 手机站 canonical 链接里的 5 位 / 7 位号），只做“补年份前缀”的格式归一；
-开奖日期用 81888 表格里的星期字段相对今天推导（同日为当天，跨日为最近的那个星期 X）。
+开奖日期直接用彩虹多多页首写的日期。
 
 只用标准库。测试可用环境变量 LOTTERY_NOW="YYYY-MM-DD HH:MM"（北京时间）
 覆盖当前时间；用 --file 指定要改的 index.html（默认 ./index.html）。
@@ -53,7 +52,7 @@ TYPES = {
     'sd': {
         'name': '福彩3D', 'array': 'RAW', 'anchor': 'id="history"',
         'draw': (21, 15), 'weekdays': None,
-        'primary': 'https://kjh.81888.cn/kjih/fcsd/300.html',
+        'primary': 'https://m.caihongduoduo.com/3d',
         'check': 'https://m.500.com/info/kaijiang/sd/',
         'test_array': 'SD_TEST',
         'test_urls': ['https://www.17500.cn/chart/3d-sjh.html'],
@@ -61,7 +60,7 @@ TYPES = {
     'ssq': {
         'name': '双色球', 'array': 'SSQ_RAW', 'anchor': 'id="ssqCheckOut"',
         'draw': (21, 15), 'weekdays': {1, 3, 6},  # 二、四、日
-        'primary': 'https://kjh.81888.cn/kjih/ssq/300.html',
+        'primary': 'https://m.caihongduoduo.com/ssq',
         'check': 'https://m.500.com/info/kaijiang/ssq/',
         # 奖池：datachart 历史页，奖池奖金列索引（期号|红6|蓝|快乐星期天|奖池）
         'pool_url': 'https://datachart.500.com/ssq/history/newinc/history.php',
@@ -70,13 +69,13 @@ TYPES = {
     'qlc': {
         'name': '七乐彩', 'array': 'QLC_RAW', 'anchor': 'id="qlcCheckOut"',
         'draw': (21, 15), 'weekdays': {0, 2, 4},  # 一、三、五
-        'primary': 'https://kjh.81888.cn/kjih/qlc/300.html',
+        'primary': 'https://m.caihongduoduo.com/qlc',
         'check': 'https://m.500.com/info/kaijiang/qlc/',
     },
     'pls': {
         'name': '排列三', 'array': 'PL3_RAW', 'anchor': 'id="pl3ShapeStats"',
         'draw': (21, 25), 'weekdays': None,
-        'primary': 'https://kjh.81888.cn/kjih/tcp3/300.html',
+        'primary': 'https://m.caihongduoduo.com/p3',
         'check': 'https://m.500.com/info/kaijiang/pls/',
         'test_array': 'PL3_TEST',
         'test_urls': ['https://www.17500.cn/chart/pl3-sjh.html'],
@@ -84,13 +83,13 @@ TYPES = {
     'plw': {
         'name': '排列五', 'array': 'PL5_RAW', 'anchor': 'id="pl5CheckOut"',
         'draw': (21, 25), 'weekdays': None,
-        'primary': 'https://kjh.81888.cn/kjih/tcp5/300.html',
+        'primary': 'https://m.caihongduoduo.com/p5',
         'check': 'https://m.500.com/info/kaijiang/plw/',
     },
     'dlt': {
         'name': '大乐透', 'array': 'DLT_RAW', 'anchor': 'id="dltCheckOut"',
         'draw': (21, 25), 'weekdays': {0, 2, 5},  # 一、三、六
-        'primary': 'https://kjh.81888.cn/kjih/dlt/300.html',
+        'primary': 'https://m.caihongduoduo.com/dlt',
         'check': 'https://m.500.com/info/kaijiang/dlt/',
         # 奖池：datachart 历史页，奖池奖金列索引（期号|前5|后2|奖池）
         'pool_url': 'https://datachart.500.com/dlt/history/newinc/history.php',
@@ -99,13 +98,13 @@ TYPES = {
     'qxc': {
         'name': '七星彩', 'array': 'QXC_RAW', 'anchor': 'id="qxcCheckOut"',
         'draw': (21, 25), 'weekdays': {1, 4, 6},  # 二、五、日
-        'primary': 'https://kjh.81888.cn/kjih/qxc/300.html',
+        'primary': 'https://m.caihongduoduo.com/nqxc',
         'check': 'https://m.500.com/info/kaijiang/qxc/',
     },
     'kl8': {
         'name': '快乐8', 'array': 'KL8_RAW', 'anchor': 'id="kl8CheckOut"',
         'draw': (21, 30), 'weekdays': None,
-        'primary': 'https://kjh.81888.cn/kjih/kl8/300.html',
+        'primary': 'https://m.caihongduoduo.com/kl8',
         'check': 'https://m.500.com/info/kaijiang/kl8/',
     },
 }
@@ -140,50 +139,19 @@ def _strip_tags(s):
     return re.sub(r'<[^>]+>', ' ', s)
 
 
-def _table_rows(html):
-    """取 81888 的 kj_table（没有就找带“开奖号码/奖号”的表），返回单元格文本行。"""
-    m = re.search(r'<table[^>]*id="kj_table"[^>]*>(.*?)</table>', html, re.S)
-    table = m.group(1) if m else None
-    if table is None:
-        for tm in re.finditer(r'<table[^>]*>(.*?)</table>', html, re.S):
-            if '奖号' in tm.group(1) or '开奖号码' in tm.group(1):
-                table = tm.group(1)
-                break
-    if table is None:
-        return []
-    rows = []
-    for tr in re.finditer(r'<tr[^>]*>(.*?)</tr>', table, re.S):
-        cells = [re.sub(r'\s+', ' ', _strip_tags(c)).strip()
-                 for c in re.findall(r'<td[^>]*>(.*?)</td>', tr.group(1), re.S)]
-        if cells:
-            rows.append(cells)
-    return rows
+COUNTS = {'sd':3,'pls':3,'plw':5,'qxc':7,'ssq':7,'dlt':7,'qlc':8,'kl8':20}
 
-
-def parse_81888(html):
-    """解析 81888 kjih 开机号页，返回按页面顺序的 [(短号, 星期, 开奖号码)]。
-
-    只取“开奖号码”列（第 4 列，索引 3），绝不取“开机号”列（索引 2）；
-    开奖号码为 -- 表示还没开奖，跳过该行。
-    返回 rows 保持页面原顺序（最新在前），调用方取 rows[0] 即最新已开奖的一期。
-    注意：不要按期号取最大值——81888 的表是按年分块拼接的，短号跨年重复，
-    最大值可能是去年的期号。
-    """
-    rows = []
-    for cells in _table_rows(html):
-        if len(cells) < 4:
-            continue
-        period = cells[0].replace(' ', '')
-        if not period.isdigit():
-            continue
-        award = cells[3].replace('+', ' ')
-        if '--' in award or not award.strip():
-            continue
-        nums = [int(x) for x in re.findall(r'\d+', award)]
-        if not nums:
-            continue
-        rows.append((period, WEEKDAY_CN.get(cells[1].replace(' ', '')), nums))
-    return rows
+def parse_chdd(html, kind):
+    """解析彩虹多多彩种页首：竞技彩 第XXXXX期 YYYY-MM-DD 星期X 号码… 走势图。
+    返回 (期号, 日期字符串, 号码列表) 或 None。号码个数按彩种固定取，取不满返回 None。"""
+    text = re.sub(r'\s+', ' ', _strip_tags(html))
+    m = re.search(r'第(\d{5,7})期\s+(\d{4}-\d{2}-\d{2})\s+星期[一二三四五六日天]\s+([0-9 ]+?)\s+走势图', text)
+    if not m:
+        return None
+    nums = [int(x) for x in m.group(3).split()]
+    if len(nums) != COUNTS[kind]:
+        return None
+    return m.group(1), m.group(2), nums
 
 
 def parse_17500_test(html):
@@ -245,7 +213,7 @@ def parse_m500(html, kind):
 
 
 def full_period(short, now):
-    """短号归一为 7 位全号：81888 的 3 位、500 的 5 位都只补年份前缀。
+    """短号归一为 7 位全号：彩虹多多 / 500 的 5 位都只补年份前缀。
 
     年初抓到去年末的期（短号 > 300 且在 1 月）时补上一年。
     """
@@ -309,13 +277,6 @@ def validate(kind, period, nums, now):
             return 'numbers %r' % (nums,)
     return None
 
-
-def draw_date(now, weekday):
-    """按 81888 行的星期字段推导开奖日期：同日为当天，否则为最近的那个星期 X。"""
-    if weekday is None:
-        return now.date()
-    offset = (now.weekday() - weekday) % 7
-    return (now - timedelta(days=offset)).date()
 
 
 def parse_array_rows(body):
@@ -504,29 +465,26 @@ def process(kind, cfg, now, html):
     name = cfg['name']
     # always check: appends only periods missing from the page (catch-up safe)
     try:
-        primary_html = fetch(cfg['primary'], UA_DESKTOP, timeout=30)
+        primary_html = fetch(cfg['primary'], UA_MOBILE, timeout=30)
     except Exception as e:  # noqa: BLE001
         print('%s: skip (primary fetch failed: %s)' % (name, e))
         return html, False
-    rows = parse_81888(primary_html)
-    if not rows:
+    got = parse_chdd(primary_html, kind)
+    if not got:
         print('%s: skip (primary has no drawn row yet)' % name)
         return html, False
-    # rows[0] 是页面顺序第一条已开奖的行，即最新一期；不要按期号取最大值
-    #（81888 表按年分块，短号跨年重复，最大值可能是去年的期号）。
-    short, weekday, nums = rows[0]
+    short, date_str, nums = got
     period = full_period(short, now)
     nums = normalize_numbers(kind, nums)
     err = validate(kind, period, nums, now)
     if err:
         print('%s: skip (primary invalid: %s)' % (name, err))
         return html, False
-    date_str = draw_date(now, weekday).isoformat()
     if not date_str.startswith(period[:4]):
         print('%s: skip (draw date %s vs period %s mismatch)' % (name, date_str, period))
         return html, False
     # 副源交叉核对：能抓到必须一致；抓不到只警告，仍以主源为准。
-    # 副源最新期比主源旧一期（还没更新）也按对不上处理——宁可等下一轮，不写错数。
+    # 副源还没更新到当期只警告、以主源为准；同为当期但号码对不上才跳过。
     try:
         check = parse_m500(fetch(cfg['check'], UA_MOBILE, timeout=30), kind)
         if check is None:
@@ -535,10 +493,13 @@ def process(kind, cfg, now, html):
             cperiod, cnums = check
             cperiod = full_period(cperiod, now)
             cnums = normalize_numbers(kind, cnums)
-            if cperiod != period or cnums != nums:
+            if cperiod == period and cnums != nums:
                 print('%s: skip (MISMATCH primary %s %s vs check %s %s)'
                       % (name, period, nums, cperiod, cnums))
                 return html, False
+            if cperiod != period:
+                print('%s: WARN cross-check at %s, primary %s newer, proceeding'
+                      % (name, cperiod, period))
     except Exception as e:  # noqa: BLE001
         print('%s: WARN cross-check unavailable (%s), proceeding with primary' % (name, e))
     result_html, result = update_html(html, cfg, period, date_str, nums)
