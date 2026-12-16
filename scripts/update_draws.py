@@ -5,8 +5,16 @@
 每晚 21:20-22:00（北京时间）由 GitHub Actions 定时运行：
 - 判断哪些彩种已到开奖时间（开奖日 + 开奖时刻，Asia/Shanghai）；
 - 从彩虹多多 m.caihongduoduo.com（主源，用户2026-12-16定，换掉81888）抓当期期号 + 开奖号码；
-- 用 500 彩票网手机站 m.500.com（副源）交叉核对，期号和号码都对上才写；
-  副源抓不到只记警告、仍以主源为准；两处对不上就跳过该彩种，绝不写错数；
+- 用 500 彩票网手机站 m.500.com（副源）交叉核对；
+- 第三备用源为官方接口（福彩 cwl.gov.cn / 体彩 sporttery.cn，2026-12-17 加）：
+  三源投票，任意两源期号+号码一致才写；主源挂掉时副源+官方一致也能补上；
+  主源与副源同为当期但号码冲突时由官方裁决；三源互不一致或只有非主源
+  单源时跳过该彩种，绝不写错数。副源/官方都抓不到时仍以主源为准（旧行为）；
+- 失败报警：每轮写 update-status.json（可用 LOTTERY_STATUS_FILE 改路径），
+  开奖后 45 分钟页面仍缺当期、或三源冲突时打印 ::error:: 标注（GitHub
+  Actions 界面红字）并在状态文件标 alert。默认仍退出 0，保证 Actions 后面的
+  提交步能把已更新的彩种推上去；本地/定时核对可设 LOTTERY_FAIL_ON_ALERT=1
+  让报警时退出码为 2。
 - 把新行追加进 index.html 对应的 JS 数据数组，并同步更新该彩种
   “更新至”文案、数据范围期号、数据注释里的期数范围 / 总期数 / 截至日期
   （文案更新失败只警告，不回滚已追加的数据行）；
@@ -29,6 +37,7 @@
 覆盖当前时间；用 --file 指定要改的 index.html（默认 ./index.html）。
 """
 
+import json
 import os
 import re
 import sys
@@ -53,6 +62,7 @@ TYPES = {
         'name': '福彩3D', 'array': 'RAW', 'anchor': 'id="history"',
         'draw': (21, 15), 'weekdays': None,
         'primary': 'https://m.caihongduoduo.com/3d',
+        'official': ('cwl', '3d'),
         'check': 'https://m.500.com/info/kaijiang/sd/',
         'test_array': 'SD_TEST',
         'test_urls': ['https://www.17500.cn/chart/3d-sjh.html'],
@@ -61,6 +71,7 @@ TYPES = {
         'name': '双色球', 'array': 'SSQ_RAW', 'anchor': 'id="ssqCheckOut"',
         'draw': (21, 15), 'weekdays': {1, 3, 6},  # 二、四、日
         'primary': 'https://m.caihongduoduo.com/ssq',
+        'official': ('cwl', 'ssq'),
         'check': 'https://m.500.com/info/kaijiang/ssq/',
         # 奖池：datachart 历史页，奖池奖金列索引（期号|红6|蓝|快乐星期天|奖池）
         'pool_url': 'https://datachart.500.com/ssq/history/newinc/history.php',
@@ -70,12 +81,14 @@ TYPES = {
         'name': '七乐彩', 'array': 'QLC_RAW', 'anchor': 'id="qlcCheckOut"',
         'draw': (21, 15), 'weekdays': {0, 2, 4},  # 一、三、五
         'primary': 'https://m.caihongduoduo.com/qlc',
+        'official': ('cwl', 'qlc'),
         'check': 'https://m.500.com/info/kaijiang/qlc/',
     },
     'pls': {
         'name': '排列三', 'array': 'PL3_RAW', 'anchor': 'id="pl3ShapeStats"',
         'draw': (21, 25), 'weekdays': None,
         'primary': 'https://m.caihongduoduo.com/p3',
+        'official': ('sporttery', '35'),
         'check': 'https://m.500.com/info/kaijiang/pls/',
         'test_array': 'PL3_TEST',
         'test_urls': ['https://www.17500.cn/chart/pl3-sjh.html'],
@@ -84,12 +97,14 @@ TYPES = {
         'name': '排列五', 'array': 'PL5_RAW', 'anchor': 'id="pl5CheckOut"',
         'draw': (21, 25), 'weekdays': None,
         'primary': 'https://m.caihongduoduo.com/p5',
+        'official': ('sporttery', '350133'),
         'check': 'https://m.500.com/info/kaijiang/plw/',
     },
     'dlt': {
         'name': '大乐透', 'array': 'DLT_RAW', 'anchor': 'id="dltCheckOut"',
         'draw': (21, 25), 'weekdays': {0, 2, 5},  # 一、三、六
         'primary': 'https://m.caihongduoduo.com/dlt',
+        'official': ('sporttery', '85'),
         'check': 'https://m.500.com/info/kaijiang/dlt/',
         # 奖池：datachart 历史页，奖池奖金列索引（期号|前5|后2|奖池）
         'pool_url': 'https://datachart.500.com/dlt/history/newinc/history.php',
@@ -99,12 +114,14 @@ TYPES = {
         'name': '七星彩', 'array': 'QXC_RAW', 'anchor': 'id="qxcCheckOut"',
         'draw': (21, 25), 'weekdays': {1, 4, 6},  # 二、五、日
         'primary': 'https://m.caihongduoduo.com/nqxc',
+        'official': ('sporttery', '04'),
         'check': 'https://m.500.com/info/kaijiang/qxc/',
     },
     'kl8': {
         'name': '快乐8', 'array': 'KL8_RAW', 'anchor': 'id="kl8CheckOut"',
         'draw': (21, 30), 'weekdays': None,
         'primary': 'https://m.caihongduoduo.com/kl8',
+        'official': ('cwl', 'kl8'),
         'check': 'https://m.500.com/info/kaijiang/kl8/',
     },
 }
@@ -210,6 +227,94 @@ def parse_m500(html, kind):
     if not nums:
         return None
     return period, nums
+
+
+def _split_nums(text):
+    """官方接口号码串拆分：逗号/空格分隔；无分隔的纯数字串按位拆（3D 等）。"""
+    text = (text or '').strip()
+    if not text:
+        return []
+    parts = [x for x in re.split(r'[,\s]+', text) if x != '']
+    if len(parts) == 1 and len(parts[0]) > 2 and parts[0].isdigit():
+        return [int(c) for c in parts[0]]
+    try:
+        return [int(x) for x in parts]
+    except ValueError:
+        return []
+
+
+def parse_cwl(text, kind):
+    """解析福彩官方 findDrawNotice JSON，返回 (期号, 日期, 号码) 或 None。
+
+    result[0] 字段：code 期号（7位）、date 日期（可能带星期后缀）、
+    red 红球/基本号（逗号分隔）、blue 蓝球/特别号（3D、快乐8为空）。
+    """
+    try:
+        data = json.loads(text)
+        row = data['result'][0]
+    except Exception:  # noqa: BLE001 - 结构不符按无数据处理
+        return None
+    period = str(row.get('code', '')).strip()
+    m = re.search(r'\d{4}-\d{2}-\d{2}', str(row.get('date', '')))
+    nums = _split_nums(str(row.get('red', ''))) + _split_nums(str(row.get('blue', '')))
+    if not period or not m or len(nums) != COUNTS[kind]:
+        return None
+    return period, m.group(0), nums
+
+
+def parse_sporttery(text, kind):
+    """解析体彩官方 getHistoryPageListV1 JSON，返回 (期号, 日期, 号码) 或 None。
+
+    value.list[0] 字段：lotteryDrawNum 期号（5位）、lotteryDrawResult
+    空格分隔号码、lotteryDrawTime 日期。排列三接口若返回排列五 5 位，
+    取前三位（排列三即排列五前三位，同日同期）。
+    """
+    try:
+        data = json.loads(text)
+        value = data.get('value') or {}
+        rows = value.get('list') or ([value['lastPoolDraw']] if value.get('lastPoolDraw') else [])
+        row = rows[0]
+    except Exception:  # noqa: BLE001
+        return None
+    period = str(row.get('lotteryDrawNum', '')).strip()
+    m = re.search(r'\d{4}-\d{2}-\d{2}', str(row.get('lotteryDrawTime', '')))
+    nums = _split_nums(str(row.get('lotteryDrawResult', '')))
+    if kind == 'pls' and len(nums) == 5:
+        nums = nums[:3]
+    if not period or not m or len(nums) != COUNTS[kind]:
+        return None
+    return period, m.group(0), nums
+
+
+def fetch_official(kind, cfg, now):
+    """抓官方第三源，返回 (7位期号, 日期, 归一号码) 或 None（失败只警告）。"""
+    system, code = cfg.get('official', (None, None))
+    if not system:
+        return None
+    if system == 'cwl':
+        url = ('https://www.cwl.gov.cn/cwl_admin/front/cwlkj/search/kjxx/'
+               'findDrawNotice?name=%s&issueCount=1' % code)
+        parser = parse_cwl
+    else:
+        url = ('https://webapi.sporttery.cn/gateway/lottery/'
+               'getHistoryPageListV1.qry?gameNo=%s&provinceId=0&pageSize=1'
+               '&isVerify=1&pageNo=1' % code)
+        parser = parse_sporttery
+    try:
+        got = parser(fetch(url, UA_DESKTOP, timeout=30), kind)
+    except Exception as e:  # noqa: BLE001
+        print('%s: WARN official source unavailable (%s)' % (cfg['name'], e))
+        return None
+    if not got:
+        print('%s: WARN official source parse failed' % cfg['name'])
+        return None
+    short, date_str, nums = got
+    period = full_period(short, now)
+    nums = normalize_numbers(kind, nums)
+    if validate(kind, period, nums, now) or not date_str.startswith(period[:4]):
+        print('%s: WARN official source invalid %s %s %s' % (cfg['name'], period, date_str, nums))
+        return None
+    return period, date_str, nums
 
 
 def full_period(short, now):
@@ -462,49 +567,133 @@ def sync_pools(html, now):
 
 
 def process(kind, cfg, now, html):
+    """三源投票处理一个彩种。返回 (html, 是否追加, 状态dict)。
+
+    候选源：primary 彩虹多多 / check 500 / official 官方。
+    - 任意两源（期号+号码）一致 -> 写入；
+    - 只有主源可用（副源/官方抓不到或还停在旧期）-> 以主源为准写入（旧行为）；
+    - 同为最新期但号码冲突且无两源一致 -> 跳过，状态 conflict（报警）；
+    - 主源不可用且副源/官方不一致或只有单源 -> 跳过，状态 failed（到期报警）。
+    旧期候选（期号小于最新候选期号）不算冲突，只记警告。
+    """
     name = cfg['name']
-    # always check: appends only periods missing from the page (catch-up safe)
+    status = {'kind': kind, 'name': name, 'state': 'pending', 'period': None, 'detail': ''}
+    candidates = {}  # source -> (period, date_str_or_None, nums)
+
     try:
-        primary_html = fetch(cfg['primary'], UA_MOBILE, timeout=30)
+        got = parse_chdd(fetch(cfg['primary'], UA_MOBILE, timeout=30), kind)
     except Exception as e:  # noqa: BLE001
-        print('%s: skip (primary fetch failed: %s)' % (name, e))
-        return html, False
-    got = parse_chdd(primary_html, kind)
-    if not got:
-        print('%s: skip (primary has no drawn row yet)' % name)
-        return html, False
-    short, date_str, nums = got
-    period = full_period(short, now)
-    nums = normalize_numbers(kind, nums)
-    err = validate(kind, period, nums, now)
-    if err:
-        print('%s: skip (primary invalid: %s)' % (name, err))
-        return html, False
-    if not date_str.startswith(period[:4]):
-        print('%s: skip (draw date %s vs period %s mismatch)' % (name, date_str, period))
-        return html, False
-    # 副源交叉核对：能抓到必须一致；抓不到只警告，仍以主源为准。
-    # 副源还没更新到当期只警告、以主源为准；同为当期但号码对不上才跳过。
+        got = None
+        print('%s: WARN primary fetch failed (%s), trying backup sources' % (name, e))
+    if got:
+        short, date_str, nums = got
+        period = full_period(short, now)
+        nums = normalize_numbers(kind, nums)
+        err = validate(kind, period, nums, now)
+        if err or not date_str.startswith(period[:4]):
+            print('%s: WARN primary invalid (%s %s %s)' % (name, period, date_str, err or 'date'))
+        else:
+            candidates['primary'] = (period, date_str, nums)
+    else:
+        print('%s: WARN primary has no drawn row yet' % name)
+
     try:
         check = parse_m500(fetch(cfg['check'], UA_MOBILE, timeout=30), kind)
-        if check is None:
-            print('%s: WARN cross-check parse failed, proceeding with primary' % name)
-        else:
-            cperiod, cnums = check
-            cperiod = full_period(cperiod, now)
-            cnums = normalize_numbers(kind, cnums)
-            if cperiod == period and cnums != nums:
-                print('%s: skip (MISMATCH primary %s %s vs check %s %s)'
-                      % (name, period, nums, cperiod, cnums))
-                return html, False
-            if cperiod != period:
-                print('%s: WARN cross-check at %s, primary %s newer, proceeding'
-                      % (name, cperiod, period))
     except Exception as e:  # noqa: BLE001
-        print('%s: WARN cross-check unavailable (%s), proceeding with primary' % (name, e))
+        check = None
+        print('%s: WARN cross-check unavailable (%s)' % (name, e))
+    if check:
+        cperiod = full_period(check[0], now)
+        cnums = normalize_numbers(kind, check[1])
+        if validate(kind, cperiod, cnums, now):
+            print('%s: WARN cross-check invalid %s %s' % (name, cperiod, cnums))
+        else:
+            candidates['check'] = (cperiod, None, cnums)
+    elif check is None:
+        print('%s: WARN cross-check parse failed' % name)
+
+    official = fetch_official(kind, cfg, now)
+    if official:
+        candidates['official'] = official
+
+    if not candidates:
+        status.update(state='failed', detail='三源均无可用数据')
+        print('%s: skip (no source available)' % name)
+        return html, False, status
+
+    newest = max(c[0] for c in candidates.values())
+    fresh = {src: c for src, c in candidates.items() if c[0] == newest}
+    for src, c in candidates.items():
+        if c[0] != newest:
+            print('%s: WARN %s at older period %s, newest %s' % (name, src, c[0], newest))
+
+    groups = {}
+    for src, (period, date_str, nums) in fresh.items():
+        groups.setdefault((period, tuple(nums)), []).append(src)
+    winners = [g for g in groups.items() if len(g[1]) >= 2]
+
+    if winners:
+        (period, nums_tuple), sources = max(winners, key=lambda g: len(g[1]))
+        nums = list(nums_tuple)
+        date_str = next((fresh[src][1] for src in ('primary', 'official', 'check')
+                         if src in sources and fresh[src][1]), now.strftime('%Y-%m-%d'))
+        print('%s: sources agree %s -> %s %s' % (name, '+'.join(sorted(sources)), period, nums))
+    elif len(fresh) == 1 and 'primary' in fresh:
+        period, date_str, nums = fresh['primary']
+        print('%s: WARN only primary available, proceeding with primary' % name)
+    elif len(fresh) >= 2:
+        status.update(state='conflict', period=newest,
+                      detail='三源冲突: ' + '; '.join(
+                          '%s %s' % (src, c[2]) for src, c in sorted(fresh.items())))
+        print('%s: skip (CONFLICT %s)' % (name, status['detail']))
+        return html, False, status
+    else:
+        src = next(iter(fresh))
+        status.update(state='failed', period=newest,
+                      detail='主源不可用且只有%s单源，不写入' % src)
+        print('%s: skip (%s)' % (name, status['detail']))
+        return html, False, status
+
     result_html, result = update_html(html, cfg, period, date_str, nums)
     print('%s: %s %s -> %s' % (name, period, ' '.join('%02d' % n for n in nums), result))
-    return result_html, result == 'appended'
+    status.update(period=period, detail=result,
+                  state='appended' if result == 'appended'
+                  else 'already' if result == 'already present' else 'failed')
+    return result_html, result == 'appended', status
+
+
+def latest_array_row(html, cfg):
+    """页面数据数组最新一行 (期号, 日期, 号码) 或 None。"""
+    m = re.search(r'var ' + re.escape(cfg['array']) + r' = \[(.*?)\n\];', html, re.S)
+    if not m:
+        return None
+    rows = parse_array_rows(m.group(1))
+    return rows[-1] if rows else None
+
+
+def evaluate_alerts(statuses, html, now, grace_minutes=45):
+    """报警判定：开奖日且已过开奖时刻+grace，页面最新行日期仍不是今天，
+    或状态为 conflict -> alert。返回报警列表（字符串）。"""
+    alerts = []
+    today = now.strftime('%Y-%m-%d')
+    for st in statuses:
+        cfg = TYPES[st['kind']]
+        if st['state'] == 'conflict':
+            alerts.append('%s三源冲突未写入：%s' % (st['name'], st['detail']))
+            continue
+        if cfg['weekdays'] is not None and now.weekday() not in cfg['weekdays']:
+            continue
+        draw_at = now.replace(hour=cfg['draw'][0], minute=cfg['draw'][1],
+                              second=0, microsecond=0)
+        if now < draw_at + timedelta(minutes=grace_minutes):
+            continue
+        row = latest_array_row(html, cfg)
+        if row is None or row[1] != today:
+            alerts.append('%s开奖后%d分钟页面仍未更新到今天（页面最新 %s，状态 %s %s）'
+                          % (st['name'], grace_minutes,
+                             ('%s %s' % (row[0], row[1])) if row else '无数据',
+                             st['state'], st['detail']))
+    return alerts
 
 
 def main():
@@ -517,8 +706,10 @@ def main():
     with open(path, encoding='utf-8') as f:
         html = f.read()
     changed = False
+    statuses = []
     for kind, cfg in TYPES.items():
-        html, did = process(kind, cfg, now, html)
+        html, did, status = process(kind, cfg, now, html)
+        statuses.append(status)
         changed = changed or did
         if 'test_array' in cfg:
             html, did = sync_test_numbers(html, cfg, now)
@@ -531,6 +722,21 @@ def main():
         print('CHANGED: index.html updated')
     else:
         print('NO CHANGE')
+    alerts = evaluate_alerts(statuses, html, now)
+    status_path = os.environ.get('LOTTERY_STATUS_FILE', 'update-status.json')
+    try:
+        with open(status_path, 'w', encoding='utf-8') as f:
+            json.dump({'checked_at': now.strftime('%Y-%m-%d %H:%M:%S'),
+                       'changed': changed, 'statuses': statuses,
+                       'alerts': alerts}, f, ensure_ascii=False, indent=1)
+        print('status written: %s' % status_path)
+    except Exception as e:  # noqa: BLE001 - 状态文件写失败不挡开奖更新
+        print('WARN status file write failed (%s)' % e)
+    for alert in alerts:
+        # GitHub Actions 标注：界面红字可见；不退出非零以免挡住提交步
+        print('::error::神彩飞扬开奖报警：%s' % alert)
+    if alerts and os.environ.get('LOTTERY_FAIL_ON_ALERT') == '1':
+        return 2
     return 0
 
 
