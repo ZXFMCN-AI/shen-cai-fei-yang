@@ -16233,7 +16233,14 @@ ta.remove();
 (function(){
 "use strict";
 function $(id){ return document.getElementById(id); }
-/* 给一组候选号打分：近100期出现次数(热号) + 近20期热度 + 遗漏回补，另加与期号绑定的微小扰动保证每期不重样 */
+/* 期号绑定的确定性哈希：同一期所有人看到同一组号，换一期就换一组 */
+function scfyHash01(seed, salt){
+  var h = Math.imul((seed|0) ^ Math.imul(((salt|0)+1), 0x9E3779B1), 0x85EBCA6B);
+  h ^= h>>>13; h = Math.imul(h, 0xC2B2AE35); h ^= h>>>16;
+  return (h>>>0)/4294967296;
+}
+/* 给一组候选号打分：近100期出现次数(热号) + 近20期热度 + 遗漏回补，
+   再加与期号绑定的轮换扰动（幅度够大，排名每期都会动，不会连着多期同一组） */
 function scfyScore(draws, valuesOf, min, max, seed){
   var recent = draws.slice(-100), last20 = draws.slice(-20);
   var freq = {}, hot = {}, omit = {}, v, i, j;
@@ -16248,7 +16255,7 @@ function scfyScore(draws, valuesOf, min, max, seed){
   });
   var out = [];
   for(v=min; v<=max; v++){
-    var jitter = (((seed*31 + v*17) % 97) / 97) * 0.6;
+    var jitter = scfyHash01(seed, v) * 2.4;
     out.push({ n:v, score: freq[v] + hot[v]*1.6 + Math.min(omit[v],30)*0.35 + jitter, freq:freq[v] });
   }
   out.sort(function(a,b){ return b.score-a.score || b.freq-a.freq || a.n-b.n; });
@@ -16259,23 +16266,94 @@ function nextPeriod(draws){
   return String(parseInt(draws[draws.length-1].period,10)+1);
 }
 function seedOf(draws){ return draws && draws.length ? parseInt(draws[draws.length-1].period,10) : 0; }
-/* 数字彩：逐位取最高分，避免豹子号和与上期完全相同 */
-function digitPick(draws, positions){
-  var seed = seedOf(draws), picks = [], ranked = [];
+/* 数字彩原始选号：逐位在打分前4名里按期号轮换（偏向前排），避免豹子号和与上期开奖完全相同 */
+function rawDigitPick(draws, positions){
+  var seed = seedOf(draws), picks = [], ranked = [], pickIdx = [];
   for(var pos=0; pos<positions; pos++){
     var r = scfyScore(draws, function(d){ return [d.n[pos]]; }, 0, 9, seed+pos*101);
-    ranked.push(r); picks.push(r[0].n);
+    var idx = Math.floor(Math.pow(scfyHash01(seed, 1000+pos), 1.6) * 4);
+    if(idx>3) idx = 3;
+    ranked.push(r); pickIdx.push(idx); picks.push(r[idx].n);
   }
   var last = draws[draws.length-1].n;
   var allSame = picks.every(function(n){ return n===picks[0]; });
   var sameAsLast = picks.every(function(n,i){ return n===last[i]; });
-  if(allSame || sameAsLast) picks[picks.length-1] = ranked[picks.length-1][1].n;
-  return picks;
+  if(allSame || sameAsLast) picks[picks.length-1] = ranked[picks.length-1][(pickIdx[picks.length-1]+1)%4].n;
+  return { picks:picks, ranked:ranked };
 }
-/* 球类：整池取最高分的 count 个不重复号，升序 */
+var digitCache = (typeof WeakMap!=="undefined") ? new WeakMap() : null;
+/* 数字彩推荐（每日推荐与号码体检预填共用同一组）：逐期推演并强制与上一期推荐不同，每期必变 */
+function digitPick(draws, positions){
+  if(!draws || !draws.length) return [];
+  if(digitCache){
+    var m = digitCache.get(draws);
+    if(m && m[positions] && m[positions].len===draws.length) return m[positions].picks.slice();
+  }
+  var prev = null, cur = null;
+  for(var end=1; end<=draws.length; end++){
+    var raw = rawDigitPick(draws.slice(0,end), positions);
+    cur = raw.picks.slice();
+    if(prev && cur.join(",")===prev.join(",")){
+      for(var k=0; k<10; k++){
+        var trial = cur.slice();
+        trial[trial.length-1] = raw.ranked[positions-1][k].n;
+        var allSame = trial.every(function(n){ return n===trial[0]; });
+        if(!allSame && trial.join(",")!==prev.join(",")){ cur = trial; break; }
+      }
+    }
+    prev = cur;
+  }
+  if(digitCache){
+    var mm = digitCache.get(draws) || {};
+    mm[positions] = { len:draws.length, picks:cur.slice() };
+    digitCache.set(draws, mm);
+  }
+  return cur.slice();
+}
+/* 球类原始选号：在打分前 count+3 名里按期号轮换抽 count 个不重复号，升序 */
+function rawBallPick(draws, valuesOf, min, max, count, seedSalt){
+  var seed = seedOf(draws)+(seedSalt||0);
+  var r = scfyScore(draws, valuesOf, min, max, seed);
+  var pool = r.slice(0, Math.min(r.length, count+3)), picks = [];
+  while(picks.length<count && pool.length){
+    var idx = Math.floor(Math.pow(scfyHash01(seed, 2000+picks.length), 1.5) * pool.length);
+    if(idx>=pool.length) idx = pool.length-1;
+    picks.push(pool.splice(idx,1)[0].n);
+  }
+  picks.sort(function(a,b){ return a-b; });
+  return { picks:picks, ranked:r };
+}
+var ballCache = (typeof WeakMap!=="undefined") ? new WeakMap() : null;
+/* 球类推荐（号码体检预填）：同样逐期推演强制与上一期不同，每期必变 */
 function ballPick(draws, valuesOf, min, max, count, seedSalt){
-  var r = scfyScore(draws, valuesOf, min, max, seedOf(draws)+(seedSalt||0));
-  return r.slice(0,count).map(function(x){ return x.n; }).sort(function(a,b){ return a-b; });
+  if(!draws || !draws.length) return [];
+  var key = min+"-"+max+"-"+count+"-"+(seedSalt||0);
+  if(ballCache){
+    var m = ballCache.get(draws);
+    if(m && m[key] && m[key].len===draws.length) return m[key].picks.slice();
+  }
+  var prev = null, cur = null;
+  for(var end=1; end<=draws.length; end++){
+    var raw = rawBallPick(draws.slice(0,end), valuesOf, min, max, count, seedSalt);
+    cur = raw.picks.slice();
+    if(prev && cur.join(",")===prev.join(",")){
+      for(var k=0; k<raw.ranked.length; k++){
+        var cand = raw.ranked[k].n;
+        if(cur.indexOf(cand)===-1){
+          cur[cur.length-1] = cand;
+          cur.sort(function(a,b){ return a-b; });
+          break;
+        }
+      }
+    }
+    prev = cur;
+  }
+  if(ballCache){
+    var mm = ballCache.get(draws) || {};
+    mm[key] = { len:draws.length, picks:cur.slice() };
+    ballCache.set(draws, mm);
+  }
+  return cur.slice();
 }
 window.SCFY_REC = { digitPick: digitPick, nextPeriod: nextPeriod, score: scfyScore };
 function fill(ids, values){
@@ -16286,7 +16364,7 @@ function note(cardId, draws){
   var box = card.querySelector(".check-input"); if(!box) return;
   var p = document.createElement("p");
   p.className = "rec-fill-note";
-  p.innerHTML = "已为你填好第 <b>" + nextPeriod(draws) + "</b> 期推荐号（按近100期热号 + 遗漏推算），仅供参考，可直接改成你的号再体检。";
+  p.innerHTML = "已为你填好第 <b>" + nextPeriod(draws) + "</b> 期推荐号（按近100期热号 + 遗漏推算，每期轮换），仅供参考，可直接改成你的号再体检。";
   box.parentNode.insertBefore(p, box);
 }
 try{
@@ -16403,13 +16481,13 @@ var sections = GAMES.map(function(g){
     picks.map(function(v){ return '<span class="dr-ball">' + v + "</span>"; }).join("") +
     '</span><p class="dr-meta">' + esc(meta) + '</p><p class="dr-meta" style="margin-top:4px">' + esc(meta2) + '</p><p class="dr-meta dr-dan" style="margin-top:6px">' + esc(meta3) + "</p></div></section>";
 }).join("");
-copyLines.push("按近100期热号 + 遗漏推算，仅供参考，理性购彩。");
+copyLines.push("按近100期热号 + 遗漏推算，每期轮换，仅供参考，理性购彩。");
 copyLines.push("—— 神彩飞扬");
 var plainText = copyLines.join("\n");
 window.__dailyRecPlainText = plainText;
 
 box.innerHTML = '<h3 class="kx-daily-rec-title">' + esc(title) + "</h3>" +
-  '<p class="dr-intro">福彩3D、排列三当期推荐号，按近100期热号 + 遗漏推算。仅供参考，理性购彩。</p>' +
+  '<p class="dr-intro">福彩3D、排列三当期推荐号，按近100期热号 + 遗漏推算，每期轮换。仅供参考，理性购彩。</p>' +
   sections +
   '<p class="dr-sign">—— 神彩飞扬 · 仅供参考，理性购彩</p>' +
   '<p class="acct-msg" id="drMsg" aria-live="polite" style="text-align:center"></p>' +
