@@ -12,8 +12,9 @@
 /* 神彩飞扬防缓存：桌面版打开时检测线上是否有新版，有就自动刷新一次（防死循环）。
    只在线上站跑；空间预览由外壳直接给新版，不需要也不该在这里发检测请求。 */
 (function(){
-  if(location.hostname.indexOf("github.io")===-1) return;
+  if(location.hostname.indexOf("zxfa.cn")===-1) return;
   var ETAG_KEY="scfy_page_etag", RELOAD_KEY="scfy_auto_reload_at", lastCheck=0, checking=false;
+  var BUSTED=/[?&]_r=/.test(location.search); /* 须在下面清参数前记下 */
   function check(){
     var now=Date.now();
     if(checking || now-lastCheck<60000) return;
@@ -25,12 +26,17 @@
       if(!tag) return;
       var saved=null;
       try{ saved=localStorage.getItem(ETAG_KEY); }catch(e){}
-      if(!saved){ try{ localStorage.setItem(ETAG_KEY,tag); }catch(e){} return; }
+      /* 带 _r 打开说明刚绕过缓存取了新版，这时才记下新标记 */
+      if(BUSTED){
+        try{ localStorage.setItem(ETAG_KEY,tag); }catch(e){}
+        return;
+      }
       if(tag===saved) return;
+      /* 没记过标记时分不清当前页是新是旧（旧代码直接记下新标记就不刷新了，
+         缓存里的旧页会一直停在旧版，如推荐号不更新），强制绕缓存刷一次确认 */
       var lastReload=0;
       try{ lastReload=+sessionStorage.getItem(RELOAD_KEY)||0; }catch(e){}
-      try{ localStorage.setItem(ETAG_KEY,tag); }catch(e){}
-      if(now-lastReload<300000) return; /* 5分钟内只自动刷新一次，防死循环 */
+      if(now-lastReload<300000) return; /* 5分钟内只自动刷新一次，防死循环；此时不记标记，下次还会再查 */
       try{ sessionStorage.setItem(RELOAD_KEY,String(now)); }catch(e){}
       location.replace(location.pathname+"?_r="+now);
     }).catch(function(){ checking=false; });
@@ -61,9 +67,9 @@
 <meta property="og:title" content="彩票号码分析 · 福彩3D / 排列三 / 双色球 / 快乐8" />
 <meta name="twitter:title" content="彩票号码分析 · 福彩3D / 排列三 / 双色球 / 快乐8" />
 <meta property="og:description" content="神彩飞扬 - 福彩3D、排列三、双色球、快乐8、排列五、大乐透、七星彩、七乐彩开奖号码与统计分析" />
-<meta property="og:image" content="https://zxfmcn-ai.github.io/shen-cai-fei-yang/cover.jpg" />
+<meta property="og:image" content="https://c.zxfa.cn/cover.jpg" />
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:image" content="https://zxfmcn-ai.github.io/shen-cai-fei-yang/cover.jpg" />
+<meta name="twitter:image" content="https://c.zxfa.cn/cover.jpg" />
 <style>
   :root{
     --bg:#f4f1ec; --card:#ffffff; --card2:#faf8f5; --ink:#1c2321; --muted:#6b7280; --line:#e5ddd2;
@@ -11930,7 +11936,7 @@ for(var tei=0; tei<trendEntries.length; tei++){
   $("entryMyPosts").addEventListener("click", function(){ openMineList("posts"); });
   $("mineListClose").addEventListener("click", function(){ $("mineList").hidden = true; mineListMode = null; });
   $("entryShare").addEventListener("click", function(){
-    mineCopy("https://zxfmcn-ai.github.io/shen-cai-fei-yang/", "页面链接已复制，发给朋友就能打开");
+    mineCopy("https://c.zxfa.cn/", "页面链接已复制，发给朋友就能打开");
   });
   $("entryHelp").addEventListener("click", function(){
     mineCopy("ZXFMCN", "微信号 ZXFMCN 已复制，去微信搜索添加，备注来意");
@@ -14294,7 +14300,7 @@ for(var tei=0; tei<trendEntries.length; tei++){
       try{ ctx.letterSpacing = "1px"; }catch(e){}
       ctx.fillStyle = "#f0c75e";
       ctx.font = font(800, 29);
-      ctx.fillText("zxfmcn-ai.github.io/shen-cai-fei-yang", W / 2, 812);
+      ctx.fillText("c.zxfa.cn", W / 2, 812);
       try{ ctx.letterSpacing = "0px"; }catch(e){}
       ctx.fillStyle = "rgba(255,255,255,.62)";
       ctx.font = font(500, 22);
@@ -14709,7 +14715,7 @@ ctx.fillText("明晚：" + (tmNames.length? tmNames.join("、") + "、": "") + "
 try{ ctx.letterSpacing = "1px";}catch(e){}
 ctx.fillStyle = "#f0c75e";
 ctx.font = font(800, 28);
-ctx.fillText("zxfmcn-ai.github.io/shen-cai-fei-yang", W / 2, lineY + 96);
+ctx.fillText("c.zxfa.cn", W / 2, lineY + 96);
 try{ ctx.letterSpacing = "0px";}catch(e){}
 ctx.fillStyle = "rgba(255,255,255,.62)";
 ctx.font = font(500, 22);

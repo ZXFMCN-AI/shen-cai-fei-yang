@@ -1,8 +1,7 @@
 # 神彩飞扬统一源规矩（2026-12-17 定）
 
 ## 唯一源
-- 唯一源文件：`index.html`（本目录）。GitHub 线上站
-  （zxfmcn-ai.github.io/shen-cai-fei-yang）与空间预览
+- 唯一源文件：`index.html`（本目录）。正式站 c.zxfa.cn（服务器版，GitHub repo 为上游数据源）与空间预览
   （fu-cai-3d-hao-ma-fen-xi）都以它为准，不再两边各改一份。
 - 改功能：先改本目录 `index.html` 本地预览，用户看过再推 GitHub；
   空间版随后按同一份内容同步（artifact.edit 说明“与线上 X 版统一源同步”），
