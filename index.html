@@ -17,7 +17,7 @@
   var BUSTED=/[?&]_r=/.test(location.search); /* 须在下面清参数前记下 */
   function check(){
     var now=Date.now();
-    if(checking || now-lastCheck<60000) return;
+    if(checking || now-lastCheck<30000) return;
     lastCheck=now; checking=true;
     fetch(location.pathname+"?_vcheck="+now,{method:"HEAD",cache:"no-store"}).then(function(r){
       checking=false;
@@ -48,7 +48,9 @@
   check();
   document.addEventListener("visibilitychange",function(){ if(!document.hidden) check(); });
   window.addEventListener("pageshow",function(e){ if(e.persisted) check(); });
-  setInterval(check,600000);
+  window.addEventListener("focus",check);
+  /* 不定时轮询（2026-12-24 战西风定）：只在打开页面、切回前台时查一次，
+     每次更新顺带就刷上新版，页面一直开着不查 */
 })();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -384,6 +386,10 @@
   .acct-msg{font-size:13.5px;margin:10px 0 0;min-height:1.2em;text-align:center}
   .acct-msg.err{color:var(--red-text)}
   .acct-msg.ok{color:var(--green)}
+  .acct-forgot{text-align:right;margin:9px 0 0}
+  .acct-forgot button,.acct-back button{border:0;background:transparent;color:var(--red-text);font-size:13.5px;font-weight:700;cursor:pointer;font-family:inherit;padding:4px 2px;min-height:2rem;-webkit-tap-highlight-color:transparent}
+  .acct-back{text-align:center;margin:9px 0 0}
+  .acct-reset-hint{font-size:13px;color:var(--muted);line-height:1.6;margin:0 0 10px}
   /* ---------- 登录 / 注册弹窗 ---------- */
   body.modal-open{overflow:hidden}
   #authModal{position:fixed;inset:0;z-index:1100;display:flex;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 18px) 18px 18px}
@@ -881,6 +887,7 @@
   #authModal .acct-form .seg{display:flex}
   #authModal .acct-form .seg button{flex:1;padding:9px 14px;font-size:15px}
   #authModal .acct-form input{padding:11px 13px;font-size:15px;margin-bottom:11px}
+  #authModal .acct-form input:focus{outline:none;box-shadow:none;border-color:var(--red-text)}
   #authModal .acct-form .btn{padding:12px 20px;font-size:16px}
   /* 新用户欢迎弹窗：注册成功后只弹一次 */
   #welcomeModal{position:fixed;inset:0;z-index:1260;display:flex;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 18px) 18px 18px}
@@ -1852,6 +1859,26 @@
 </style>
 </head>
 <body>
+<script>
+/* 仓库旧地址提示：仅 github.io 旧站显示，c.zxfa.cn 正式站不受影响 */
+(function(){
+  if(!/\.github\.io$/i.test(location.hostname)) return;
+  var d=document.createElement("div");
+  d.id="scfy-moved-notice";
+  d.setAttribute("role","dialog");
+  d.setAttribute("aria-label","已换新网址");
+  d.style.cssText="position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(20,2,6,.72);backdrop-filter:blur(3px)";
+  d.innerHTML='<div style="max-width:360px;width:100%;background:#2a0a10;color:#fff;border:1px solid rgba(255,210,120,.45);border-radius:18px;padding:26px 22px;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.5);font-family:inherit">'
+    +'<div style="font-size:22px;font-weight:900;letter-spacing:.04em">神彩飞扬已换新网址</div>'
+    +'<p style="margin:12px 0 4px;font-size:15px;line-height:1.7;color:#f3d9dc">这个是旧地址，数据不再更新。<br>请使用新站：</p>'
+    +'<div style="font-size:20px;font-weight:800;color:#ffd278;margin:6px 0 18px">c.zxfa.cn</div>'
+    +'<a href="https://c.zxfa.cn/" style="display:block;background:linear-gradient(180deg,#e5323e,#b3121f);color:#fff;text-decoration:none;font-size:17px;font-weight:800;padding:14px;border-radius:12px">去新站 c.zxfa.cn</a>'
+    +'<button type="button" id="scfy-moved-close" style="margin-top:12px;background:none;border:none;color:#c9a3a8;font-size:13px;padding:6px;cursor:pointer">先看看旧站</button>'
+    +'</div>';
+  document.body.appendChild(d);
+  document.getElementById("scfy-moved-close").addEventListener("click",function(){d.remove();});
+})();
+</script>
 <div id="gate" role="dialog" aria-label="密码验证">
   <form class="gate-card" id="gateForm">
     <h1 class="gate-title">神彩飞扬</h1>
@@ -1865,11 +1892,33 @@
 <script>
 (function(){
   var gate = document.getElementById("gate");
-  var KEY = "scfy_gate_until";
-  var DAY = 24 * 60 * 60 * 1000;
-  var until = 0;
-  try { until = parseInt(localStorage.getItem(KEY) || "0", 10) || 0; } catch (e) {}
-  if (until > Date.now()) {
+  /* 设备进入过一次就永久记住：localStorage + cookie 双存，每次打开自动续期；
+     只有清掉浏览器数据才需要重新输入。旧版24小时记录只要存在过就自动迁移，
+     已登录过的设备（有会话备份）也不再输进入密码。 */
+  var KEY = "scfy_gate_ok";
+  var LEGACY_KEY = "scfy_gate_until";
+  function gateCookie(){
+    var m = document.cookie.match(/(?:^|; )scfy_gate_ok=([^;]*)/);
+    return !!(m && m[1] === "1");
+  }
+  function rememberGate(){
+    try { localStorage.setItem(KEY, "1"); } catch (e) {}
+    try {
+      document.cookie = KEY + "=1; max-age=34560000; path=/; SameSite=Lax" +
+        (location.protocol === "https:" ? "; Secure" : "");
+    } catch (e) {}
+  }
+  var remembered = false;
+  try {
+    remembered = localStorage.getItem(KEY) === "1" ||
+      !!localStorage.getItem(LEGACY_KEY) ||
+      !!localStorage.getItem("scfy_session_backup");
+  } catch (e) {}
+  if (!remembered) {
+    try { remembered = gateCookie() || /(?:^|; )scfy_session_backup=/.test(document.cookie); } catch (e) {}
+  }
+  if (remembered) {
+    rememberGate();
     gate.remove();
     return;
   }
@@ -1881,7 +1930,7 @@
   form.addEventListener("submit", function(ev){
     ev.preventDefault();
     if (pwd.value === "1") {
-      try { localStorage.setItem(KEY, String(Date.now() + DAY)); } catch (e) {}
+      rememberGate();
       document.body.classList.remove("locked");
       gate.remove();
     } else {
@@ -3245,7 +3294,9 @@
       <details class="rule"><summary><span class="rule-name">七乐彩</span><span class="rule-time">周一、三、五 21:15 开奖</span><span class="rule-chev" aria-hidden="true"></span></summary><div class="rule-body"><p>1–30 里选 7 个基本号，特别号开奖时从剩下的号码里摇出，不用自己选。</p><dl class="rule-prizes"><div><dt>一等奖 · 7 个基本号全中</dt><dd>浮动</dd></div><div><dt>二等奖 · 6 个基本号 + 特别号</dt><dd>浮动</dd></div><div><dt>三等奖 · 6 个基本号</dt><dd>浮动</dd></div><div><dt>四等奖 · 5 个基本号 + 特别号</dt><dd>200 元</dd></div><div><dt>五等奖 · 5 个基本号</dt><dd>50 元</dd></div><div><dt>六等奖 · 4 个基本号 + 特别号</dt><dd>10 元</dd></div><div><dt>七等奖 · 4 个基本号</dt><dd>5 元</dd></div></dl></div></details>
     </div>
     <p class="foot-disclaimer">本站开奖数据仅供参考，最终结果以中国福利彩票、中国体育彩票官方公告为准。本站展示的试机号来源于网络，与福彩、体彩官方无关，请谨慎、理性地使用相关信息。本站不销售彩票，不接受投注。所有内容仅供参考！</p>
+    <p class="copyright"><a class="app-download" href="https://c.zxfa.cn/app/shencai.apk" download style="color:#ffd700;font-weight:700;text-decoration:none">下载App（安卓安装版）</a></p>
     <p class="copyright">© 2026 神彩飞扬-战西风 版权所有</p>
+    <p class="copyright"><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener" style="color:inherit;text-decoration:none">蜀ICP备2026083675号</a> · c.zxfa.cn</p>
     <p class="foot-legal"><button type="button" class="legal-link" data-legal="disclaimer">免责声明</button>·<button type="button" class="legal-link" data-legal="terms">用户协议</button>·<button type="button" class="legal-link" data-legal="privacy">隐私政策</button></p>
     <p class="contact-line">如需专业定制，联系VX：<a class="wx-copy" id="wxCopy" href="weixin://">ZXFMCN</a> 备注来意，否则不通过。</p>
   </div>
@@ -3369,9 +3420,10 @@
       <button type="button" class="mine-entry" id="entryPicks"><span class="mine-entry-lab">选号单</span><span class="mine-entry-sub">走势图里存的预选号码</span><span class="mine-entry-arrow" aria-hidden="true">›</span></button>
       <button type="button" class="mine-entry" id="entryMyPosts"><span class="mine-entry-lab">我的帖子</span><span class="mine-entry-arrow" aria-hidden="true">›</span></button>
       <button type="button" class="mine-entry" id="entryShare"><span class="mine-entry-lab">分享</span><span class="mine-entry-sub">复制页面链接</span><span class="mine-entry-arrow" aria-hidden="true">›</span></button>
+      <a class="mine-entry app-download" href="https://c.zxfa.cn/app/shencai.apk" download style="text-decoration:none;box-sizing:border-box"><span class="mine-entry-lab">下载App</span><span class="mine-entry-sub">安卓安装版 · 点此下载安装</span><span class="mine-entry-arrow" aria-hidden="true">›</span></a>
       <button type="button" class="mine-entry" id="entryDesktop"><span class="mine-entry-lab">添加到桌面</span><span class="mine-entry-sub">下次一键打开，不用再找链接</span><span class="mine-entry-arrow" aria-hidden="true">›</span></button>
       <button type="button" class="mine-entry" id="entryHelp"><span class="mine-entry-lab">帮助反馈</span><span class="mine-entry-sub">微信 ZXFMCN</span><span class="mine-entry-arrow" aria-hidden="true">›</span></button>
-      <button type="button" class="mine-entry" id="entryAbout"><span class="mine-entry-lab">关于</span><span class="mine-entry-sub">功能介绍 · 版本更新 3.1.0</span><span class="mine-entry-arrow" aria-hidden="true">›</span></button>
+      <button type="button" class="mine-entry" id="entryAbout"><span class="mine-entry-lab">关于</span><span class="mine-entry-sub">功能介绍 · 版本更新 3.2.0</span><span class="mine-entry-arrow" aria-hidden="true">›</span></button>
       <button type="button" class="mine-entry" id="entryLegal"><span class="mine-entry-lab">协议与隐私</span><span class="mine-entry-sub">免责声明 · 用户协议 · 隐私政策</span><span class="mine-entry-arrow" aria-hidden="true">›</span></button>
       <button type="button" class="mine-entry danger" id="acctLogoutBtn" hidden><span class="mine-entry-lab">退出登录</span><span class="mine-entry-arrow" aria-hidden="true">›</span></button>
     </div>
@@ -3496,7 +3548,7 @@
 <div id="authModal" hidden>
   <div class="auth-backdrop" id="authBackdrop"></div>
   <div class="auth-card" role="dialog" aria-modal="true" aria-label="登录或注册">
-    <p class="auth-title">登录 / 注册</p>
+    <p class="auth-title" id="authTitle">登录 / 注册</p>
     <form class="acct-form" id="acctForm" hidden>
       <div class="seg" role="group" aria-label="登录或注册">
         <button type="button" id="tabLogin" class="on">登录</button>
@@ -3507,10 +3559,25 @@
       <input type="password" id="acctPwd" placeholder="密码（至少 6 位）" autocomplete="current-password">
       <input type="text" id="acctInvite" placeholder="注册密钥（必填）" autocomplete="off" hidden>
       <p class="acct-key-hint" id="acctKeyHint" hidden>没有密钥？关注<a href="https://mp.weixin.qq.com/mp/profile_ext?action=home&amp;__biz=MzI4Njk5ODUwNw==&amp;scene=124#wechat_redirect" target="_blank" rel="noopener">西风在线</a>微信公众号，发送「密钥」领取</p>
-      <input type="email" id="acctEmail" placeholder="邮箱（非必填）" autocomplete="email" hidden>
+      <input type="email" id="acctEmail" placeholder="邮箱（必填，忘记密码用它找回）" autocomplete="email" hidden>
       <button class="btn primary" type="submit" id="acctSubmit">登录</button>
+      <p class="acct-forgot" id="acctForgotRow"><button type="button" id="acctForgotBtn">忘记密码？</button></p>
       <p class="acct-agree" id="acctAgree" hidden>注册即代表同意<button type="button" class="legal-link" data-legal="terms">《用户协议》</button>和<button type="button" class="legal-link" data-legal="privacy">《隐私政策》</button></p>
       <p class="acct-msg" id="acctMsg" aria-live="polite"></p>
+    </form>
+    <form class="acct-form" id="forgotForm" hidden>
+      <p class="acct-reset-hint">填用户名或注册邮箱，我们把重置链接发到注册邮箱，点链接就能设新密码。</p>
+      <input type="text" id="acctForgotId" placeholder="用户名或注册邮箱" autocomplete="username">
+      <button class="btn primary" type="submit" id="acctForgotSubmit">发送重置邮件</button>
+      <p class="acct-back"><button type="button" id="acctForgotBack">返回登录</button></p>
+      <p class="acct-msg" id="acctForgotMsg" aria-live="polite"></p>
+    </form>
+    <form class="acct-form" id="resetForm" hidden>
+      <p class="acct-reset-hint">邮箱验证通过，设一个新密码（至少 6 位）。</p>
+      <input type="password" id="acctNewPwd" placeholder="新密码（至少 6 位）" autocomplete="new-password">
+      <input type="password" id="acctNewPwd2" placeholder="再输一次新密码" autocomplete="new-password">
+      <button class="btn primary" type="submit" id="acctResetSubmit">设置新密码</button>
+      <p class="acct-msg" id="acctResetMsg" aria-live="polite"></p>
     </form>
   </div>
 </div>
@@ -3533,14 +3600,13 @@
   <div class="update-card" role="dialog" aria-modal="true" aria-labelledby="updateTitle">
     <img class="update-logo" id="updateLogo" alt="神彩飞扬" hidden>
     <p class="update-title" id="updateTitle">神彩飞扬更新啦</p>
-    <p class="update-meta"><span class="upd-ver">版本 3.1.0</span>2026年12月17日</p>
+    <p class="update-meta"><span class="upd-ver">版本 3.2.0</span>2026年12月23日</p>
     <div class="update-rule" aria-hidden="true">◆</div>
     <ul class="update-list">
-      <li><span class="upd-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v6a5 5 0 0 1-10 0V4z"/><path d="M7 6H4a1 1 0 0 0-1 1c0 2.2 1.8 4 4 4"/><path d="M17 6h3a1 1 0 0 1 1 1c0 2.2-1.8 4-4 4"/></svg></span><span>底部新增「开奖」栏，八大彩种最新开奖一页看全，点卡片直达历史开奖、走势图和各工具</span></li>
-      <li><span class="upd-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5h16"/><path d="M4 12h16"/><path d="M4 18.5h10"/></svg></span><span>历史开奖换新列表：最新一期立体球，往期红蓝数字，期号和日期一眼看清</span></li>
-      <li><span class="upd-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M4 12h16"/></svg></span><span>新增查票票：拍一拍或上传彩票照片扫票查奖，也能手动填号对奖</span></li>
-      <li><span class="upd-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3 3.7-3.7z"/></svg></span><span>工具页新增绕胆图、AI推荐、数据统计、智能规律，工具位置重新排好更好找</span></li>
-      <li><span class="upd-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V9"/><path d="M10 20V4"/><path d="M16 20v-8"/><path d="M22 20H2"/></svg></span><span>走势图格子更大，双指捏合或点按钮就能缩放，看号不串列</span></li>
+      <li><span class="upd-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v6a5 5 0 0 1-10 0V4z"/><path d="M7 6H4a1 1 0 0 0-1 1c0 2.2 1.8 4 4 4"/><path d="M17 6h3a1 1 0 0 1 1 1c0 2.2-1.8 4-4 4"/></svg></span><span>神彩飞扬更换新地址 c.zxfa.cn，更短更易记打开更快，老用户清理缓存 重新保存桌面图标</span></li>
+      <li><span class="upd-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5h16"/><path d="M4 12h16"/><path d="M4 18.5h10"/></svg></span><span>分享海报和复制链接的网址更新为 c.zxfa.cn</span></li>
+      <li><span class="upd-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M4 12h16"/></svg></span><span>页面底部加上备案号</span></li>
+      <li><span class="upd-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V9"/><path d="M10 20V4"/><path d="M16 20v-8"/><path d="M22 20H2"/></svg></span><span>开奖和试机号更新更及时</span></li>
     </ul>
     <button class="btn update-btn" type="button" id="updateOkBtn">知道了</button>
   </div>
@@ -3557,11 +3623,11 @@
     <div id="aboutHome">
       <p class="about-name">神彩飞扬</p>
       <p class="about-by">By 战西风ZXFMCN</p>
-      <p class="about-ver"><span>当前版本 3.1.0</span></p>
+      <p class="about-ver"><span>当前版本 3.2.0</span></p>
       <div class="about-rule" aria-hidden="true"></div>
       <div class="about-entries">
         <button type="button" class="about-entry" id="aboutGoFeatures"><span>功能介绍</span><span class="about-entry-sub">八大彩种 · 走势 · 工具</span><span class="about-entry-arrow" aria-hidden="true">›</span></button>
-        <button type="button" class="about-entry" id="aboutGoLog"><span>版本更新</span><span class="about-entry-sub">当前 3.1.0</span><span class="about-entry-arrow" aria-hidden="true">›</span></button>
+        <button type="button" class="about-entry" id="aboutGoLog"><span>版本更新</span><span class="about-entry-sub">当前 3.2.0</span><span class="about-entry-arrow" aria-hidden="true">›</span></button>
       </div>
       <div class="about-soon">
         <span class="about-soon-line">持续更新中</span>
@@ -3587,6 +3653,14 @@
     </div>
     <div id="aboutLog" hidden>
     <ul class="about-list about-log">
+      <li><span class="about-ver-no">3.2.0</span> 新网址 c.zxfa.cn
+        <ul class="about-sub">
+          <li>神彩飞扬更换新地址 c.zxfa.cn，更短更易记打开更快，老用户清理缓存 重新保存桌面图标</li>
+          <li>分享海报和复制链接的网址更新为 c.zxfa.cn</li>
+          <li>页面底部加上备案号</li>
+          <li>开奖和试机号更新更及时</li>
+        </ul>
+      </li>
       <li><span class="about-ver-no">3.1.0</span> 开奖栏、查票票、新工具
         <ul class="about-sub">
           <li>底部新增「开奖」栏，八大彩种最新开奖一页看全，点卡片直达历史开奖、走势图、模拟选号和各工具</li>
@@ -9896,13 +9970,15 @@ for(var tei=0; tei<trendEntries.length; tei++){
   var sessionProvisional = false; // 网络故障时先按备份显示已登录，联网后自动补校验
   function saveSessionBackup(session){
     if (!session || !session.access_token || !session.refresh_token) return;
+    explicitSignOut = false; /* 有真实会话说明已登录，主动退出标记不能残留误清备份 */
     var bak = { a: session.access_token, r: session.refresh_token,
                 uid: (session.user && session.user.id) || "",
                 name: (session.user && session.user.user_metadata && session.user.user_metadata.username) || "" };
     try { localStorage.setItem(SESSION_BAK_KEY, JSON.stringify(bak)); } catch(e){}
     try {
       document.cookie = SESSION_BAK_KEY + "=" + encodeURIComponent(JSON.stringify(bak)) +
-        "; max-age=31536000; path=/; SameSite=Lax";
+        "; max-age=34560000; path=/; SameSite=Lax" +
+        (location.protocol === "https:" ? "; Secure" : "");
     } catch(e){}
   }
   function readSessionBackup(){
@@ -9933,7 +10009,7 @@ for(var tei=0; tei<trendEntries.length; tei++){
       var session = res && res.data && res.data.session;
       if (session && session.user){ saveSessionBackup(session); sessionProvisional = false; return session.user; }
       var msg = (res && res.error && res.error.message) || "";
-      if (/invalid|not found|already used|revoked|expired/i.test(msg)){
+      if (/invalid|not found|already used|revoked|refresh_token_expired|refresh token expired/i.test(msg)){
         clearSessionBackup();
         return null;
       }
@@ -9984,6 +10060,7 @@ for(var tei=0; tei<trendEntries.length; tei++){
   /* 打开页面后：会话确认完毕且未登录、且密码门已通过时，自动弹一次登录窗 */
   function maybeAutoOpen(){
     if (autoPromptDone || me || !sessionChecked || !sb) return;
+    if (!$("authModal").hidden){ autoPromptDone = true; return; } /* 找回/重置弹窗正开着，不覆盖 */
     if (document.getElementById("gate")){
       /* 密码门还在：等它被移除（通过验证）后再判断 */
       if (!gateWatcher && window.MutationObserver){
@@ -10576,17 +10653,27 @@ for(var tei=0; tei<trendEntries.length; tei++){
     $("acctEmail").hidden = mode === "login";
     $("acctAgree").hidden = mode === "login";
     $("acctSubmit").textContent = mode === "login" ? "登录" : "注册";
+    $("acctForgotRow").hidden = mode !== "login";
+    showAuthView("auth");
     $("acctPwd").setAttribute("autocomplete", mode === "login" ? "current-password" : "new-password");
     acctMsg("");
   }
   /* ---------- 登录 / 注册弹窗 ---------- */
+  var recoveryMode = false;  // 点重置邮件链接回来、还没设新密码时为 true，弹窗不许被自动关掉
+  function showAuthView(view){
+    $("acctForm").hidden = view !== "auth";
+    $("forgotForm").hidden = view !== "forgot";
+    $("resetForm").hidden = view !== "reset";
+    $("authTitle").textContent = view === "forgot" ? "找回密码" : view === "reset" ? "设置新密码" : "登录 / 注册";
+  }
   function openAuthModal(){
-    $("acctForm").hidden = false;
+    showAuthView(recoveryMode ? "reset" : "auth");
     $("authModal").hidden = false;
     document.body.classList.add("modal-open");
-    (authMode === "signup" ? $("acctNick") : $("acctUsername")).focus();
+    (recoveryMode ? $("acctNewPwd") : authMode === "signup" ? $("acctNick") : $("acctUsername")).focus();
   }
   function closeAuthModal(){
+    if (recoveryMode){ showAuthView("reset"); $("authModal").hidden = false; return; }
     var modal = $("authModal");
     if (modal) modal.hidden = true;
     var welcome = $("welcomeModal");
@@ -10614,7 +10701,7 @@ for(var tei=0; tei<trendEntries.length; tei++){
   /* 更新提醒弹窗：新版打开只弹一次。弹窗一显示就把当前版本号记进 localStorage，
      之后再打开、刷新、切回前台都不再弹；只有以后升了新版本（改 UPDATE_NOTICE_VERSION）
      才弹新的一次。密码门还在、欢迎弹窗正开着、还没设昵称时先不弹，等过门/关欢迎/设好昵称后再弹。 */
-  var UPDATE_NOTICE_VERSION = "3.1.0";
+  var UPDATE_NOTICE_VERSION = "3.2.0";
   var UPDATE_NOTICE_KEY = "scfy_update_notice_version";
   var updateNoticeShown = false;
   var updateGateWatcher = null;
@@ -10622,7 +10709,7 @@ for(var tei=0; tei<trendEntries.length; tei++){
     try { localStorage.setItem(UPDATE_NOTICE_KEY, UPDATE_NOTICE_VERSION); } catch(e){}
   }
   function maybeShowUpdateNotice(){
-    if (updateNoticeShown) return;
+    if (updateNoticeShown || recoveryMode) return; /* 设新密码时不弹更新提醒挡住表单 */
     if (me && me.needsNick) return;
     var welcome = $("welcomeModal");
     if (welcome && !welcome.hidden) return;
@@ -10778,6 +10865,148 @@ for(var tei=0; tei<trendEntries.length; tei++){
     markUpdateNoticeSeen();
     dissolveUpdateCard();
   });
+  /* ---------- 忘记密码：邮箱重置 ---------- */
+  function isRealEmail(email){
+    var e = String(email || "").trim().toLowerCase();
+    if (!/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(e)) return false;
+    var domain = e.split("@")[1];
+    if (domain === "shencaifeiyang.local" || /\.local$/.test(domain)) return false;
+    if (/^(example|test|localhost)\./.test(domain) || domain === "example.com") return false;
+    return true;
+  }
+  function maskEmail(email){
+    var parts = String(email || "").split("@");
+    if (parts.length !== 2) return "";
+    var name = parts[0];
+    return (name.length <= 1 ? name : name.charAt(0) + "***") + "@" + parts[1];
+  }
+  function formMsg(id, text, ok){
+    var m = $(id);
+    m.textContent = text || "";
+    m.className = "acct-msg" + (text ? (ok ? " ok" : " err") : "");
+  }
+  function sendResetEmail(email, btn){
+    sb.auth.resetPasswordForEmail(email, { redirectTo: "https://c.zxfa.cn/" }).then(function(res){
+      btn.disabled = false;
+      if (res.error){
+        var em = res.error.message || "";
+        formMsg("acctForgotMsg", /rate|too many|limit/i.test(em)
+          ? "发得太频繁了，等一会儿再试"
+          : "发送失败，请检查网络再试");
+        return;
+      }
+      formMsg("acctForgotMsg", "重置邮件已发到 " + maskEmail(email) + "，点邮件里的链接设新密码。没收到看一下垃圾箱。", true);
+    }, function(){ btn.disabled = false; formMsg("acctForgotMsg", "发送失败，请检查网络再试"); });
+  }
+  $("acctForgotBtn").addEventListener("click", function(){
+    showAuthView("forgot");
+    var uname = $("acctUsername").value.trim();
+    if (uname) $("acctForgotId").value = uname;
+    formMsg("acctForgotMsg", "");
+    $("acctForgotId").focus();
+  });
+  $("acctForgotBack").addEventListener("click", function(){
+    showAuthView("auth");
+    $("acctUsername").focus();
+  });
+  $("forgotForm").addEventListener("submit", function(ev){
+    ev.preventDefault();
+    if (!sb){ formMsg("acctForgotMsg", "网络连接失败，请刷新页面再试"); return; }
+    var id = $("acctForgotId").value.trim();
+    if (!id){ formMsg("acctForgotMsg", "填用户名或注册邮箱"); return; }
+    var btn = $("acctForgotSubmit");
+    if (id.indexOf("@") >= 0){
+      if (!isRealEmail(id)){ formMsg("acctForgotMsg", "邮箱格式不对"); return; }
+      btn.disabled = true;
+      formMsg("acctForgotMsg", "正在发送……", true);
+      sendResetEmail(id.toLowerCase(), btn);
+      return;
+    }
+    btn.disabled = true;
+    formMsg("acctForgotMsg", "正在查找账号……", true);
+    sb.rpc("get_email_by_username", { p_username: id }).then(function(lookup){
+      if (lookup.error){ btn.disabled = false; formMsg("acctForgotMsg", "网络没连上，刷新再试"); return; }
+      if (!lookup.data){ btn.disabled = false; formMsg("acctForgotMsg", "用户名不存在，检查一下再填"); return; }
+      var email = String(lookup.data);
+      if (!isRealEmail(email)){
+        btn.disabled = false;
+        formMsg("acctForgotMsg", "这个账号注册时没绑真邮箱，没法发重置邮件。关注公众号「西风在线」留言联系管理员重置。");
+        return;
+      }
+      sendResetEmail(email, btn);
+    }, function(){ btn.disabled = false; formMsg("acctForgotMsg", "网络没连上，刷新再试"); });
+  });
+  $("resetForm").addEventListener("submit", function(ev){
+    ev.preventDefault();
+    if (!sb){ formMsg("acctResetMsg", "网络连接失败，请刷新页面再试"); return; }
+    var pwd = $("acctNewPwd").value, pwd2 = $("acctNewPwd2").value;
+    if (pwd.length < 6){ formMsg("acctResetMsg", "新密码至少 6 位"); return; }
+    if (pwd !== pwd2){ formMsg("acctResetMsg", "两次输的新密码不一样"); return; }
+    var btn = $("acctResetSubmit");
+    btn.disabled = true;
+    formMsg("acctResetMsg", "正在设置……", true);
+    sb.auth.updateUser({ password: pwd }).then(function(res){
+      btn.disabled = false;
+      if (res.error){
+        formMsg("acctResetMsg", /same|different/i.test(res.error.message || "")
+          ? "新密码不能和旧密码一样，换一个"
+          : "设置失败，链接可能已过期，返回登录点「忘记密码」重新发一封");
+        return;
+      }
+      recoveryMode = false;
+      $("acctNewPwd").value = ""; $("acctNewPwd2").value = "";
+      sb.auth.getSession().then(function(sres){
+        var session = sres && sres.data && sres.data.session;
+        if (session) saveSessionBackup(session);
+      }, function(){});
+      showAuthView("auth");
+      setAuthMode("login");
+      acctMsg("密码改好了，已经登录。", true);
+      loadMe();
+    }, function(){ btn.disabled = false; formMsg("acctResetMsg", "设置失败，请检查网络再试"); });
+  });
+  /* 点重置邮件链接回来：链接带 #access_token=...&type=recovery（detectSessionInUrl 关着，手动接） */
+  function parseRecoveryHash(hash){
+    var out = {};
+    String(hash || "").replace(/^#/, "").split("&").forEach(function(pair){
+      var i = pair.indexOf("=");
+      if (i > 0) out[decodeURIComponent(pair.slice(0, i))] = decodeURIComponent(pair.slice(i + 1).replace(/\+/g, " "));
+    });
+    return out;
+  }
+  function handleRecoveryLink(){
+    if (!sb) return false;
+    var params = parseRecoveryHash(location.hash);
+    if (params.type !== "recovery" && !params.error_description) return false;
+    try { history.replaceState(null, "", location.pathname + location.search); } catch(e){}
+    if (params.error_description || !params.access_token || !params.refresh_token){
+      openAuthModal();
+      showAuthView("forgot");
+      formMsg("acctForgotMsg", "重置链接已过期或已用过，重新发一封。");
+      return true;
+    }
+    recoveryMode = true;
+    openAuthModal();
+    formMsg("acctResetMsg", "正在验证链接……", true);
+    sb.auth.setSession({ access_token: params.access_token, refresh_token: params.refresh_token }).then(function(res){
+      if (res.error || !(res.data && res.data.session)){
+        recoveryMode = false;
+        showAuthView("forgot");
+        formMsg("acctForgotMsg", "重置链接已过期或已用过，重新发一封。");
+        return;
+      }
+      saveSessionBackup(res.data.session);
+      showAuthView("reset");
+      formMsg("acctResetMsg", "");
+      $("acctNewPwd").focus();
+    }, function(){
+      recoveryMode = false;
+      showAuthView("forgot");
+      formMsg("acctForgotMsg", "网络没连上，刷新页面再点一次邮件链接。");
+    });
+    return true;
+  }
+  window.__scfyAuthTest = { isRealEmail: isRealEmail, maskEmail: maskEmail, parseRecoveryHash: parseRecoveryHash };
   $("acctOpenBtn").addEventListener("click", openAuthModal);
   /* 强制登录弹窗：无关闭按钮，点击遮罩不关、按 Esc 不关，只能登录/注册成功后由 renderAccount / 登录回调关闭 */
   $("tabLogin").addEventListener("click", function(){ setAuthMode("login"); });
@@ -10802,12 +11031,14 @@ for(var tei=0; tei<trendEntries.length; tei++){
       if (pwd.length < 6){ acctMsg("密码至少 6 位"); btn.disabled = false; return; }
       var invite = $("acctInvite").value.trim();
       if (!invite){ acctMsg("注册要填注册密钥"); btn.disabled = false; return; }
-      var email = $("acctEmail").value.trim() || (uname + "@shencaifeiyang.local");
+      var email = $("acctEmail").value.trim().toLowerCase();
+      if (!email){ acctMsg("注册要填邮箱，忘记密码用它找回"); btn.disabled = false; return; }
+      if (!isRealEmail(email)){ acctMsg("邮箱格式不对，填一个能收邮件的真邮箱"); btn.disabled = false; return; }
       acctMsg("正在验证密钥……", true);
       sb.rpc("check_invite_key", { p_code: invite }).then(function(chk){
         if (chk.error || !chk.data){ acctMsg("密钥不对或已被使用"); btn.disabled = false; return; }
         acctMsg("正在注册……", true);
-        sb.auth.signUp({ email: email, password: pwd, options: { data: { username: nick } } }).then(function(res){
+        sb.auth.signUp({ email: email, password: pwd, options: { data: { username: nick }, emailRedirectTo: "https://c.zxfa.cn/" } }).then(function(res){
           btn.disabled = false;
           if (res.error){ acctMsg("注册失败：" + res.error.message); return; }
           if (res.data && res.data.session) saveSessionBackup(res.data.session);
@@ -10833,7 +11064,7 @@ for(var tei=0; tei<trendEntries.length; tei++){
         if (!lookup.data){ acctMsg("用户名不存在"); btn.disabled = false; return; }
         sb.auth.signInWithPassword({ email: String(lookup.data), password: pwd }).then(function(res){
           btn.disabled = false;
-          if (res.error){ acctMsg("登录失败：密码不对，或邮箱还没确认"); return; }
+          if (res.error){ acctMsg("登录失败：密码不对，或邮箱还没确认。忘了密码点下面「忘记密码」找回"); return; }
           if (res.data && res.data.session) saveSessionBackup(res.data.session);
           sessionProvisional = false;
           if (banNotice && !me){ acctMsg(banNotice); return; } /* 已被禁封：loadMe 已拒绝并退出，提示留住 */
@@ -12058,10 +12289,15 @@ for(var tei=0; tei<trendEntries.length; tei++){
     }
     if (desktopInstallPrompt && !standalone) $("desktopInstallBtn").hidden = false;
   }
-  function openDesktop(){
+  function openDesktop(notice){
     var page = $("desktopPage");
     if (desktopCloseTimer){ clearTimeout(desktopCloseTimer); desktopCloseTimer = null; }
     markDesktopGuide();
+    if (typeof notice === "string" && notice){
+      var tip = $("desktopTip");
+      tip.innerHTML = notice;
+      tip.hidden = false;
+    }
     $("desktopScroll").scrollTop = 0;
     page.hidden = false;
     document.body.classList.add("desktop-open");
@@ -12081,7 +12317,53 @@ for(var tei=0; tei<trendEntries.length; tei++){
       page.hidden = true;
     }, reduced ? 0 : 360);
   }
-  $("entryDesktop").addEventListener("click", openDesktop);
+  /* 下载App按系统分流：安卓浏览器才下安装包；苹果不下 .apk（装不了、还卡在文件页没返回），
+     改开「添加到桌面」引导并说明苹果版后期开放；微信里下安装包会被改名也装不了，先换浏览器 */
+  function appDownloadEnv(){
+    var ua = navigator.userAgent || "";
+    var ios = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1);
+    return {
+      ios: ios,
+      android: /Android/i.test(ua),
+      wechat: /MicroMessenger/i.test(ua),
+      inApp: /; wv\)/i.test(ua) || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true
+    };
+  }
+  (function adaptAppDownload(){
+    var env = appDownloadEnv();
+    var links = document.querySelectorAll(".app-download");
+    for (var i = 0; i < links.length; i++){
+      var sub = links[i].querySelector(".mine-entry-sub");
+      if (env.inApp){
+        if (sub) sub.textContent = "你已经在App里了，不用再下载";
+        else links[i].textContent = "已是App版，不用再下载";
+      } else if (env.wechat && env.android){
+        if (sub) sub.textContent = "安卓安装版 · 请在浏览器打开下载";
+      }
+    }
+  })();
+  (function bindAppDownload(){
+    var links = document.querySelectorAll(".app-download");
+    for (var i = 0; i < links.length; i++){
+      links[i].addEventListener("click", function(e){
+        var env = appDownloadEnv();
+        if (env.android && !env.wechat && !env.inApp) return; /* 安卓浏览器：正常下载安装包 */
+        e.preventDefault();
+        if (env.inApp){
+          openDesktop("<b>你已经在App里了。</b>不用再下载，关掉这页继续用就行。");
+        } else if (env.ios && env.wechat){
+          openDesktop("<b>苹果版后期开放。</b>现在先保存到桌面，点开和App一样用：先点右上角 ··· 在 Safari 中打开，再照下面「iPhone / iPad」那组步骤添加。");
+        } else if (env.ios){
+          openDesktop("<b>苹果版后期开放。</b>现在先保存到桌面，点开和App一样用，照下面「iPhone / iPad」那组步骤点就行。");
+        } else if (env.wechat){
+          openDesktop("<b>微信里下载不了安装包。</b>点右上角 ···，选「在浏览器打开」，再点「下载App」就能下载安装。");
+        } else {
+          openDesktop("<b>安装版是安卓的。</b>用安卓手机打开 c.zxfa.cn 再点「下载App」；苹果版后期开放，苹果先保存到桌面一样用。");
+        }
+      });
+    }
+  })();
+  $("entryDesktop").addEventListener("click", function(){ openDesktop(); });
   $("desktopBackTop").addEventListener("click", closeDesktop);
   $("desktopInstallBtn").addEventListener("click", function(){
     if (!desktopInstallPrompt) return;
@@ -14044,12 +14326,14 @@ for(var tei=0; tei<trendEntries.length; tei++){
   if (sb){
     sb.auth.onAuthStateChange(function(event, session){
       if (session) saveSessionBackup(session);
+      if (event === "PASSWORD_RECOVERY"){ recoveryMode = true; openAuthModal(); }
       if (event === "TOKEN_REFRESHED"){ sessionProvisional = false; return; }
       if (event === "SIGNED_OUT" && explicitSignOut){ clearSessionBackup(); explicitSignOut = false; }
       if (event === "SIGNED_OUT" && !explicitSignOut) restoreTried = false; /* 非主动退出先用备份恢复 */
       /* SIGNED_OUT 若非主动退出（刷新令牌一时失败等）不清备份，loadMe 会先用备份恢复，不弹登录 */
       loadMe();
     });
+    handleRecoveryLink();
     loadMe();
     /* 微信里切回来 / 重新联网 / 页面从缓存恢复时，静默补一次会话校验与令牌刷新 */
     function recheckSession(){
